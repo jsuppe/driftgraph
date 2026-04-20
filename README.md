@@ -114,9 +114,9 @@ If you use this work, please cite:
 ```bibtex
 @misc{suppe2026sdrgraph,
   title   = {Neurogenetic Sparse Graph Memory for Continual Learning},
-  author  = {Suppe, Jon},
+  author  = {Suppe, Jonathan},
   year    = {2026},
-  howpublished = {\url{https://github.com/<win-user>ppe/sdr-graph-memory}},
+  howpublished = {\url{https://github.com/jsuppe/sdr-graph-memory}},
   note    = {Preprint}
 }
 ```

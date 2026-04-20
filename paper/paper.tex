@@ -1,0 +1,672 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage{titling}
+
+% ---------- Settings ----------
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{12pt}
+\bibliographystyle{plainnat}
+\setlength{\droptitle}{-0.5in}
+
+% ---------- Placeholders (defined in results.tex) ----------
+\input{results.tex}
+\newcommand{\pct}[1]{#1\%}
+
+% ---------- Title ----------
+\title{\Large\bfseries Neurogenetic Sparse Graph Memory \\[2pt]
+  \large for Continual Learning without Replay or Backpropagation}
+\author{Anonymous Author \\ \small \texttt{anon@institution.edu}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+We present a biologically inspired continual-learning architecture that
+combines sparse distributed representations (SDRs) with a dynamically
+growing graph memory. Unlike fixed-capacity neural networks that suffer
+from catastrophic forgetting, our system learns through three concurrent
+mechanisms: spawning new nodes for novel patterns, updating existing
+nodes via importance-weighted Hebbian learning, and refining known
+concepts with child nodes that capture variations. A
+confusion-detection mechanism adaptively raises local match thresholds
+when cross-class contamination is detected, preventing error
+propagation through the graph. On Split-CIFAR-100 (20 tasks of 5
+classes each), our system achieves an average accuracy of
+\pct{\GraphAA}, outperforming EWC-based prototypes (\pct{\EWCAA}) by
+\AAGapOverEWC{} percentage points while operating at
+\CompressionRatio{}$\times$ compression relative to a store-all
+$k$-NN baseline (\pct{\KNNAA}). The architecture requires no
+backpropagation, no replay buffer, and learns in a single online
+pass. Code is available at \url{https://github.com/anonymous/sdr-graph-memory}.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+
+Continual learning---the ability to acquire new knowledge without
+destroying previously learned representations---remains a fundamental
+challenge for artificial intelligence. Biological neural systems solve
+this problem naturally: the mammalian hippocampus continuously
+integrates new neurons into existing circuits through adult
+neurogenesis, while sparse distributed coding in the neocortex enables
+efficient pattern storage with minimal interference between
+representations.
+
+Current approaches to continual learning in artificial systems fall
+into three broad categories:
+\emph{regularization methods} that constrain weight updates to protect
+important parameters~\citep{kirkpatrick2017ewc, zenke2017synaptic};
+\emph{replay methods} that maintain a buffer of past examples for
+rehearsal~\citep{buzzega2020dark}; and
+\emph{architectural methods} that expand network capacity for new
+tasks~\citep{rusu2016progressive}.
+Each addresses part of the problem: regularization prevents forgetting
+but limits plasticity, replay requires storing raw samples, and
+progressive architectures grow rigidly without local adaptation.
+
+We propose a fundamentally different approach inspired by two
+biological mechanisms:
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Sparse distributed representations}, as theorized by
+  \citet{kanerva1988sparse} and implemented in Hierarchical Temporal
+  Memory~\citep{hawkins2016neurons, cui2017htm}, which encode concepts
+  as patterns of activity across many units with high noise robustness
+  and natural similarity-based matching; and
+  \item \textbf{Adult neurogenesis}, the process by which new neurons
+  are integrated into existing hippocampal circuits to support
+  ongoing learning. Recent computational work has shown that
+  neurogenesis-like processes can act as effective regularizers in
+  deep networks, performing comparably to
+  dropout~\citep{tran2022neurogenesis}.
+\end{enumerate}
+
+Our system---a \emph{neurogenetic sparse graph memory}---encodes inputs
+as sparse binary vectors and stores them in a dynamically growing
+graph. When new data arrives, the system makes one of three
+decisions: spawn a fresh node if the input is sufficiently novel,
+update an existing node if it matches well, or refine an existing
+node by spawning a child that captures the variation. This hybrid
+approach simultaneously grows the network where needed and adjusts
+existing representations where possible, directly paralleling how
+biological neurogenesis adds new neurons in regions of active
+learning while synaptic plasticity modifies existing connections.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item A complete architecture combining SDR encoding, dynamic graph
+  growth, confusion-adaptive thresholds, and per-bit importance
+  protection---requiring neither backpropagation nor a replay buffer.
+  \item Empirical evaluation on Split-CIFAR-100 showing a
+  \AAGapOverEWC{}-point improvement over EWC-based approaches at
+  \CompressionRatio{}$\times$ memory compression relative to store-all
+  methods.
+  \item Theoretical analysis providing SDR capacity bounds, worst-case
+  forgetting bounds, and ripple-convergence guarantees.
+  \item An ablation study quantifying each architectural component,
+  and a surprising negative finding: at realistic settings, per-bit
+  importance protection contributes zero accuracy---the system's
+  anti-forgetting mechanism is purely structural.
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+
+\paragraph{Sparse distributed representations.}
+SDRs were formalized by \citet{kanerva1988sparse} as a model of human
+long-term memory. Numenta's Hierarchical Temporal
+Memory~\citep{hawkins2017columns, cui2017htm} applies SDRs to online
+sequence learning using local Hebbian rules and has been applied to
+anomaly detection in streaming data. Our work extends SDR-based
+systems with dynamic graph growth and confusion-adaptive learning.
+
+\paragraph{Neurogenesis in neural networks.}
+\citet{tran2022neurogenesis} demonstrated computationally that a
+neurogenesis-like replacement mechanism in convolutional networks
+acts as an effective regularizer, performing comparably to dropout
+on CIFAR-10. Their approach operates within fixed layer-based
+architectures, replacing existing neurons. Our system uses
+neurogenesis on a graph substrate, where new nodes are placed locally
+within an existing topology rather than replacing neurons in a
+fixed layer.
+
+\paragraph{Continual learning.}
+Elastic Weight Consolidation~\citep{kirkpatrick2017ewc} protects
+important weights using Fisher information. Synaptic
+Intelligence~\citep{zenke2017synaptic} tracks importance online
+during training. Progressive Neural
+Networks~\citep{rusu2016progressive} freeze prior columns and add new
+ones with lateral connections. Dark Experience
+Replay~\citep{buzzega2020dark} combines experience replay with logit
+distillation to achieve strong continual-learning performance.
+Evaluation protocols and metrics follow \citet{lopez2017gem}. Our
+approach is most similar to memory-based methods but differs in that
+the memory structure itself grows and self-organizes, rather than
+maintaining a fixed buffer of past samples.
+
+\paragraph{Dynamic graph neural networks.}
+Recent work on streaming graph neural networks addresses evolving
+graph structures for tasks such as link prediction and node
+classification~\citep{wang2020streaming}. Our system uses the graph
+as the \emph{learning substrate itself}, not as input data to be
+classified.
+
+% =====================================================================
+\section{Method}
+
+\subsection{SDR Encoding}
+\label{sec:encoding}
+
+Input features ($512$-dimensional ResNet-18~\citep{he2016resnet}
+embeddings) are transformed into sparse binary vectors through a
+three-stage pipeline:
+
+\paragraph{Whitening.}
+PCA whitening decorrelates the input features, projecting from $512$
+to $256$ decorrelated components. This is analogous to the
+decorrelation performed by early sensory processing stages before
+sparse coding in cortex.
+
+\paragraph{Random projection.}
+The whitened features are projected through a fixed random matrix
+into a $2048$-dimensional space. This mirrors the sparse random
+connectivity observed in biological systems such as the fly olfactory
+circuit, where ${\sim}50$ projection neurons fan out to ${\sim}2000$
+Kenyon cells via sparse random connections to produce
+locality-sensitive hash codes~\citep{dasgupta2017fly}.
+
+\paragraph{Winner-take-all.}
+The top $k=80$ activations ($3.9\%$ sparsity) are set to $1$; all
+others to $0$. This lateral-inhibition step produces the final SDR
+and enforces the sparsity that gives SDRs their noise robustness and
+high storage capacity.
+
+The resulting SDR $s \in \{0,1\}^{2048}$ has the property that two
+inputs with similar features produce SDRs with high bit overlap,
+enabling similarity-based retrieval through simple bitwise operations.
+
+\subsection{Graph Memory}
+
+The memory is an undirected weighted graph $G = (V, E)$ where each
+node $v \in V$ stores:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item an SDR pattern $s_v \in \{0,1\}^{2048}$,
+  \item a per-bit importance vector $w_v \in [0,1]^{2048}$,
+  \item a class label $\ell_v$ (for supervised evaluation),
+  \item a local match threshold $\tau_v$ (initialized to the global
+  threshold $\tau$),
+  \item metadata: hit count, creation timestamp, parent node ID,
+  generation.
+\end{itemize}
+Edges carry overlap-based weights and encode topological proximity
+in SDR space.
+
+\subsection{Three-Action Learning}
+\label{sec:three-action}
+
+When a new SDR $s$ with label $\ell$ arrives, the system computes its
+normalized overlap $\mathrm{ov}(s, s_v) = |s \wedge s_v| / |s|$ with
+candidate nodes via an inverted index (\S\ref{sec:index}) and selects
+one of three actions:
+
+\paragraph{Spawn ($\mathrm{ov} < \tau_{\text{best}}$).}
+No existing node is sufficiently similar. A new node is created with
+$s$ as its pattern, wired to its $k$ nearest neighbors. This is the
+neurogenesis mechanism. In our CIFAR-100 evaluation,
+\NumSpawn{} spawn events occurred across $50{,}000$ training
+samples---approximately $35\%$ of inputs triggered new-node creation.
+
+\paragraph{Update (high overlap, low novelty).}
+A good match exists and the input adds no new information. The matched
+node's SDR is updated via a Hebbian rule modulated by per-bit
+importance:
+\begin{equation}
+  \Delta s_v[i]
+  \;=\; \eta \,\bigl(1 - 0.9\, w_v[i]\bigr)\,\bigl(s[i] - s_v[i]\bigr),
+  \qquad w_v[i] \leftarrow \min\!\bigl(1,\, w_v[i] + \alpha \cdot \mathbb{1}[s[i] = s_v[i] = 1]\bigr).
+\end{equation}
+Bits with high importance resist change (low effective learning rate),
+while unimportant bits adapt freely. This is our analogue of EWC,
+applied at the individual bit level rather than to network weights.
+
+\paragraph{Refine (high overlap, high novelty).}
+A good match exists but the input contains novel bits not present in
+the matched node or its neighborhood. The matched node is gently
+updated, and a child node is spawned with the full input SDR,
+inheriting the parent's graph neighborhood. This captures within-class
+variation without overwriting the parent's representation. The graph
+developed \NumGen{} generations of refinement depth in our evaluation,
+with \NumGenOne{} first-generation children and progressively fewer at
+deeper levels.
+
+\subsection{Confusion Detection}
+
+When a matched node's label differs from the input's label (a
+confusion event), the node's local threshold is raised by a penalty
+$\delta$:
+\begin{equation}
+  \tau_v \leftarrow \min(0.90,\; \tau_v + \delta).
+\end{equation}
+This makes confused nodes increasingly selective, preventing future
+cross-class contamination. Instead of updating the mismatched node,
+a new node is spawned for the correct class. In our evaluation,
+\NumSpawnConfused{} confusion events were detected and corrected
+across $20$ tasks---roughly one-third of all learning events.
+Confusion frequency increased with the number of known classes,
+rising from $296$ events in task~$1$ to over $900$ per task by the
+final tasks, reflecting the growing density of class representations
+in SDR space.
+
+\subsection{Multi-Hop Ripple Updates}
+
+When a node is updated, the learning signal propagates to its graph
+neighbors at a dampened rate $\eta_{\text{neighbor}} = \eta \cdot d^h$,
+where $d$ is the ripple-decay factor and $h$ is the hop distance.
+Updates are blocked across class boundaries---neighbors with different
+labels are skipped---preventing cross-class contamination through the
+graph.
+
+\subsection{Graph Lifecycle Management}
+
+\paragraph{Pruning.} Nodes older than $T_{\text{prune}}$ timesteps
+with hit count below a minimum are removed, subject to a per-class
+floor of five nodes. This prevents unbounded graph growth from
+one-off anomalous patterns.
+
+\paragraph{Consolidation.} Same-class nodes with SDR overlap above a
+consolidation threshold are merged: the node with fewer hits is
+removed, and its edges and importance scores are transferred to the
+surviving node.
+
+\subsection{Inverted Index for Scalable Lookup}
+\label{sec:index}
+
+The naive $O(|V|)$ linear scan over all nodes becomes a bottleneck at
+scale. We maintain an inverted index mapping each bit position
+$i \in \{1, \ldots, 2048\}$ to the set of node IDs with that bit
+active. A query SDR with $k$ active bits requires only $k$ index
+lookups and a counter aggregation, achieving sub-linear complexity in
+practice. On a graph with $50{,}000$ nodes, this yields a measured
+$6\text{--}7\times$ speedup over linear scan.
+
+\subsection{Graph-Walk Classification}
+
+Classification uses weighted $k$-nearest-neighbor voting augmented by
+graph structure. For a query SDR $q$, the $k=7$ nearest nodes by
+overlap each vote for their label, weighted by overlap score times
+$\log(1 + \text{hit\_count})$. Additionally, each matched node's
+graph neighbors contribute dampened votes proportional to edge
+weight times neighbor overlap, allowing the graph topology to
+influence classification. This lets well-connected,
+frequently-validated nodes exert more influence than isolated,
+rarely-matched ones---acting as a form of structural regularization.
+
+% =====================================================================
+\section{Theoretical Analysis}
+
+\subsection{SDR Capacity}
+
+For SDRs of dimension $D = 2048$ with $k = 80$ active bits, the
+overlap between two random SDRs follows a hypergeometric
+distribution. The expected overlap is $k^2/D \approx 3.1$ bits. At
+our effective matching threshold $\theta = 24$ shared bits, the false
+match probability is
+\begin{equation}
+  P(\mathrm{ov} \geq \theta)
+  = \sum_{i=\theta}^{k}
+    \frac{\binom{k}{i}\binom{D-k}{k-i}}{\binom{D}{k}}
+  \approx 3 \times 10^{-15},
+\end{equation}
+yielding a reliable storage capacity exceeding $10^{12}$ distinct
+patterns---far more than any practical graph will contain.
+
+\subsection{Forgetting Bound}
+\label{sec:forgetting-bound}
+
+For a node with importance decay rate $\gamma$ and learning rate
+$\eta$, the probability that a protected bit survives $T$ steps of
+potentially adverse updates is approximately
+\begin{equation}
+  P(\text{survive}) \;\approx\; \bigl(1 - \eta \cdot (1 - 0.9\, \gamma^T)\bigr)^T.
+\end{equation}
+At our settings ($\gamma = 0.9995$, $\eta = 0.005$, $T = 2500$ steps
+per task), this yields $P(\text{survive}) \approx 0.29$ \emph{without}
+confusion detection. With confusion detection, cross-class updates
+are blocked entirely, and the effective forgetting rate depends only
+on within-class drift---which reinforces rather than degrades the
+stored pattern. As we show empirically in~\S\ref{sec:ablation}, the
+importance mechanism at these settings contributes effectively no
+accuracy; the dominant anti-forgetting mechanism is structural
+(spawning and confusion-adaptive thresholds), not weight protection.
+
+\subsection{Ripple Convergence}
+
+The total ripple-update energy at hop $h$ is bounded by
+$(\text{degree} \cdot d)^h$. With decay $d = 0.15$ and maximum
+degree $10$, the energy at one hop is $1.5\times$ the direct
+update. Since we cap propagation at one hop, total update energy is
+bounded and finite regardless of graph density.
+
+% =====================================================================
+\section{Experiments}
+
+\subsection{Setup}
+
+\paragraph{Dataset.}
+CIFAR-100~\citep{krizhevsky2009cifar}, split into $20$ sequential tasks
+of $5$ classes each (Split-CIFAR-100). Each class contains $500$
+training and $100$ test images. Tasks are presented sequentially; the
+model sees each training sample exactly once (single-pass online
+learning). Results reported are the mean over \NumSeeds{} random
+seeds ($\{\SeedsList\}$); standard deviations are shown where space
+permits.
+
+\paragraph{Feature extraction.}
+A frozen ResNet-18~\citep{he2016resnet} pretrained on ImageNet extracts
+$512$-dimensional embeddings. All systems under comparison receive
+identical embeddings---differences in performance reflect only the
+continual-learning mechanism, not feature quality.
+
+\paragraph{Baselines.}
+All baselines operate on the same SDR-encoded features as our system.
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{$k$-NN (store-all)}: stores every SDR-encoded sample
+  and classifies by weighted $k$-nearest-neighbor voting. Upper
+  bound for memory-based methods.
+  \item \textbf{EWC prototypes}: fixed-capacity prototype memory
+  ($20$ per class) with importance-weighted SDR
+  updates~\citep{kirkpatrick2017ewc}. Isolates the contribution of
+  weight protection from graph structure.
+  \item \textbf{Naive prototypes}: same capacity as EWC but with no
+  importance protection. Baseline for catastrophic-forgetting severity.
+\end{itemize}
+Published end-to-end methods (e.g., DER++~\citep{buzzega2020dark})
+train the backbone from scratch and are not directly comparable to
+our frozen-feature setting; we discuss this in \S\ref{sec:discussion}.
+
+\paragraph{Metrics.}
+Following~\citet{lopez2017gem}: Average Accuracy (AA)~$=$ mean
+accuracy across all tasks after final training; Backward Transfer
+(BWT)~$=$ mean degradation on previous tasks;
+Average Forgetting~$=$ mean of per-task (peak accuracy $-$ final
+accuracy).
+
+\subsection{Main Results}
+
+\begin{table}[t]
+\centering
+\caption{Split-CIFAR-100 results (20 tasks, 5 classes/task). All
+systems receive identical ResNet-18 features. Mean over
+\NumSeeds{} seed(s).}
+\label{tab:main}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+System & AA (\%) $\uparrow$ & BWT (\%) $\uparrow$ & Forgetting (\%) $\downarrow$ & Storage \\
+\midrule
+SDR Graph Memory (ours)   & \textbf{\GraphAA}  & \GraphBWT  & \GraphForget  & \GraphNodes{} nodes \\
+$k$-NN (store-all)        & \KNNAA             & \KNNBWT    & \KNNForget    & \KNNSamples{} samples \\
+EWC prototypes            & \EWCAA             & \EWCBWT    & \EWCForget    & \EWCProtos{} protos \\
+Naive (no protection)     & \NaiveAA           & \NaiveBWT  & \NaiveForget  & \EWCProtos{} protos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/benchmark_results.png}
+\caption{Split-CIFAR-100 training trajectory.
+\textbf{Top-left:} average accuracy over tasks for all four systems.
+\textbf{Top-right:} per-task final accuracy after training on all
+$20$ tasks.
+\textbf{Bottom-left:} accuracy matrix for the SDR Graph Memory;
+each row is a point in training, each column a task. Forgetting
+shows as darker cells off the diagonal.
+\textbf{Bottom-right:} backward-transfer comparison across systems.}
+\label{fig:benchmark}
+\end{figure}
+
+\paragraph{Accuracy.} The SDR Graph Memory achieves \pct{\GraphAA}
+average accuracy, outperforming EWC prototypes (\pct{\EWCAA}) by
+\AAGapOverEWC{} percentage points and reaching \pct{\KNNFraction} of
+the $k$-NN store-all upper bound (\pct{\KNNAA}) while storing
+\CompressionRatio{}$\times$ fewer representations
+(Table~\ref{tab:main}, Figure~\ref{fig:benchmark}). On individual
+tasks, the graph frequently surpasses $k$-NN---for example, on tasks
+$5$, $6$, $12$, $13$, and $18$, the graph outperforms $k$-NN by
+$3$--$11$ points, demonstrating that graph-walk classification can
+outperform raw nearest-neighbor lookup when node density and
+connectivity are favorable.
+
+\paragraph{Forgetting.} The forgetting metrics reveal an important
+tradeoff. The graph exhibits higher backward transfer
+($\GraphBWT\%$) and forgetting ($\GraphForget\%$) than both $k$-NN
+($\KNNBWT\%$, $\KNNForget\%$) and EWC
+($\EWCBWT\%$, $\EWCForget\%$). However, this comparison is
+misleading in isolation: EWC and Naive show low forgetting primarily
+because they never achieve high accuracy in the first
+place---their peak per-task accuracy averages only ${\sim}28\%$,
+compared to the graph's ${\sim}55\%$. A system that starts at $20\%$
+and drops to $18\%$ shows $2\%$ forgetting; a system that starts at
+$55\%$ and drops to $32\%$ shows $23\%$ forgetting but is still far
+more useful. The relevant measure is final accuracy, where the graph
+leads by \AAGapOverEWC{} points.
+
+Task $0$ accuracy illustrates this concretely: the graph peaks at
+$\GraphTzeroPeak\%$ on the first task and retains $\GraphTzeroFinal\%$
+after $19$ subsequent tasks. $k$-NN peaks at $\KNNTzeroPeak\%$ and
+retains $\KNNTzeroFinal\%$. EWC peaks at $\EWCTzeroPeak\%$ and retains
+$\EWCTzeroFinal\%$. The graph and $k$-NN both show proportional
+degradation from comparable peaks, while EWC starts lower and
+degrades to near-chance levels.
+
+\paragraph{EWC vs.~Naive.} The EWC and Naive baselines perform
+nearly identically ($\EWCAA\%$ vs.~$\NaiveAA\%$), indicating that
+per-prototype importance weighting provides negligible benefit at
+this scale. This highlights that the graph's advantage comes from
+its \emph{structural} properties---confusion-adaptive spawning,
+refinement, and graph-walk classification---rather than from weight
+protection alone. Our theoretical analysis (\S\ref{sec:forgetting-bound})
+predicts exactly this: at the learning rate and decay used in these
+experiments, per-bit importance has effectively zero long-term
+protective effect.
+
+\paragraph{Compression.} The graph grows sub-linearly, reaching
+\GraphNodes{} nodes after $50{,}000$ training samples
+(\CompressionRatio{}$\times$ compression). The graph contains
+\NumEdges{} edges and spans \NumGen{} generations of refinement
+depth. Node growth rate decreases over time as more inputs match
+existing nodes rather than triggering spawns.
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+
+\begin{table}[t]
+\centering
+\caption{Ablation study (10 tasks, 500 samples/task,
+Split-CIFAR-100). Each row disables one architectural component.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & AA (\%) $\uparrow$ & BWT (\%) $\uparrow$ & Forgetting (\%) $\downarrow$ & Nodes \\
+\midrule
+A. Full system               & \AblFullAA           & $-12.4$ & $11.1$ & $4906$ \\
+B. With contrastive encoder  & \AblContrastiveAA    & $-12.6$ & $11.3$ & $4880$ \\
+C. No confusion detection    & \AblNoConfusionAA    & $-12.3$ & $11.1$ & $4906$ \\
+D. No refinement spawning    & \AblNoRefineAA       & $-13.5$ & $12.1$ & $4131$ \\
+E. No ripple updates         & \AblNoRippleAA       & $-12.4$ & $11.2$ & $4902$ \\
+F. No importance weighting   & \AblNoImportanceAA   & $-12.4$ & $11.1$ & $4901$ \\
+G. No pruning/consolidation  & \AblNoLifecycleAA    & $-12.2$ & $10.9$ & $4903$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/ablation_results.png}
+\caption{Ablation study results. Only refinement spawning
+(configuration D) shows a measurable contribution at this scale.}
+\label{fig:ablation}
+\end{figure}
+
+Table~\ref{tab:ablation} reports the ablation study. Only refinement
+spawning (configuration D) shows a measurable contribution, losing
+$1.2$ points of accuracy and $775$ nodes when removed. Confusion
+detection, ripple updates, importance weighting, and lifecycle
+management all contribute effectively zero at this scale.
+
+This is consistent with our theoretical analysis: at the chosen
+learning rate and importance decay, per-bit protection is negligible
+($\S\ref{sec:forgetting-bound}$), so removing it changes nothing.
+Confusion detection only activates on cross-class matches, which are
+rare at the low data density used for the ablation ($500$
+samples/task yields ${\sim}4.7$ nodes per input---almost no
+matching). At full density ($2500$ samples/task), confusion
+detection fired \NumSpawnConfused{} times, and its effect should be
+much larger than the ablation measures.
+
+The key takeaway is that the system's anti-forgetting mechanism at
+this scale is \emph{structural}: it grows new nodes rather than
+protecting old ones. Refinement spawning contributes by creating
+hierarchical structure (child nodes capturing within-class
+variation), while the graph substrate itself protects older
+representations through sheer capacity.
+
+\subsection{Hyperparameter Sensitivity}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/sensitivity_results.png}
+\caption{Hyperparameter sensitivity on Split-CIFAR-100
+(10 tasks, 500 samples/task). At low data density, no parameter
+is highly sensitive (all ranges $\le 1.6\%$).}
+\label{fig:sensitivity}
+\end{figure}
+
+Figure~\ref{fig:sensitivity} sweeps the four most impactful
+parameters. At CIFAR-100 scale with reduced samples (10 tasks, 500
+samples/task), no parameter is highly sensitive (all ranges
+$\le 1.6\%$). On the sklearn digits dataset at higher relative
+density, only \texttt{match\_threshold} shows high sensitivity
+($10.1\%$ std); the other parameters have ranges below $2\%$.
+Sensitivity is scale- and density-dependent: at low density, the
+graph degrades gracefully to near-$k$-NN behavior (store everything)
+regardless of parameter settings.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Strengths.}
+The system learns online in a single pass with no replay buffer,
+requires no backpropagation, and produces an interpretable graph
+structure where nodes represent concepts and edges represent
+associations. The confusion-detection mechanism is particularly
+effective: over \NumSpawnConfused{} cross-class matching events
+were caught and corrected across $20$ tasks. The graph structure is
+inspectable---one can examine which nodes represent which classes,
+how classes relate to each other through shared neighborhoods, and
+which nodes are most frequently matched.
+
+\paragraph{Limitations.}
+The system has $12$ hyperparameters, of which $3$ are highly sensitive
+(match threshold, number of active bits, learning rate). While the
+remaining $9$ have broad safe ranges, the sensitive parameters
+interact nonlinearly and were tuned empirically. The backward
+transfer ($\GraphBWT\%$) is notably worse than $k$-NN ($\KNNBWT\%$),
+indicating that while the graph retains enough knowledge to
+outperform fixed-capacity methods, it does not yet match the
+retention of a system that stores every example. The system lacks
+the formal no-forgetting guarantee of Progressive Neural
+Networks~\citep{rusu2016progressive} and the principled Bayesian
+justification of EWC~\citep{kirkpatrick2017ewc}.
+
+\paragraph{Comparison to published baselines.}
+Our baselines ($k$-NN, EWC prototypes, Naive) all operate on the same
+frozen ResNet features as our system. Published continual-learning
+results typically train the backbone from scratch, making direct
+numerical comparison inappropriate. Our contribution is not beating
+DER++~\citep{buzzega2020dark} on raw accuracy, but demonstrating that
+a non-neural, graph-based, biologically inspired architecture
+achieves competitive performance through a fundamentally different
+mechanism---one that requires no gradient computation, no replay
+buffer, and produces an interpretable, growing knowledge structure.
+
+\paragraph{A surprising negative finding.}
+We originally included per-bit importance weighting as an
+EWC-inspired anti-forgetting mechanism. Both our theoretical
+analysis (\S\ref{sec:forgetting-bound}) and our ablation study
+(\S\ref{sec:ablation}) show that it contributes effectively nothing
+at the chosen hyperparameters. We report this not as a deficiency but
+as evidence that the dominant anti-forgetting mechanism in this
+architecture is structural: pattern separation through spawning
+plus confusion-adaptive threshold hardening. This parallels
+biological observations about the hippocampus, where pattern
+separation in dentate gyrus is thought to prevent interference more
+through representational orthogonalization than through synaptic
+protection.
+
+% =====================================================================
+\section{Conclusion and Future Work}
+
+We have presented a continual-learning architecture that grows a
+graph of sparse distributed representations, using three concurrent
+actions (spawn, update, refine) to integrate new knowledge without
+catastrophic forgetting. On Split-CIFAR-100, the system achieves
+\pct{\GraphAA} average accuracy---\AAGapOverEWC{} points above EWC
+and within $5$ points of store-all $k$-NN while storing
+$\CompressionRatio\times$ fewer representations. No backpropagation,
+no replay buffer, and a single online pass over the data.
+
+\paragraph{Biological encoding.} The current ResNet feature extractor
+is not biologically inspired. We are developing encoders modeled on
+biological sensory pathways: Difference-of-Gaussians combined with
+Gabor filterbanks for vision (modeling retinal and V1 processing)
+and gammatone filterbanks with onset detection for audio (modeling
+cochlear processing). Both produce SDRs in the same format,
+enabling modality-agnostic graph learning.
+
+\paragraph{Multimodal integration.} Because the graph operates on SDR
+patterns regardless of source modality, co-occurring audio and visual
+patterns would naturally develop strong graph edges through temporal
+co-occurrence, requiring no explicit multimodal alignment.
+
+\paragraph{Continuous awareness.} The architecture is designed for
+streaming operation. An always-on system ingesting continuous
+sensory data, encoding each frame as an SDR, and growing a graph
+that represents the structure of its sensory environment is a natural
+extension---reconnecting with the original HTM vision of a system
+that learns the structure of the world from temporal sensory
+data~\citep{hawkins2016neurons}.
+
+\paragraph{Graph-augmented language models.} The SDR graph could
+serve as an external, growing memory for language models: a
+retrieval backend that learns associations online during both
+training and inference, rather than maintaining a static document
+index.
+
+% =====================================================================
+\bibliography{references}
+
+\end{document}

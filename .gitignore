@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────────
+#  Python
+# ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ─────────────────────────────────────────────────────────────────
+#  Virtualenv (created inside sdr-benchmark/ during development)
+# ─────────────────────────────────────────────────────────────────
+sdr-benchmark/Include/
+sdr-benchmark/Lib/
+sdr-benchmark/Lib64/
+sdr-benchmark/Scripts/
+sdr-benchmark/bin/
+sdr-benchmark/share/
+sdr-benchmark/pyvenv.cfg
+.venv/
+venv/
+env/
+
+# ─────────────────────────────────────────────────────────────────
+#  Datasets (downloadable, large)
+# ─────────────────────────────────────────────────────────────────
+sdr-benchmark/data/
+# feature cache files anywhere in tree
+*.npz
+
+# ─────────────────────────────────────────────────────────────────
+#  Per-seed result dumps (aggregated results are kept)
+# ─────────────────────────────────────────────────────────────────
+sdr-benchmark/results/cifar100_5seed/
+sdr-benchmark/results/tinyimagenet/
+# log files anywhere
+*.log
+
+# ─────────────────────────────────────────────────────────────────
+#  LaTeX build artefacts (keep .tex, .bib, .pdf — drop the rest)
+# ─────────────────────────────────────────────────────────────────
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+
+# ─────────────────────────────────────────────────────────────────
+#  Editor / OS junk
+# ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ─────────────────────────────────────────────────────────────────
+#  Claude Code local state (agent working data, not code)
+# ─────────────────────────────────────────────────────────────────
+.claude/

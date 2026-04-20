@@ -1,0 +1,153 @@
+{
+  "match_threshold": [
+    {
+      "avg_accuracy": 0.462,
+      "min_accuracy": 0.14,
+      "nodes": 23474,
+      "params": {
+        "match_threshold": 0.15,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.4672,
+      "min_accuracy": 0.18,
+      "nodes": 23446,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.46919999999999995,
+      "min_accuracy": 0.18,
+      "nodes": 23290,
+      "params": {
+        "match_threshold": 0.3,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.47200000000000003,
+      "min_accuracy": 0.16,
+      "nodes": 23993,
+      "params": {
+        "match_threshold": 0.4,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    }
+  ],
+  "novelty_threshold": [
+    {
+      "avg_accuracy": 0.46520000000000006,
+      "min_accuracy": 0.16,
+      "nodes": 24391,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.2,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.4684,
+      "min_accuracy": 0.16,
+      "nodes": 23438,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.452,
+      "min_accuracy": 0.14,
+      "nodes": 20829,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.45,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    }
+  ],
+  "learning_rate": [
+    {
+      "avg_accuracy": 0.4668,
+      "min_accuracy": 0.16,
+      "nodes": 23423,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.001,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.46760000000000007,
+      "min_accuracy": 0.16,
+      "nodes": 23424,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.4648,
+      "min_accuracy": 0.16,
+      "nodes": 23489,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.02,
+        "ripple_decay": 0.15
+      }
+    }
+  ],
+  "ripple_decay": [
+    {
+      "avg_accuracy": 0.47,
+      "min_accuracy": 0.16,
+      "nodes": 23435,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.0
+      }
+    },
+    {
+      "avg_accuracy": 0.4668,
+      "min_accuracy": 0.14,
+      "nodes": 23443,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.15
+      }
+    },
+    {
+      "avg_accuracy": 0.4656,
+      "min_accuracy": 0.16,
+      "nodes": 23448,
+      "params": {
+        "match_threshold": 0.2,
+        "novelty_threshold": 0.3,
+        "learning_rate": 0.005,
+        "ripple_decay": 0.4
+      }
+    }
+  ]
+}

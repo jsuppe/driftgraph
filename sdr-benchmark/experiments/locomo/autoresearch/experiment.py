@@ -2,6 +2,7 @@
 # iter 6: blend SDR node score + cosine (0.3*sdr + 0.7*cos) for final ranking
 # iter 10: also include 1-hop neighbors (for top half of candidates) with score discount
 # iter 14: use session_num as label instead of speaker (session drift, not speaker alternation)
+# iter 17: prepend speaker+session to text for richer embeddings
 """
 Agent-editable experiment file.
 
@@ -81,7 +82,7 @@ class Memory:
 # ──────────────────────────────────────────────────────────────────────
 
 def build_memory(episodes, embedder) -> Memory:
-    texts = [e["text"] for e in episodes]
+    texts = [f"{e['speaker']}: {e['text']}" for e in episodes]
     feats = embedder.encode(
         texts, convert_to_numpy=True, normalize_embeddings=False,
         show_progress_bar=False,

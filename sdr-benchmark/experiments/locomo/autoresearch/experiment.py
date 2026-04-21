@@ -1,5 +1,6 @@
 # iter 1: rerank expanded dia_ids by cosine over memory.embeddings (hybrid SDR+dense)
 # iter 6: blend SDR node score + cosine (0.3*sdr + 0.7*cos) for final ranking
+# iter 10: also include 1-hop neighbors (for top half of candidates) with score discount
 """
 Agent-editable experiment file.
 
@@ -141,12 +142,24 @@ def retrieve(memory: Memory, question: str, embedder, k: int = 10):
     cand_dias = []
     cand_sdr_scores = []
     seen = set()
+    # First pass: direct hits.
     for node_id, score in top:
         for d in memory.node_to_dias.get(node_id, []):
             if d not in seen:
                 seen.add(d)
                 cand_dias.append(d)
                 cand_sdr_scores.append(score)
+    # Second pass: 1-hop neighbors of the TOP few nodes, discounted.
+    nbr_cap = max(1, len(top) // 3)
+    for node_id, score in top[:nbr_cap]:
+        if not memory.graph.graph.has_node(node_id):
+            continue
+        for nb in memory.graph.graph.neighbors(node_id):
+            for d in memory.node_to_dias.get(nb, []):
+                if d not in seen:
+                    seen.add(d)
+                    cand_dias.append(d)
+                    cand_sdr_scores.append(score * 0.5)
     if not cand_dias:
         return []
     # Blend SDR node match score with cosine over sentence embeddings.

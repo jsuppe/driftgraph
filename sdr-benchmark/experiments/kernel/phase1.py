@@ -104,14 +104,25 @@ class Memory:
         return self.graph.num_nodes
 
 
+def subject_tag(subject: str) -> str:
+    """First colon-delimited token, lowercased. For kernel commits
+    this is typically the subsystem identifier, e.g., 'wifi' or
+    'net/mlx5'. For reverts the first token is usually 'Revert'."""
+    if ":" not in subject:
+        return "(no-colon)"
+    return subject.split(":", 1)[0].strip().lower()
+
+
 def build_memory(commits: list[dict], embedder,
-                 use_label: bool = True) -> Memory:
+                 label_scheme: str = "author") -> Memory:
     """
     Ingest commits in chronological order. kernel_corpus.py already
     sorted by date ascending.
 
-    use_label=False sets label=None on every commit; this disables
-    confusion detection (all labels are None → no label mismatch).
+    label_scheme:
+      "author" — label by author name (original scheme)
+      "tag"    — label by subject's colon-prefix (subsystem identifier)
+      "none"   — label=None; disables confusion detection entirely
     """
     texts = [commit_text(c) for c in commits]
     print(f"  Embedding {len(texts)} commits...", flush=True)
@@ -141,23 +152,27 @@ def build_memory(commits: list[dict], embedder,
         seed=SEED,
     )
 
-    # Label = author name hash. Authors loosely approximate subsystem
-    # expertise; cross-author matches should be more informative than
-    # same-author cleanups.
-    author_label: dict = {}
+    label_map: dict = {}
     node_to_shas: dict = defaultdict(list)
     sha_to_idx: dict = {}
     idx_to_sha: list = []
     revert_confused: dict = {}
 
+    def resolve_label(commit):
+        if label_scheme == "none":
+            return None
+        if label_scheme == "author":
+            key = commit.get("author", "")
+        elif label_scheme == "tag":
+            key = subject_tag(commit.get("subject", ""))
+        else:
+            raise ValueError(f"Unknown label_scheme: {label_scheme}")
+        return label_map.setdefault(key, len(label_map))
+
     for idx, c in enumerate(commits):
         sha = c["sha"]
         sdr = sdr_enc.encode(feats[idx])
-        if use_label:
-            label = author_label.setdefault(
-                c.get("author", ""), len(author_label))
-        else:
-            label = None
+        label = resolve_label(c)
         result = graph.learn(sdr, label=label, raw_feature=feats[idx])
         best = graph._find_nearest(sdr, k=1)
         if best:
@@ -336,8 +351,18 @@ def main():
     parser.add_argument("--out", default=None,
                         help="Output JSON path (default: next to corpus)")
     parser.add_argument("--no-label", action="store_true",
-                        help="Disable confusion detection (label=None).")
+                        help="Disable confusion detection (label=None). "
+                             "Equivalent to --label-scheme none.")
+    parser.add_argument("--label-scheme", default=None,
+                        choices=["author", "tag", "none"],
+                        help="Labelling: author (original), tag "
+                             "(subject's colon-prefix = subsystem), "
+                             "or none (no confusion detection).")
     args = parser.parse_args()
+    if args.no_label:
+        args.label_scheme = "none"
+    if args.label_scheme is None:
+        args.label_scheme = "author"
 
     corpus_path = Path(args.corpus)
     commits = json.loads(corpus_path.read_text(encoding="utf-8"))
@@ -346,7 +371,7 @@ def main():
 
     embedder = load_embedder()
     t0 = time.time()
-    memory = build_memory(commits, embedder, use_label=not args.no_label)
+    memory = build_memory(commits, embedder, label_scheme=args.label_scheme)
     build_t = time.time() - t0
     print(f"  Memory built in {build_t:.0f}s\n", flush=True)
 
@@ -390,8 +415,9 @@ def main():
         },
         "wall_seconds": time.time() - t0,
     }
-    suffix = ".phase1_nolabel.json" if args.no_label else ".phase1.json"
-    out_path = Path(args.out) if args.out else corpus_path.with_suffix(suffix)
+    default_suffix = f".phase1_{args.label_scheme}.json" \
+        if args.label_scheme != "author" else ".phase1.json"
+    out_path = Path(args.out) if args.out else corpus_path.with_suffix(default_suffix)
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\n  → {out_path}", flush=True)
 

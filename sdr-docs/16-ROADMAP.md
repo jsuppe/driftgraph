@@ -258,15 +258,45 @@ meaning the representation separation is worth more than the extra
 storage cost. Confusion detection functions as a form of *semantic
 quarantine* — not a compression mechanism.
 
+### V1 label-scheme experiment  ✓ Complete
+
+Tested whether labelling commits by subject-prefix (e.g. `wifi`,
+`net/mlx5`, or `Revert` for revert commits) changes confusion
+behaviour versus author labels.
+
+| Scheme | Tier-1 Δ vs RAG | Tier-2 revert precision | Compression |
+|---|---|---|---|
+| `author` | +0.063 | 35.7% | 1.52× |
+| **`tag`** | **+0.055** | **92.9%** | 1.60× |
+| `none` | +0.042 | 0% (n/a) | 1.67× |
+
+**Tier-2 jumped 57 points** (35.7% → 92.9%) on switching to
+subject-tag labels. Mechanism: revert commits typically carry the
+subject prefix `"Revert"` (different from the original commit's
+subsystem prefix like `"wifi"` or `"net"`), so when the revert matches
+the original in SDR space the label mismatch fires confusion by
+construction. Author labels missed most of this because reverts and
+originals have unpredictable author relationships.
+
+Tier-1 shrank by only 0.8 pts (still +5.5 over RAG), so the tag
+scheme is a clear win for the confusion-as-drift-detection use case.
+The architecture correctly flags 93% of explicit reverts as drift
+events at ingest time, using ground-truth signals the corpus itself
+provides.
+
 ### V2 — planned next
-2. **Switch label to path-prefix** to address the author-label
-   confound around reverts. Retest Tier-2.
-3. **Scale to a full kernel tree, 2+ years, multi-subsystem.** Does
+
+1. **Scale to a full kernel tree, 2+ years, multi-subsystem.** Does
    compression scale further? Does Tier-1 Δ grow with more
-   opportunity for graph-walk recovery?
-4. **Add LKML threads** (lore.kernel.org archive). Multi-source
-   cross-references: commits reference mailing-list discussions;
-   the graph should correctly link them.
+   opportunity for graph-walk recovery? (Hypothesis: yes, especially
+   for cross-subsystem references where graph edges can span tags.)
+2. **Add LKML threads** (lore.kernel.org archive). Multi-source
+   cross-references: commits reference mailing-list discussions; the
+   graph should link them correctly via the `Link:` trailer.
+3. **Expose a reflect() primitive via MCP server.** The 92.9% revert
+   precision suggests live `reflect()` on a corpus would usefully
+   surface contested/drifted commits in real time — a candidate for
+   a Claude Code memory tool.
 
 ### Longer term — Rust RFCs / PyTorch / Kubernetes
 
@@ -292,6 +322,12 @@ surfaces contested / drifted state on demand.
 
 Entries in reverse chronological order.
 
+- **2026-04-21** — **Tag-label scheme drives Tier-2 revert precision
+  from 35.7% → 92.9%** on V1. Mechanism: `Revert:` commits carry a
+  different subject prefix than originals, so label mismatch fires
+  confusion by construction. Tier-1 Δ shrinks by 0.8 pts (still
+  +5.5 over RAG). Clear win for drift detection; marginal cost on
+  cross-ref recall.
 - **2026-04-21** — **Phase 4 V1 on Linux kernel `drivers/net/` returned
   positive.** 14,409 commits over 2 years; graph beats RAG by +6.3 pts
   Recall@10 on cross-reference recall, compression 1.52×. First

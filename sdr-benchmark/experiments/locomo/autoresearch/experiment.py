@@ -1,4 +1,5 @@
 # iter 1: rerank expanded dia_ids by cosine over memory.embeddings (hybrid SDR+dense)
+# iter 6: blend SDR node score + cosine (0.3*sdr + 0.7*cos) for final ranking
 """
 Agent-editable experiment file.
 
@@ -138,17 +139,30 @@ def retrieve(memory: Memory, question: str, embedder, k: int = 10):
     # Overfetch candidate nodes to give the reranker more to work with.
     top = memory.graph._find_nearest(q_sdr, k=max(k * 3, 30))
     cand_dias = []
+    cand_sdr_scores = []
     seen = set()
-    for node_id, _ in top:
+    for node_id, score in top:
         for d in memory.node_to_dias.get(node_id, []):
             if d not in seen:
                 seen.add(d)
                 cand_dias.append(d)
+                cand_sdr_scores.append(score)
     if not cand_dias:
         return []
-    # Rerank by cosine over sentence embeddings.
+    # Blend SDR node match score with cosine over sentence embeddings.
     q_n = q_feat / (np.linalg.norm(q_feat) + 1e-8)
     idxs = np.array([memory.dia_to_idx[d] for d in cand_dias])
-    sims = memory.embeddings_norm[idxs] @ q_n
-    order = np.argsort(-sims)
+    cos = memory.embeddings_norm[idxs] @ q_n
+    sdr_scores = np.array(cand_sdr_scores, dtype=np.float32)
+    # Normalize each to [0,1] range
+    if cos.max() > cos.min():
+        cos_n = (cos - cos.min()) / (cos.max() - cos.min() + 1e-8)
+    else:
+        cos_n = np.zeros_like(cos)
+    if sdr_scores.max() > sdr_scores.min():
+        sdr_n = (sdr_scores - sdr_scores.min()) / (sdr_scores.max() - sdr_scores.min() + 1e-8)
+    else:
+        sdr_n = np.zeros_like(sdr_scores)
+    final = 0.3 * sdr_n + 0.7 * cos_n
+    order = np.argsort(-final)
     return [cand_dias[i] for i in order[:k]]

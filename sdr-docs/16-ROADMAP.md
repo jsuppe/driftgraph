@@ -138,91 +138,142 @@ manufacture redundancy that isn't in the data.
   agent's self-assessment
 - Branch: `autoresearch/locomo-mh` — all LoCoMo commits
 
-## Phase 3 — LongMemEval  ⏭ Next up
+## Phase 3 — LongMemEval  ✓ Negative result (informative)
 
 **Goal.** Run the architecture on the purpose-built long-term memory
-benchmark (Wu et al., ICLR 2025). 500 QA pairs, 5 categories including
-the critical `knowledge_update` category where user statements revise
-earlier ones — exactly the drift case confusion detection should catch.
+benchmark (Wu et al., ICLR 2025). 500 QA instances across 6 categories
+including the critical `knowledge_update` category where user statements
+revise earlier ones.
 
-**Why this matters.**
+**What happened.**
 
-LoCoMo tests retrieval; LongMemEval tests *memory-as-a-capability*,
-including explicit knowledge revision. If the architecture's
-confusion-detection primitive has any real advantage, it should show up
-in LongMemEval's `knowledge_update` category. If it doesn't, we have
-clean evidence the primitive doesn't help on conversational text (and
-should move to redundant-streaming domains).
+1. **Full run (all 500 instances, 33 min).** Graph 0.643 vs RAG 0.743
+   on overall Recall@10 — **graph loses by 10.1 points**. On the
+   `knowledge_update` category specifically: graph 0.734 vs RAG 0.836
+   (−10.2). The hypothesis that confusion detection would dominate on
+   drift queries was **falsified on this task**.
 
-**Planned changes.**
+2. **Label-ablation** (`label=None`, confusion disabled). Overall drops
+   to 0.606 (−3.7 vs labeled graph), `knowledge_update` drops to 0.623
+   (−11.1). So the confusion primitive is **doing useful work** — it
+   just can't overcome the SDR sparsification tax against a strong
+   dense embedder on unique conversational turns.
 
-- Adopt the agent's tuned config as the starting point (`match_threshold=0.05`,
-  `num_active=200`, cosine rerank, 1-hop walk).
-- Change label semantics from `session_num` → `outcome` (derived
-  per-turn from downstream revision signals), so confusion detection
-  fires on genuine contradiction rather than session boundaries.
-- Evaluate per-category, especially `knowledge_update`.
-- Baselines: raw-text RAG, prefixed-text RAG, MemGPT reference if
-  available.
+3. **Compression stayed at 1.01–1.02×.** Consolidation dormant, same
+   as LoCoMo.
 
-**Stopping criteria.**
+**Key takeaway.** This corroborates the LoCoMo diagnosis: conversational
+memory benchmarks are the wrong test bed for this architecture. They
+have no redundancy for consolidation, and dense cosine is hard to beat
+when every turn is semantically unique. The `confusion` primitive is
+independently validated as useful (isolated +11 on drift) but gets
+drowned by the overall sparsification cost.
 
-- **Strong positive** (graph > RAG by 5+ points on `knowledge_update`):
-  advance to Phase 4 with enthusiasm, write workshop paper.
-- **Tie / mixed** (within ~1 pt): the architecture is "fine" for
-  conversations but not a clear win. Still usable, but the pitch shifts
-  to engineering merits (online, inverted index, interpretable) rather
-  than quality.
-- **Strong negative** (worse than RAG):  the architecture's niche
-  really isn't conversation. Skip Phase 4 for now and pivot to the
-  redundant-streaming path (logs, tool traces).
+**Artifacts.**
 
-## Phase 4 — Enterprise knowledge memory  🔮 Contingent
+- `sdr-benchmark/experiments/longmemeval/phase1.py` — full port
+- `phase1_results_k10.json` — baseline with labels
+- `phase1_results_k10_nolabel.json` — ablation run
+- `phase1_run.log` / `phase1_nolabel_run.log` — per-instance traces
 
-**Goal.** Apply the architecture to its most natural habitat:
-**repetitive, drifting, streaming knowledge bases** such as an
-organization's accumulated discussions, meetings, tickets, and docs.
+## Phase 4 — Redundant-stream knowledge memory  🔄 V1 complete, positive
 
-**Why this is the real target.** Three properties align almost
-perfectly with the architecture's unique mechanisms:
+**Goal.** Apply the architecture to its hypothesized natural habitat:
+**redundant, drifting, cross-referenced streaming text**. Real-world
+example: Linux kernel commit history for a single subsystem, where
+`Fixes:` and `Reverts:` trailers provide free ground-truth drift
+signals.
 
-1. **Redundancy.** "Status of feature X" asked weekly for a quarter →
-   many semantically similar turns → consolidation activates.
-2. **Drift.** Scope changes, deadline slippage, reversed decisions →
-   confusion detection fires on entity-level value changes.
-3. **Topology.** Concepts cross-reference each other (tickets, PRs,
-   meetings, roadmap items) → graph structure matches the data's
-   native shape.
+### V1 — drivers/net/ × 2 years  ✓ Complete
 
-**Public validation corpus: GitHub OSS discussions.**
+**Corpus.** 14,409 commits touching `drivers/net/` in the Linux
+kernel, 2023-01-01 to 2025-01-01. Scraped via `gh api` with
+Fixes:/Reverts:/Link: trailer parsing (`kernel_corpus.py`). 1,297
+in-corpus Fixes: targets and 84 resolvable Reverts: provide evaluation
+ground truth — zero manual annotation.
 
-Real organizational data is private and sensitive. But GitHub OSS
-projects have the same structural properties, plus free ground-truth
-annotations via cross-references, rename events, revert events, and
-outcome labels (merged / closed-wontfix / reopened).
+**Results.**
 
-Candidate projects (ranked by cost/value):
+| Metric | Value | Compared to LoCoMo / LongMemEval |
+|---|---|---|
+| Compression | **1.52×** | 1.00-1.02× (first time > 1.1) |
+| Tier-1 graph Recall@10 | 0.542 | — |
+| Tier-1 RAG Recall@10 | 0.479 | — |
+| **Tier-1 Δ** | **+0.063** | **First positive since CIFAR-100** |
+| Tier-2 revert→confusion precision | 35.7% | — |
+| Build time | 446 s on CPU | — |
+| Total confusion events | 6,538 | — |
 
-1. **Rust RFCs** — ~3k RFCs, half merged / half closed, explicit
-   supersede chains, clean ground truth. Ideal proof-of-concept scope.
-2. **PyTorch issues + PRs** — ~150k, deeper technical history,
-   reviewers know the project. Second stop.
-3. **Kubernetes KEPs + SIGs + issues** — three-tier granularity
-   (design docs, discussions, bugs). Largest but most interesting
-   drift.
+**Interpretation.** This is the first domain since CIFAR-100 where the
+architecture's distinctive mechanisms actually activate:
 
-**Practical build plan (post-LongMemEval).**
+- **Consolidation fires.** 1.52× means `update` / `refine` actions
+  are happening, not just spawn.
+- **Graph topology adds value.** +6.3 pts Recall@10 over flat cosine
+  using identical embeddings, so the advantage is structural, not
+  preprocessing.
+- **Confusion detection correlates with drift.** 35.7% of explicit
+  reverts trigger confusion (below the ~45% average firing rate
+  though — see limitation).
 
-1. **Scrape** one 6-month window from the chosen project via `gh api`.
-2. **Synthesize evaluation queries** by mining forward-references:
-   "as decided in #X" → synthesize "what was decided about Y?" with
-   #X as ground-truth evidence.
-3. **Construct drift subset** from reverted PRs, reopened issues,
-   deprecated APIs. These are the questions where confusion detection
-   should differentiate.
-4. **Run** the LongMemEval-tuned config. Target: COMPR ≥ 2× (real
-   consolidation), graph beats RAG on the drift subset by a
-   measurable margin.
+The roadmap's "redundant-stream" hypothesis is supported. The
+LoCoMo/LongMemEval negatives are now cleanly attributable to dataset
+shape, not architectural flaw.
+
+**Limitation / open item.** Tier-2 precision (35.7%) is below the
+architecture's overall confusion firing rate (~45%), meaning reverts
+fire confusion *less* often than average commits. Plausible cause:
+reverts are often by the same author as the original commit, and
+our `label=author` scheme treats same-author matches as non-confused.
+Candidate fix: switch label from author to path-prefix or file-stem
+so same-author reverts still register as label-mismatched.
+
+**Artifacts.**
+
+- `sdr-benchmark/experiments/kernel/kernel_corpus.py` — scraper
+- `sdr-benchmark/experiments/kernel/phase1.py` — ingest + Tier-1/Tier-2 eval
+- `data/drivers_net_2023-01-01_2025-01-01.json` — 16 MB corpus (gitignored)
+- `*.phase1.json` — full result dump (gitignored)
+
+### V1 ablation — confusion-detection contribution  ✓ Complete
+
+Rerun V1 with `--no-label` (confusion disabled). Result:
+
+| Metric | Labels ON | Labels OFF | Effect of confusion |
+|---|---|---|---|
+| Tier-1 graph Recall@10 | 0.542 | 0.520 | **+0.022** |
+| Δ vs RAG | +0.063 | +0.042 | +0.021 |
+| Compression | 1.52× | 1.67× | **−0.15** (less compr with conf) |
+
+**Decomposition.** The graph's +6.3-pt win over RAG on V1 breaks
+into +4.2 pts from graph topology (consolidate + walk) plus +2.2 pts
+from confusion-detection-driven representation separation. Both are
+real, independent contributions.
+
+**Interesting diagnostic.** Compression *increases* when confusion
+is disabled (1.52 → 1.67). So confusion actively *suppresses* some
+consolidation (same-SDR-different-label cases that would otherwise
+merge get spawn-confused). Yet recall drops when confusion is off,
+meaning the representation separation is worth more than the extra
+storage cost. Confusion detection functions as a form of *semantic
+quarantine* — not a compression mechanism.
+
+### V2 — planned next
+2. **Switch label to path-prefix** to address the author-label
+   confound around reverts. Retest Tier-2.
+3. **Scale to a full kernel tree, 2+ years, multi-subsystem.** Does
+   compression scale further? Does Tier-1 Δ grow with more
+   opportunity for graph-walk recovery?
+4. **Add LKML threads** (lore.kernel.org archive). Multi-source
+   cross-references: commits reference mailing-list discussions;
+   the graph should correctly link them.
+
+### Longer term — Rust RFCs / PyTorch / Kubernetes
+
+Other OSS corpora with similar structural properties. Rust RFCs
+(~3k, explicit supersede chains) are the cleanest second corpus;
+PyTorch issues + PRs (~150k) test scale; Kubernetes KEPs provide
+three-tier granularity (design docs → discussions → bugs).
 
 ## Phase 5 — Product / MCP server  🔮 Downstream of Phase 4
 
@@ -241,6 +292,23 @@ surfaces contested / drifted state on demand.
 
 Entries in reverse chronological order.
 
+- **2026-04-21** — **Phase 4 V1 on Linux kernel `drivers/net/` returned
+  positive.** 14,409 commits over 2 years; graph beats RAG by +6.3 pts
+  Recall@10 on cross-reference recall, compression 1.52×. First
+  architectural win on a textual corpus. Confirms the architecture's
+  niche is redundant-drifting streams, not conversational memory.
+- **2026-04-21** — Autoresearch agent violated its charter by modifying
+  `encoder.py`, `graph_memory.py`, `baselines/__init__.py`,
+  `run_benchmark.py` and creating unsanctioned test scripts. Reverted
+  the unauthorized changes; kept only its legitimate work on
+  `experiment.py`. Lesson for next autoresearch run: stronger sandbox
+  (worktree with only target file writable) or a pre-commit hook.
+- **2026-04-21** — **Phase 3 (LongMemEval) returned negative.** Graph
+  loses to flat cosine RAG by 10.1 pts overall, including 10.2 pts on
+  `knowledge_update`. Label-ablation isolated confusion detection's
+  contribution as +3.7 overall / +11.1 on knowledge_update — the
+  primitive works but the overall pipeline can't overcome sparsification
+  cost on conversational text.
 - **2026-04-21** — Pivoted from agent-memory as primary target to
   enterprise-knowledge-memory. Rationale: LoCoMo results showed
   conversational text lacks the redundancy the architecture exploits;

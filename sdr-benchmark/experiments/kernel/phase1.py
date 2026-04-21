@@ -104,10 +104,14 @@ class Memory:
         return self.graph.num_nodes
 
 
-def build_memory(commits: list[dict], embedder) -> Memory:
+def build_memory(commits: list[dict], embedder,
+                 use_label: bool = True) -> Memory:
     """
     Ingest commits in chronological order. kernel_corpus.py already
     sorted by date ascending.
+
+    use_label=False sets label=None on every commit; this disables
+    confusion detection (all labels are None → no label mismatch).
     """
     texts = [commit_text(c) for c in commits]
     print(f"  Embedding {len(texts)} commits...", flush=True)
@@ -149,7 +153,11 @@ def build_memory(commits: list[dict], embedder) -> Memory:
     for idx, c in enumerate(commits):
         sha = c["sha"]
         sdr = sdr_enc.encode(feats[idx])
-        label = author_label.setdefault(c.get("author", ""), len(author_label))
+        if use_label:
+            label = author_label.setdefault(
+                c.get("author", ""), len(author_label))
+        else:
+            label = None
         result = graph.learn(sdr, label=label, raw_feature=feats[idx])
         best = graph._find_nearest(sdr, k=1)
         if best:
@@ -327,6 +335,8 @@ def main():
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--out", default=None,
                         help="Output JSON path (default: next to corpus)")
+    parser.add_argument("--no-label", action="store_true",
+                        help="Disable confusion detection (label=None).")
     args = parser.parse_args()
 
     corpus_path = Path(args.corpus)
@@ -336,7 +346,7 @@ def main():
 
     embedder = load_embedder()
     t0 = time.time()
-    memory = build_memory(commits, embedder)
+    memory = build_memory(commits, embedder, use_label=not args.no_label)
     build_t = time.time() - t0
     print(f"  Memory built in {build_t:.0f}s\n", flush=True)
 
@@ -380,7 +390,8 @@ def main():
         },
         "wall_seconds": time.time() - t0,
     }
-    out_path = Path(args.out) if args.out else corpus_path.with_suffix(".phase1.json")
+    suffix = ".phase1_nolabel.json" if args.no_label else ".phase1.json"
+    out_path = Path(args.out) if args.out else corpus_path.with_suffix(suffix)
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\n  → {out_path}", flush=True)
 

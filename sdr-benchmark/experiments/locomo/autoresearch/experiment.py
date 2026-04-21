@@ -1,6 +1,7 @@
 # iter 1: rerank expanded dia_ids by cosine over memory.embeddings (hybrid SDR+dense)
 # iter 6: blend SDR node score + cosine (0.3*sdr + 0.7*cos) for final ranking
 # iter 10: also include 1-hop neighbors (for top half of candidates) with score discount
+# iter 14: use session_num as label instead of speaker (session drift, not speaker alternation)
 """
 Agent-editable experiment file.
 
@@ -110,13 +111,12 @@ def build_memory(episodes, embedder) -> Memory:
         seed=SEED,
     )
 
-    # Speaker-hashed label lets confusion detection fire on speaker drift.
-    speaker_label = {}
+    # session_num label: confusion detection fires on cross-session drift.
     node_to_dias: dict = defaultdict(list)
     dia_to_idx: dict = {}
     for idx, ep in enumerate(episodes):
         sdr = sdr_enc.encode(feats[idx])
-        label = speaker_label.setdefault(ep["speaker"], len(speaker_label))
+        label = int(ep.get("session_num", 0))
         graph.learn(sdr, label=label, raw_feature=feats[idx])
         best = graph._find_nearest(sdr, k=1)
         if best:

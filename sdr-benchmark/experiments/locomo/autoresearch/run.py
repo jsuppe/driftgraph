@@ -109,8 +109,16 @@ def main():
         nodes_total += n_nodes
         episodes_total += n_eps
 
-        # Pre-compute the raw embeddings for the RAG baseline.
-        feats = embed(embedder, [e["text"] for e in episodes])
+        # Use the SAME embeddings the graph consumed. This is how we keep
+        # the comparison apples-to-apples: if experiment.py preprocesses
+        # the text (e.g. prepends a speaker prefix), the RAG baseline
+        # gets that same enriched representation. The only remaining
+        # difference between the two retrieval paths is the graph vs.
+        # flat-cosine lookup mechanism.
+        feats = getattr(memory, "embeddings", None)
+        if feats is None:
+            # Fallback for agents that don't store the embeddings.
+            feats = embed(embedder, [e["text"] for e in episodes])
 
         for qa in qa_list:
             q = qa.get("question")

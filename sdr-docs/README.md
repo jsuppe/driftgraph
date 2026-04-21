@@ -23,6 +23,7 @@ This documentation captures the complete research and development of a biologica
 | `13-FUTURE-APPLICATIONS.md` | Log analysis, development agents, OLMo integration, audio-native LLM |
 | `14-BRAIN-ARCHITECTURE-VISION.md` | The long-term vision: distributed SDR graphs modeling brain regions |
 | `15-OPEN-QUESTIONS-AND-NEXT-STEPS.md` | What remains unresolved and what to do next |
+| `16-ROADMAP.md` | Living progress tracker — completed phases, in-flight work, decision log |
 
 ### Key results
 

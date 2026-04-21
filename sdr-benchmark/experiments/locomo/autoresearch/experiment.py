@@ -4,6 +4,7 @@
 # iter 14: use session_num as label instead of speaker (session drift, not speaker alternation)
 # iter 17: prepend speaker+session to text for richer embeddings
 # iter 23: speaker said "<text>" format for more natural-language embeddings
+# iter 25: NUM_ACTIVE=200 (try denser SDRs now that text has changed)
 """
 Agent-editable experiment file.
 
@@ -50,7 +51,7 @@ from graph_memory import SDRGraphMemory
 # ──────────────────────────────────────────────────────────────────────
 
 SDR_DIM          = 2048
-NUM_ACTIVE       = 160      # raised from 80 (sweep: +5 pts)
+NUM_ACTIVE       = 200      # raised from 160 (iter 25)
 WHITEN_DIM       = 256
 MATCH_THRESHOLD  = 0.05     # lowered from 0.20 (sweep: small gain)
 NOVELTY_THRESHOLD = 0.30    # lowered from 0.40 (sweep: +1 pt)

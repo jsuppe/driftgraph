@@ -54,7 +54,8 @@ class SDRGraphMemory:
                  max_neighbors=10, learning_rate=0.005, spawn_connect_k=5,
                  importance_decay=0.9995, ripple_decay=0.15,
                  confusion_penalty=0.03, prune_after=50000, prune_min_hits=1,
-                 consolidate_threshold=0.80, seed=42):
+                 consolidate_threshold=0.80, seed=42,
+                 maintenance_interval=500):
         self.sdr_dim = sdr_dim
         self.match_threshold = match_threshold
         self.novelty_threshold = novelty_threshold
@@ -67,6 +68,7 @@ class SDRGraphMemory:
         self.prune_after = prune_after
         self.prune_min_hits = prune_min_hits
         self.consolidate_threshold = consolidate_threshold
+        self.maintenance_interval = maintenance_interval
 
         self.graph = nx.Graph()
         self.nodes: dict[int, MemoryNode] = {}
@@ -75,6 +77,10 @@ class SDRGraphMemory:
         self.timestep = 0
         self.action_log = []
         self.rng = np.random.default_rng(seed)
+        # Tracks the first node-id not yet considered by _consolidate.
+        # Lets consolidation be incremental: each call only examines
+        # nodes created since the previous call.
+        self._consolidate_cursor = 0
 
     @property
     def num_nodes(self):
@@ -179,36 +185,72 @@ class SDRGraphMemory:
         return len(rm)
 
     def _consolidate(self):
+        """
+        Merge highly-overlapping same-label nodes.
+
+        Incremental algorithm: only examine nodes created since the
+        previous _consolidate call (`self._consolidate_cursor`). For each
+        new node, query the inverted index for same-label candidates
+        whose overlap is at or above the consolidate threshold. Merge if
+        found.
+
+        Work per call is bounded by the number of new nodes since last
+        call × average candidate count (usually tiny at the 0.80 default
+        threshold), independent of total graph size. Replaces the
+        original O(N²) pairwise scan that re-examined already-settled
+        pairs on every invocation — the dominant scaling wall at N>30k.
+        """
         merged = 0
-        drop = set()
-        nlist = list(self.nodes.values())
-        for i in range(len(nlist)):
-            if nlist[i].node_id in drop:
+        drop: set[int] = set()
+
+        new_cursor = self.next_id
+        for node_id in range(self._consolidate_cursor, new_cursor):
+            if node_id in drop:
                 continue
-            for j in range(i + 1, len(nlist)):
-                if nlist[j].node_id in drop:
+            node = self.nodes.get(node_id)
+            if node is None or node.label is None:
+                continue
+            active = int(np.sum(node.sdr))
+            if active == 0:
+                continue
+            min_overlap = int(np.ceil(self.consolidate_threshold * active))
+            # Ask the inverted index for high-overlap candidates; at
+            # threshold 0.80 the candidate set is typically < 5.
+            candidates = self.sdr_index.query(
+                node.sdr, k=10, min_overlap=min_overlap)
+            for cand_id, score in candidates:
+                if cand_id == node_id or cand_id in drop:
                     continue
-                a, b = nlist[i], nlist[j]
-                if a.label != b.label or a.label is None:
+                other = self.nodes.get(cand_id)
+                if other is None or other.label != node.label:
                     continue
-                if sdr_match_score(a.sdr, b.sdr) >= self.consolidate_threshold:
-                    keep = a if a.hit_count >= b.hit_count else b
-                    disc = b if keep is a else a
-                    for nb in list(self.graph.neighbors(disc.node_id)):
-                        if nb != keep.node_id and nb not in drop:
-                            w = self.graph[disc.node_id][nb].get('weight', 0.5)
-                            if not self.graph.has_edge(keep.node_id, nb):
-                                self.graph.add_edge(keep.node_id, nb, weight=w)
-                    keep.hit_count += disc.hit_count
-                    keep.bit_importance = np.maximum(
-                        keep.bit_importance, disc.bit_importance)
-                    drop.add(disc.node_id)
-                    merged += 1
+                if score < self.consolidate_threshold:
+                    continue
+                if node.hit_count >= other.hit_count:
+                    keep, disc = node, other
+                else:
+                    keep, disc = other, node
+                for nb in list(self.graph.neighbors(disc.node_id)):
+                    if nb != keep.node_id and nb not in drop:
+                        w = self.graph[disc.node_id][nb].get("weight", 0.5)
+                        if not self.graph.has_edge(keep.node_id, nb):
+                            self.graph.add_edge(keep.node_id, nb, weight=w)
+                keep.hit_count += disc.hit_count
+                keep.bit_importance = np.maximum(
+                    keep.bit_importance, disc.bit_importance)
+                drop.add(disc.node_id)
+                merged += 1
+                if disc.node_id == node_id:
+                    break   # this new node got absorbed; move to the next
+
         for nid in drop:
             if nid in self.nodes:
                 self.sdr_index.remove(nid, self.nodes[nid].sdr)
                 self.graph.remove_node(nid)
                 del self.nodes[nid]
+
+        # Advance cursor so the next call skips what we just examined.
+        self._consolidate_cursor = new_cursor
         return merged
 
     def reencode_all(self, encode_fn):
@@ -282,7 +324,8 @@ class SDRGraphMemory:
 
         self.action_log.append(result["action"])
 
-        if self.timestep % 500 == 0:
+        if self.maintenance_interval > 0 and \
+           self.timestep % self.maintenance_interval == 0:
             self._prune()
             self._consolidate()
 

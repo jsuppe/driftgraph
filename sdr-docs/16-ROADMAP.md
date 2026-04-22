@@ -284,19 +284,56 @@ The architecture correctly flags 93% of explicit reverts as drift
 events at ingest time, using ground-truth signals the corpus itself
 provides.
 
-### V2 — planned next
+### V2a — 5-year drivers/net scale test  ✓ Complete
 
-1. **Scale to a full kernel tree, 2+ years, multi-subsystem.** Does
-   compression scale further? Does Tier-1 Δ grow with more
-   opportunity for graph-walk recovery? (Hypothesis: yes, especially
-   for cross-subsystem references where graph edges can span tags.)
-2. **Add LKML threads** (lore.kernel.org archive). Multi-source
-   cross-references: commits reference mailing-list discussions; the
-   graph should link them correctly via the `Link:` trailer.
-3. **Expose a reflect() primitive via MCP server.** The 92.9% revert
-   precision suggests live `reflect()` on a corpus would usefully
-   surface contested/drifted commits in real time — a candidate for
-   a Claude Code memory tool.
+**Corpus.** 40,489 commits × 5 years (2020–2025). 5,772 in-corpus
+Fixes: references (58% resolution vs V1's 37%), 206 resolvable Reverts
+(vs 84 in V1).
+
+**Scaling bug found and fixed.** First V2a attempt hung for 70+ min
+because `_consolidate()` was O(N²) pairwise and re-examined every
+already-settled pair on every call. Replaced with **incremental
+consolidation** (each call only checks nodes created since the
+previous call, via the inverted index). Build time dropped from
+"unbounded" to 44 min. V1 numbers reproduce identically under the new
+algorithm.
+
+**Results (tag labels, same config as V1):**
+
+| Metric | V1 (2y) | V2a (5y) | Change |
+|---|---|---|---|
+| Compression | 1.52× | **1.65×** | +0.13 (✓ scales with redundancy) |
+| Tier-1 graph Recall@10 | 0.534 | 0.422 | −0.112 (harder task at scale) |
+| Tier-1 Δ vs RAG | +0.055 | +0.031 | −0.024 (still positive) |
+| Tier-2 revert precision | 92.9% (n=84) | **90.8% (n=206)** | robust across scales |
+| Total confusion events | 6,538 | 14,724 | 2.3× |
+| Build time | 7 min | 44 min | sub-quadratic (~N^1.7) |
+
+**Interpretation.** Architecture continues to win on larger corpora,
+but by a smaller Tier-1 margin (+3.1 vs +5.5 pts). Most likely reason:
+as the candidate pool grows, top-10 becomes a harder lottery for both
+systems; the graph's structural advantage has less headroom because
+more targets fall within the first cosine-ranked batch anyway. Tier-2
+revert precision holds at ~91% — the confusion primitive transfers
+cleanly to larger N.
+
+### V3 — planned next
+
+1. **Investigate the Tier-1 shrink.** Two hypotheses: (a) consolidation
+   is over-aggressive at scale, merging target nodes into broader
+   clusters; (b) RAG's cosine ranking is more robust to a larger
+   candidate pool than graph-walk expansion. Test (a) by varying
+   `consolidate_threshold` from 0.80 upward; test (b) by measuring Δ
+   vs corpus size systematically.
+2. **Scale to full kernel × 2 years, multi-subsystem** (~150k commits).
+   Does compression keep growing? Does cross-subsystem graph topology
+   add Δ back that within-subsystem couldn't?
+3. **Add LKML threads** (lore.kernel.org). Multi-source
+   cross-references via `Link:` trailers. Tests whether the
+   architecture can bridge commits ↔ email discussions.
+4. **Expose `reflect()` primitive via MCP.** ~91% revert-detection
+   precision is productionable — surface contested commits as an MCP
+   tool for Claude Code.
 
 ### Longer term — Rust RFCs / PyTorch / Kubernetes
 
@@ -322,6 +359,13 @@ surfaces contested / drifted state on demand.
 
 Entries in reverse chronological order.
 
+- **2026-04-21** — **V2a (5y × drivers/net, 40k commits) exposed O(N²)
+  `_consolidate()` scaling wall.** Replaced with incremental consolidation
+  via the inverted index (only re-examines nodes created since the
+  previous call). V1 reproduces identically, V2a now runs in 44 min
+  instead of hanging indefinitely. Compression rose to 1.65× at scale
+  (vs V1's 1.52×); Tier-1 Δ shrank to +0.031 (from +0.055); Tier-2
+  revert precision held at 90.8% on 206 pairs (vs 92.9% on 84).
 - **2026-04-21** — **Tag-label scheme drives Tier-2 revert precision
   from 35.7% → 92.9%** on V1. Mechanism: `Revert:` commits carry a
   different subject prefix than originals, so label mismatch fires

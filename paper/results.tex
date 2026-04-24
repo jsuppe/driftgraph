@@ -1,42 +1,54 @@
 % results.tex — numeric placeholders used throughout the paper.
 %
-% These values come from a single-seed run (results/metrics.json).
-% When the 5-seed multi-seed run completes, replace each \ResultXxx
-% with the mean and add \ResultXxxStd for the standard deviation.
-% Then use \mean{...}{...} in text (see macros in paper.tex).
+% All values are committed runs; standard deviations come from 3 seeds
+% ({42,43,44}) on the main CIFAR-100 benchmark. Kernel-corpus figures
+% are single-run (the corpora are themselves huge, so seed variation
+% is dominated by random SDR projection + data-order effects; we
+% report one representative run per configuration).
 
-% Main benchmark (Split-CIFAR-100, 20 tasks × 5 classes)
-\newcommand{\GraphAA}{31.7}          % Average accuracy, %
-\newcommand{\GraphAAStd}{--}         % TODO fill from multi_seed.json
-\newcommand{\GraphBWT}{-24.7}        % Backward transfer, %
-\newcommand{\GraphBWTStd}{--}
-\newcommand{\GraphForget}{23.6}      % Forgetting, %
-\newcommand{\GraphForgetStd}{--}
-\newcommand{\GraphNodes}{13{,}485}   % Final node count
+% ─────────────────────────────────────────────────────────────────
+% Main benchmark — Split-CIFAR-100, 20 tasks × 5 classes, 3 seeds
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\NumSeeds}{3}
+\newcommand{\SeedsList}{42,\,43,\,44}
 
-\newcommand{\KNNAA}{36.0}
-\newcommand{\KNNAAStd}{--}
-\newcommand{\KNNBWT}{-12.4}
-\newcommand{\KNNForget}{11.8}
+\newcommand{\GraphAA}{31.7}
+\newcommand{\GraphAAStd}{0.2}
+\newcommand{\GraphBWT}{-24.5}
+\newcommand{\GraphBWTStd}{0.5}
+\newcommand{\GraphForget}{23.5}
+\newcommand{\GraphForgetStd}{0.4}
+\newcommand{\GraphNodes}{13{,}485}
+
+\newcommand{\KNNAA}{35.7}
+\newcommand{\KNNAAStd}{0.3}
+\newcommand{\KNNBWT}{-12.8}
+\newcommand{\KNNBWTStd}{0.3}
+\newcommand{\KNNForget}{12.2}
+\newcommand{\KNNForgetStd}{0.3}
 \newcommand{\KNNSamples}{50{,}000}
 
-\newcommand{\EWCAA}{18.1}
-\newcommand{\EWCAAStd}{--}
-\newcommand{\EWCBWT}{-10.8}
-\newcommand{\EWCForget}{10.2}
+\newcommand{\EWCAA}{18.6}
+\newcommand{\EWCAAStd}{0.2}
+\newcommand{\EWCBWT}{-10.1}
+\newcommand{\EWCBWTStd}{0.5}
+\newcommand{\EWCForget}{9.6}
+\newcommand{\EWCForgetStd}{0.5}
 \newcommand{\EWCProtos}{2{,}000}
 
-\newcommand{\NaiveAA}{18.0}
-\newcommand{\NaiveAAStd}{--}
-\newcommand{\NaiveBWT}{-10.8}
-\newcommand{\NaiveForget}{10.2}
+\newcommand{\NaiveAA}{18.6}
+\newcommand{\NaiveAAStd}{0.2}
+\newcommand{\NaiveBWT}{-10.1}
+\newcommand{\NaiveBWTStd}{0.4}
+\newcommand{\NaiveForget}{9.6}
+\newcommand{\NaiveForgetStd}{0.4}
 
 % Derived quantities
 \newcommand{\CompressionRatio}{3.7}       % KNN samples / Graph nodes
-\newcommand{\AAGapOverEWC}{13.6}          % Graph AA - EWC AA, percentage points
-\newcommand{\KNNFraction}{88}             % Graph AA / KNN AA, %
+\newcommand{\AAGapOverEWC}{13.1}          % Graph AA - EWC AA, percentage points
+\newcommand{\KNNFraction}{89}             % Graph AA / KNN AA, %
 
-% Event counts (from action log, single-seed run)
+% Event counts (representative seed=42 run)
 \newcommand{\NumSpawn}{17{,}481}
 \newcommand{\NumSpawnConfused}{16{,}253}
 \newcommand{\NumRefine}{10{,}422}
@@ -53,10 +65,6 @@
 \newcommand{\EWCTzeroPeak}{63}
 \newcommand{\EWCTzeroFinal}{17}
 
-% Multi-seed run status (flip to \MultiSeedDone when results are in)
-\newcommand{\NumSeeds}{1}         % TODO: change to 5 when multi-seed completes
-\newcommand{\SeedsList}{42}       % TODO: \{42,43,44,45,46\}
-
 % Ablation (from results/ablation.json, 10 tasks × 500 samples)
 \newcommand{\AblFullAA}{37.0}
 \newcommand{\AblContrastiveAA}{37.3}
@@ -65,3 +73,48 @@
 \newcommand{\AblNoRippleAA}{37.0}
 \newcommand{\AblNoImportanceAA}{37.0}
 \newcommand{\AblNoLifecycleAA}{37.1}
+
+% ─────────────────────────────────────────────────────────────────
+% Kernel corpus — Phase 4 experiments
+% ─────────────────────────────────────────────────────────────────
+% V1: drivers/net/, 2y window (2023-01 → 2025-01)
+\newcommand{\KernelVOneCommits}{14{,}409}
+\newcommand{\KernelVOneNodes}{9{,}489}
+\newcommand{\KernelVOneCompression}{1.52}
+\newcommand{\KernelVOneGraphRecall}{0.546}
+\newcommand{\KernelVOneRAGRecall}{0.479}
+\newcommand{\KernelVOneDelta}{+0.067}
+\newcommand{\KernelVOneRevertPrecision}{92.9}  % tag-label scheme
+\newcommand{\KernelVOneFixes}{1{,}297}
+\newcommand{\KernelVOneReverts}{84}
+
+% V2a: drivers/net/, 5y window (2020-01 → 2025-01)
+\newcommand{\KernelVTwoCommits}{40{,}489}
+\newcommand{\KernelVTwoNodes}{24{,}612}
+\newcommand{\KernelVTwoCompression}{1.65}
+\newcommand{\KernelVTwoGraphRecall}{0.422}
+\newcommand{\KernelVTwoRAGRecall}{0.391}
+\newcommand{\KernelVTwoDelta}{+0.031}
+\newcommand{\KernelVTwoRevertPrecision}{90.8}
+\newcommand{\KernelVTwoFixes}{5{,}772}
+\newcommand{\KernelVTwoReverts}{206}
+
+% V3b: full kernel tree + LKML netdev, 1y window (2024)
+\newcommand{\KernelVThreeEpisodes}{174{,}497}
+\newcommand{\KernelVThreeCommits}{80{,}606}
+\newcommand{\KernelVThreeLKML}{93{,}891}
+\newcommand{\KernelVThreeNodes}{117{,}072}
+\newcommand{\KernelVThreeCompression}{1.49}
+\newcommand{\KernelVThreeConfusion}{97{,}848}
+\newcommand{\KernelVThreeLinkN}{3{,}450}
+\newcommand{\KernelVThreeLinkGraph}{0.913}
+\newcommand{\KernelVThreeLinkRAG}{0.912}
+\newcommand{\KernelVThreeLinkDelta}{+0.001}
+\newcommand{\KernelVThreeCVEN}{2{,}981}
+\newcommand{\KernelVThreeCVEGraph}{0.953}
+\newcommand{\KernelVThreeCVERAG}{0.995}
+\newcommand{\KernelVThreeCVEDelta}{-0.042}
+\newcommand{\KernelVThreeBuildHours}{4.5}  % with bit-packed index
+
+% Total CVE records scraped (all had commit_sha)
+\newcommand{\KernelCVETotal}{10{,}827}

@@ -42,23 +42,30 @@
 
 % =====================================================================
 \begin{abstract}
-We present a biologically inspired continual-learning architecture that
-combines sparse distributed representations (SDRs) with a dynamically
-growing graph memory. Unlike fixed-capacity neural networks that suffer
-from catastrophic forgetting, our system learns through three concurrent
-mechanisms: spawning new nodes for novel patterns, updating existing
-nodes via importance-weighted Hebbian learning, and refining known
-concepts with child nodes that capture variations. A
-confusion-detection mechanism adaptively raises local match thresholds
-when cross-class contamination is detected, preventing error
-propagation through the graph. On Split-CIFAR-100 (20 tasks of 5
-classes each), our system achieves an average accuracy of
-\pct{\GraphAA}, outperforming EWC-based prototypes (\pct{\EWCAA}) by
-\AAGapOverEWC{} percentage points while operating at
-\CompressionRatio{}$\times$ compression relative to a store-all
-$k$-NN baseline (\pct{\KNNAA}). The architecture requires no
-backpropagation, no replay buffer, and learns in a single online
-pass. Code is available at \url{https://github.com/anonymous/sdr-graph-memory}.
+We present a biologically inspired memory architecture that combines
+sparse distributed representations (SDRs) with a dynamically growing
+graph. The system learns online through three concurrent mechanisms
+(spawn, update, refine) plus a confusion-detection primitive that
+adaptively hardens match thresholds when cross-class contamination is
+detected. Across four benchmarks we characterize the architecture's
+operating regime. On Split-CIFAR-100 (3 seeds, 20 tasks × 5 classes)
+it achieves \GraphAA$\pm$\GraphAAStd\% average accuracy — \AAGapOverEWC{}
+points above EWC-based prototypes at \CompressionRatio$\times$ memory
+compression versus a store-all $k$-NN baseline. On two conversational
+memory benchmarks (LoCoMo, LongMemEval) the architecture's unique
+mechanisms stay dormant because the tasks lack the redundancy the
+graph consolidates on. On Linux kernel commit corpora at three scales
+($10^4$--$10^5$ episodes) the graph's unique primitives activate:
+compression rises to 1.5--1.6$\times$, same-source cross-reference
+retrieval beats flat RAG by 3--6 points, and tag-based confusion
+detection catches 91\%--93\% of explicit commit reverts at ingest
+time. Across the full phase space we find the architecture's
+advantage concentrates in a \emph{consolidation window} — medium-
+difficulty retrieval with redundant, drifting input — making it well
+suited to streaming organizational knowledge rather than one-shot
+retrieval benchmarks. The system requires no backpropagation, no
+replay buffer, and learns in a single online pass. Code:
+\url{https://github.com/anonymous/sdr-graph-memory}.
 \end{abstract}
 
 % =====================================================================
@@ -573,6 +580,133 @@ density, only \texttt{match\_threshold} shows high sensitivity
 Sensitivity is scale- and density-dependent: at low density, the
 graph degrades gracefully to near-$k$-NN behavior (store everything)
 regardless of parameter settings.
+
+% =====================================================================
+\section{Beyond Image Classification}
+\label{sec:beyond}
+
+Split-CIFAR-100 establishes that the architecture \emph{can} learn
+continually, but says little about where its distinctive primitives
+(consolidation, confusion-adaptive thresholds, graph-walk retrieval)
+actually matter. We port the system to two qualitatively different
+text domains — conversational memory and Linux kernel
+corpora — and report an explicit characterization of where the
+architecture wins, where it ties flat retrieval, and where it loses.
+
+\subsection{Conversational Memory (LoCoMo, LongMemEval)}
+
+We port the pipeline to text by replacing the frozen ResNet-18
+with a sentence-transformer embedder (MiniLM-L6-v2, 384~d);
+\emph{every other component is unchanged}. On LoCoMo~\citep{maharana2024locomo}
+(10~long multi-session conversations, 1{,}982~QA items with turn-
+level evidence) the graph ties flat cosine RAG ($\Delta{=}{-}0.004$
+on overall Recall@10 after parameter sweeps and autoresearch-
+discovered improvements; $+0.026$ on multi-hop items specifically).
+On LongMemEval~\citep{wu2025longmemeval} (500~QA items across six
+memory-reasoning categories) the graph \emph{loses} to RAG by 10.1
+points overall, including 10.2 points on the critical
+\texttt{knowledge\_update} category. A label-ablation isolates the
+confusion-detection primitive as contributing $+$3.7 points overall
+and $+$11.1 points on \texttt{knowledge\_update} — the primitive
+works, but cannot overcome the SDR sparsification tax when the base
+embedder is already strong on short-turn conversational retrieval.
+
+Across both conversational benchmarks, graph compression stayed at
+1.00--1.02$\times$: the architecture's consolidation machinery never
+meaningfully activated. This identifies a necessary condition for
+the architecture's distinctive behaviors: the input corpus must
+contain genuine redundancy (multiple semantically-similar inputs)
+for consolidation to have anything to consolidate. Conversational
+QA benchmarks deliberately minimize redundancy to make each turn
+informative — the opposite of what the architecture needs.
+
+\subsection{Kernel Corpus: Where the Architecture Works}
+
+We next apply the architecture to Linux kernel commit histories,
+where (i)~the same subsystems are discussed thousands of times over
+years (real redundancy), and (ii)~\texttt{Fixes:}/\texttt{Reverts:}/
+\texttt{Link:}\ trailers provide explicit, zero-annotation ground
+truth for cross-reference retrieval and drift events. Three
+experiments at escalating scale (Table~\ref{tab:kernel}):
+
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{V1} — \texttt{drivers/net/} over 2 years, \KernelVOneCommits{}
+  commits, \KernelVOneFixes{} in-corpus \texttt{Fixes:} targets.
+  \item \textbf{V2a} — \texttt{drivers/net/} over 5 years, \KernelVTwoCommits{}
+  commits, \KernelVTwoFixes{} \texttt{Fixes:} targets.
+  \item \textbf{V3b~1y} — \emph{full kernel tree} plus linux-netdev
+  mailing list messages over 1~year, \KernelVThreeEpisodes{} episodes
+  total (\KernelVThreeCommits{} commits + \KernelVThreeLKML{} LKML
+  messages). Cross-source ground truth from commit \texttt{Link:}
+  trailers resolving to LKML message-ids (\KernelVThreeLinkN{} pairs)
+  plus CVE description $\to$ commit retrieval using the kernel CVE
+  team's commit-SHA records (\KernelVThreeCVEN{}~pairs).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Kernel-corpus results. Recall@10 against in-corpus ground
+truth from trailer references. Graph = our system; RAG = flat
+cosine over the same sentence-transformer embeddings.}
+\label{tab:kernel}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & Episodes & Graph & RAG & $\Delta$ & Compr. & Confusion \\
+\midrule
+V1 (drivers/net, 2y, same-source)     & \KernelVOneCommits{}   & \KernelVOneGraphRecall   & \KernelVOneRAGRecall   & \textbf{\KernelVOneDelta}   & \KernelVOneCompression$\times$   & \KernelVOneRevertPrecision\% \\
+V2a (drivers/net, 5y, same-source)    & \KernelVTwoCommits{}   & \KernelVTwoGraphRecall   & \KernelVTwoRAGRecall   & \textbf{\KernelVTwoDelta}   & \KernelVTwoCompression$\times$   & \KernelVTwoRevertPrecision\% \\
+V3b Link (full-tree+LKML, 1y)         & \KernelVThreeEpisodes{} & \KernelVThreeLinkGraph  & \KernelVThreeLinkRAG  & \KernelVThreeLinkDelta      & \KernelVThreeCompression$\times$ & --- \\
+V3b CVE $\to$ commit                   & \KernelVThreeEpisodes{} & \KernelVThreeCVEGraph   & \KernelVThreeCVERAG   & \KernelVThreeCVEDelta       & \KernelVThreeCompression$\times$ & --- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\footnotesize
+Confusion column = \% of explicit \texttt{Reverts:} trailers that
+triggered a confusion event at ingest (V1/V2a only; tag-label
+scheme).
+\end{table}
+
+\paragraph{Consolidation activates.} On kernel V1--V2a, compression
+rises to \KernelVOneCompression{}--\KernelVTwoCompression$\times$
+(the architecture's \texttt{update} and \texttt{refine} actions fire
+instead of always \texttt{spawn}, for the first time since CIFAR-100).
+V2a's larger window produces \emph{more} compression, confirming
+that genuine redundancy, not dataset size alone, drives
+consolidation.
+
+\paragraph{Graph beats RAG where base retrieval is uncertain.}
+Tier-1 (same-source \texttt{Fixes:}) recall at V1's 48\% absolute
+leaves headroom for the graph's 1-hop walk expansion to add signal:
+$+$6.7 points over RAG. At V2a's 39\% absolute it is $+$3.1 points.
+At V3b's 91\% (cross-source Link trailer) and 99.5\% (CVE to
+commit) — where commit messages and linked artifacts are written
+with near-identical language — the graph is tied or slightly worse
+than flat cosine. Graph-walk expansion contributes meaningful signal
+only when flat cosine isn't already nailing the answer.
+
+\paragraph{Confusion detection validates as a drift primitive.}
+Using subject-prefix tags as labels (e.g., \texttt{wifi},
+\texttt{net/mlx5}, \texttt{Revert}), the architecture correctly
+flags \KernelVOneRevertPrecision\% of V1's explicit
+\texttt{Reverts:} commits as confusion events at ingest time, and
+\KernelVTwoRevertPrecision\% at V2a scale (\KernelVTwoReverts{}
+pairs, larger sample). Drift is caught as the contradicting input
+arrives, not via post-hoc scanning. This is the system's
+distinguishing capability: flat RAG surfaces both original and
+revert on a later query but carries no semantics telling them apart.
+
+\paragraph{Consolidation window.} Combining all seven experiments,
+the architecture's Recall@10 advantage over flat RAG is strongly
+concentrated where flat RAG itself operates in the 40\%--60\% band
+(kernel V1/V2a, CIFAR-100). When flat RAG exceeds $\sim$90\% the
+graph's expansion adds noise; when flat RAG is below $\sim$35\%
+the task lacks the redundancy the graph exploits. The architecture
+therefore trades against RAG not as a retrieval replacement but as
+a \emph{drift-aware memory layer} whose structural machinery
+(consolidation, confusion-adaptive thresholds, \texttt{reflect()})
+does work RAG cannot — at the cost of some retrieval quality in
+the easy regime.
 
 % =====================================================================
 \section{Discussion}

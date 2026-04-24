@@ -414,18 +414,156 @@ Other OSS corpora with similar structural properties. Rust RFCs
 PyTorch issues + PRs (~150k) test scale; Kubernetes KEPs provide
 three-tier granularity (design docs → discussions → bugs).
 
-## Phase 5 — Product / MCP server  🔮 Downstream of Phase 4
+## Phase 5 — Productization: unified drift-aware memory system  🔮 Planning
 
-If Phase 4 results are strong, package as an MCP server exposing:
+### Framing shift
 
-    remember(episode) -> confirmation
-    recall(query, k) -> list[episode]
-    reflect() -> list[contested_node]         # surfaces drift
-    walk(node_id, hops=2) -> neighborhood
+Earlier drafts positioned the product as a *drift-detection sidecar*
+running alongside an off-the-shelf vector DB. That framing was a
+hedge, not a technical necessity — our architecture already performs
+retrieval internally (`retrieve_graph()` does SDR + cosine reranking
++ 1-hop expansion in one call). The product is more defensible as an
+**integrated memory system**:
 
-Intended use: a local memory service that watches an agent's
-work (Claude Code, Codex, custom agents), accumulates episodes, and
-surfaces contested / drifted state on demand.
+- **Single data path**: text → embedding → SDR → graph node (retrieval
+  + drift detection + consolidation all live in the same structure)
+- **Single query path**: query → graph walk → ranked results with
+  drift context inline
+- **Single source of truth**: the graph IS the system of record, not
+  an index over one
+
+No two stores to keep in sync. No "which system surfaced this"
+ambiguity. No integration complexity that drives customers toward
+vertically-integrated incumbents like Glean.
+
+### One-sentence pitch
+
+> *"The only enterprise memory system that knows when it's been
+> contradicted — ingest your team's Slack, GitHub, and docs, ask any
+> question, and get the current answer plus every time the answer
+> has changed, automatically."*
+
+### Positioning vs. incumbents
+
+Head-on against Glean / Confluence AI / Notion AI is a losing fight.
+The wedges where the integrated product can win:
+
+1. **AI-agent workflows.** Engineering orgs using Claude Code / Cursor
+   / Codex need memory their agents can query via MCP. Glean is
+   human-UI-first; our architecture is agent-first by design.
+2. **Underserved size band.** Glean targets enterprises ≥ 1000
+   employees. Teams of 50–500 are priced out or under-served — cheap
+   single-box deployment fits this band.
+3. **Explicit drift semantics.** Glean indexes everything equally.
+   Our system knows that statements supersede each other. Different
+   value proposition: *organizational memory over time*, not
+   *organizational search*.
+4. **Self-hostable option.** For regulated industries or sovereign-
+   cloud requirements where Glean's SaaS-only model is a blocker.
+
+### Product interface
+
+| Surface | Primary user |
+|---|---|
+| **MCP server** (primary, day 1) | AI agents (Claude Code, Codex, custom) |
+| REST API | Custom integrations, developer platforms |
+| Slack / Teams bot | Knowledge workers via chat |
+| Web UI with drift timeline | Human search + admin |
+| CLI for ingestion & audit | Engineering ops |
+
+Primitives the product exposes (same across all surfaces):
+
+```
+POST   /remember   (episode)            ⇒ ack
+GET    /recall     (query, k)           ⇒ [ranked results + drift flags]
+GET    /reflect    ()                   ⇒ [contested nodes]
+GET    /walk       (node_id, hops)      ⇒ [neighborhood]
+GET    /history    (node_id)            ⇒ [supersession chain]
+DELETE /forget     (episode_id)         ⇒ ack  (GDPR-compliant)
+```
+
+### Staged delivery
+
+**Stage 1 — MCP server for a single developer's workflow (3–4 weeks).**
+- Wrap existing `SDRGraphMemory` with MCP tools listed above.
+- One data source at a time: Claude Code session history OR a GitHub
+  repo the user chooses.
+- Single-user, local, no auth.
+- *Internal validation: I use it on my own workflow for two weeks
+  and measure whether drift alerts help me ship code faster.*
+
+**Stage 2 — Small-team SaaS (3–4 months after Stage 1).**
+- Self-hostable Docker image *and* managed cloud offering.
+- 5–50 users per deployment.
+- Connectors: Slack + GitHub (universal in engineering orgs).
+- Web UI with search + drift history.
+- Metered billing (episodes ingested / month).
+- Design-partner pilots with 2–3 customers.
+- *Gate to stage 3: NPS > 30, false-positive rate on drift alerts
+  under 10%, measurable time-saved signal from at least one partner.*
+
+**Stage 3 — Mid-market (9–12 months).**
+- SOC 2 Type II, SSO (Okta / Google / Azure AD), full RBAC.
+- Connectors: + Notion, Jira, Confluence.
+- Multi-tenant cloud infra.
+- Sales-assisted (not self-serve).
+- *Gate to stage 4: ARR > $500k, churn < 10%.*
+
+**Stage 4 — Enterprise (18+ months).**
+- GDPR, data residency (EU instance), audit logs, on-prem.
+- Dedicated customer success.
+- Enterprise contracts.
+
+### Engineering gaps (to fix before Stage 2)
+
+1. **Query scaling.** Current O(N) `_find_nearest` is unsellable at
+   >100k episodes. Need bit-packed storage + popcount, or GPU offload.
+   Target: <50 ms P99 at 10⁶ nodes.
+2. **Retrieval quality parity with dense cosine.** We lose 1–4 points
+   of recall to pure cosine at the ceiling (V3b 1y Link/CVE tiers).
+   Fix: make dense cosine the primary ranker, use SDR+graph for
+   reranking and drift detection — not for ordering.
+3. **Persistence beyond pickle.** Neo4j / Dgraph / something real, or
+   a custom on-disk format. Incremental writes, crash recovery.
+4. **Forget primitive.** GDPR "delete all my data" requires removing
+   a user's episodes + re-encoding affected neighbors. Currently
+   supported in-memory via `SDRInvertedIndex.remove`; needs to be
+   wired through the MCP surface and the persistence layer.
+5. **False-positive rate on generic English text.** On kernel corpus
+   with tag labels we hit 93% precision. Generic Slack text without
+   structured labels needs either an LLM-in-the-loop validator or a
+   learned label scheme.
+
+### Research gaps (deferred, parallel track)
+
+- **SAE-learned encoder** (see "Research Topics" list): replaces
+  random-projection + WTA with a learned sparse encoder. Should
+  improve both retrieval quality and drift-signal precision.
+- **Distributed graph** across regions (thalamic router +
+  myelination): relevant at Stage 4, not before.
+- **Online domain adaptation** of the embedder per-tenant (each
+  customer's corpus has specific vocabulary).
+
+### Risks
+
+- **Drift-detection false-positive rate.** If `reflect()` cries wolf,
+  trust erodes fast. Must validate < 10% FP rate on representative
+  org-text corpus before Stage 2 launch.
+- **Competition from Glean.** They could ship a drift-detection
+  feature quickly once they see traction. Our defense: be the de-facto
+  standard for AI-agent-facing memory before they notice.
+- **Detection latency.** Drift flags must fire within seconds of the
+  contradicting ingestion, not in a weekly report. Architecture
+  supports this already; needs to stay true at scale.
+- **Connector maintenance.** SaaS APIs change every 6–18 months. Ongoing
+  ops cost. Stage 3 onward requires dedicated connector platform team.
+
+### Cheapest validation path
+
+**Build Stage 1 on my own Claude Code history** — MCP server, one
+weekend. Use it personally for two weeks. If drift alerts help me
+genuinely, the product has signal. If not, the architecture needs
+rethinking before spending real engineering time on Stage 2.
 
 ## Decision log
 

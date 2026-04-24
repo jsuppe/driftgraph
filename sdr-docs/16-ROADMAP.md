@@ -565,6 +565,152 @@ weekend. Use it personally for two weeks. If drift alerts help me
 genuinely, the product has signal. If not, the architecture needs
 rethinking before spending real engineering time on Stage 2.
 
+## Phase 6 — Learned sparse encoder (sparse autoencoder)  🔬 Research-track future work
+
+**Premise.** Replace the paper's fixed random-projection + winner-take-
+all (WTA) encoder with a **trained sparse autoencoder (SAE)** that
+produces monosemantic sparse codes from dense sentence-transformer
+embeddings. Everything downstream — `SDRGraphMemory`, inverted index,
+confusion detection, consolidation — stays unchanged, because the graph
+only sees a sparse binary vector; it doesn't care whether each bit
+came from random projection or a learned feature detector.
+
+### Why this is the right Phase 6
+
+Three structural benefits over random-projection SDRs:
+
+1. **Monosemantic features.** Random-projection SDR bits are
+   meaningless in isolation — their directions were sampled without
+   reference to the data. A trained SAE produces features that
+   correspond to human-interpretable concepts (Anthropic's *Scaling
+   Monosemanticity*, 2024; OpenAI's SAE interpretability work). For
+   kernel text, features would cluster around things like
+   `tcp-congestion-control`, `pci-bus-enumeration-bug`,
+   `sched-feature-flag-discussion`. This makes **`reflect()` output
+   inspectable** — "nodes disagree on feature X = TCP retransmit
+   timer" rather than "nodes 37291 and 52104 have overlapping random
+   bits."
+2. **Overlap is semantically grounded.** Two SDRs sharing a random-
+   projection bit tells you nothing. Two SDRs sharing an SAE feature
+   tells you they both express that specific concept. Confusion
+   detection gets a sharper signal: "these two commits share
+   `subsystem:wifi` and `action:revert` features" is actionable
+   drift. Retrieval scores become more meaningful too.
+3. **Better information per bit.** Random-projection + WTA discards
+   information unsystematically. SAEs are explicitly trained to
+   preserve reconstruction fidelity in the sparse code. Same sparsity
+   budget → more semantic content preserved → plausibly higher
+   Tier-1 recall.
+
+### Three architectural options
+
+**Option A — SAE drop-in replacement of the current encoder.**
+```
+text → sentence-transformer → SAE → sparse code → SDRGraphMemory (unchanged)
+```
+Simplest. Swap encoder only; everything else identical. Lets us
+A/B the architecture's Tier-1/Tier-2 behaviour with learned vs.
+random features on the same V1/V2a/V3b corpora. **Right for the
+research experiment.**
+
+**Option B — SAE alongside RAG, integrated product architecture.**
+```
+Dense path (retrieval): text → embedding → vector DB → top-k results
+Sparse path (drift):    text → embedding → SAE → SDRGraphMemory
+                                              ↓
+                              confusion flags, reflect(), walk()
+
+Product surface: memory.query(q) merges RAG's ranked results with the
+graph's drift context inline.
+```
+Decoupled retrieval (RAG does what it's best at) from drift (graph
+does what RAG can't). **Right for the Phase 5 product architecture.**
+
+**Option C — SAE as post-hoc explanation layer over RAG.**
+For each RAG result, run SAE to decompose into active features;
+surface shared/conflicting features with the query. No storage
+changes. Weakest — no consolidation over time, no drift primitive.
+Useful only as a lightweight interpretability adjunct.
+
+### What execution actually entails
+
+1. **Corpus of training embeddings.** We already have this — 174k
+   commit embeddings + 185k LKML embeddings from V3b. Either as-is
+   or extended with the full 2y corpus (360k × 384-d = ~550 MB of
+   training data). Plenty for a V1 SAE.
+2. **SAE architecture.** Linear encoder + linear decoder with ReLU
+   top-k activation in the bottleneck. Overcomplete factor 16–32×
+   (for 384-d input → 6k–12k features). Target 50–200 active per
+   input.
+3. **Objective.** Reconstruction MSE + sparsity penalty (L1 on
+   activations, or no penalty with top-k). Adam optimizer, 10k–100k
+   steps, a few hours on the 5090.
+4. **Validation.**
+   - Feature interpretability: sample 20 random features, list the
+     top-activating commits/messages, check that each feature has a
+     coherent human-describable theme.
+   - Reconstruction quality: held-out reconstruction MSE below
+     threshold (TBD empirically).
+   - Downstream eval: rerun V1/V2a/V3b Tier-1/Tier-2 with SAE encoder,
+     check Δ vs. random-projection baseline.
+5. **Tooling.** Use `sae_lens` (Bloom Labs / Neel Nanda's library) or
+   Anthropic's open-sourced SAE implementation. Or write our own
+   (~200 lines of PyTorch).
+
+**Realistic timeline:** 2–4 focused weeks of research work. Split:
+- Week 1: train a V1 SAE on commit+LKML embeddings; validate features
+  are interpretable.
+- Week 2: integrate Option A, rerun V1/V2a experiments, measure
+  Tier-1/Tier-2 deltas.
+- Week 3: if positive, design Option B for the product architecture.
+  Retune sparsity / feature count based on downstream performance.
+- Week 4: write up as a follow-up paper or Phase 5 integration.
+
+### Paper-framing change
+
+Phase 1's paper argues the architecture works with **biologically
+inspired random sparse coding**. That claim stands on its own.
+Phase 6 would argue a different claim: **the architecture's core
+mechanism (graph-walk consolidation + confusion-adaptive thresholds
+on sparse codes) works equally well or better with *learned* sparse
+features, and learned features unlock an interpretability primitive
+the random version can't offer.**
+
+That's a clean follow-up paper, not a retraction. Target: *"Sparse
+Graph Memory over Learned Monosemantic Features: Interpretable Drift
+Detection in Organizational Streaming Text"* at an interpretability
+venue (NeurIPS interpretability workshop, or a mechanistic-
+interpretability conference track).
+
+### Why defer — and when to revisit
+
+Not the right thing to do right now because:
+- Current Phase 4 paper isn't finalized; changing the encoder mid-
+  draft confuses the contribution story.
+- SAE training is its own 1–2 week effort; current priority is
+  scaling fixes (bit-packed, GPU) to unblock V3b 2y / full-kernel
+  experiments, not new research directions.
+- Product prototype (Phase 5 MCP server) is more immediately useful
+  than SAE research for validating commercial signal.
+
+Revisit when:
+- Current paper submitted to a venue (draft locked)
+- Phase 5 MCP server in use and we can observe whether opaque
+  `reflect()` output is a real UX blocker — if yes, that's the forcing
+  function for SAE work.
+- If Anthropic / OpenAI release a pre-trained general-purpose SAE
+  over dense embeddings we can plug in, that cuts Phase 6 to ~1 week
+  of integration work.
+
+### Artifacts to produce eventually
+
+When Phase 6 is active:
+- `sdr-benchmark/sae_encoder.py` — trained SAE wrapping PyTorch model
+- `experiments/sae_training/` — training script, config, eval harness
+- `experiments/sae_ab/` — A/B comparison vs random-projection on all Phase 1–4 corpora
+- Updated encoder integration in `encoder.py` — selectable encoder
+  backend (random-projection vs SAE)
+
 ## Decision log
 
 Entries in reverse chronological order.

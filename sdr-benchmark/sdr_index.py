@@ -22,93 +22,182 @@ from collections import defaultdict
 from typing import Optional
 
 
+# uint8 popcount: numpy 2.0+ has a native element-wise version; older
+# numpy falls back to a 256-entry lookup table (slightly slower but
+# still vectorized).
+if hasattr(np, "bitwise_count"):
+    _popcount = np.bitwise_count
+else:  # pragma: no cover
+    _POP_TABLE = np.array(
+        [bin(i).count("1") for i in range(256)], dtype=np.uint8)
+
+    def _popcount(arr):
+        return _POP_TABLE[arr]
+
+
 class SDRInvertedIndex:
     """
-    Inverted index mapping bit positions → set of node IDs that have
-    that bit active. Supports O(sparsity) approximate nearest neighbor
-    queries on binary SDR vectors.
+    Bit-packed similarity index over binary SDRs.
+
+    Storage: an (N, bytes_per_row) uint8 matrix where each row holds a
+    node's SDR packed 8 bits per byte. For sdr_dim=2048 that's 256 bytes
+    per row — 8× smaller than a 1-byte-per-bit layout, so at N=360k the
+    whole index is ~90 MB and fits in L3 cache on modern CPUs.
+
+    Query: bitwise-AND the packed query vector into every row, then
+    popcount + sum per row to get overlap counts. numpy's
+    `bitwise_count` (or a 256-entry lookup-table fallback) handles the
+    popcount in one vectorized call.
+
+    Rationale: the original dict-based inverted index did ~k_active ×
+    avg_nodes_per_bit Python dict increments per query (~1–2M at V3b
+    scale), which is memory-scatter-heavy and grows with N due to
+    cache misses. Bit-packed popcount is sequential-memory and
+    cache-resident; scales roughly linearly with N but with a much
+    lower constant and dramatically better cache behaviour.
+
+    Removals use swap-and-shrink into the last row; the matrix grows
+    by doubling when capacity is reached.
+
+    Public API (same as the previous dict version):
+        add(node_id, sdr)
+        remove(node_id, sdr)
+        update(node_id, old_sdr, new_sdr)
+        query(sdr, k, min_overlap) -> [(node_id, score), ...]
     """
 
-    def __init__(self, sdr_dim: int = 2048):
+    def __init__(self, sdr_dim: int = 2048, initial_capacity: int = 16384):
         self.sdr_dim = sdr_dim
-        # bit_position → set of node_ids with that bit active
-        self.index: list[set[int]] = [set() for _ in range(sdr_dim)]
-        self.node_active_counts: dict[int, int] = {}  # node_id → num active bits
+        self.bytes_per_row = (sdr_dim + 7) // 8
+        self.matrix = np.zeros(
+            (initial_capacity, self.bytes_per_row), dtype=np.uint8)
+        self.node_id_to_row: dict[int, int] = {}
+        self.row_to_node_id: list[int] = []
+        self.node_active_counts: dict[int, int] = {}
+        self.n = 0
+
+    # ------------------------------------------------------------------
+    #  Helpers
+    # ------------------------------------------------------------------
+
+    def _pack(self, sdr: np.ndarray) -> np.ndarray:
+        """Pack a length-sdr_dim 0/1 uint8 array into bytes_per_row bytes."""
+        # np.packbits uses big-endian bit order; consistent use is all
+        # that matters (storage and queries use the same function).
+        return np.packbits(sdr)
+
+    def _ensure_capacity(self, target: int):
+        if target <= self.matrix.shape[0]:
+            return
+        new_cap = self.matrix.shape[0]
+        while new_cap < target:
+            new_cap *= 2
+        new_mat = np.zeros((new_cap, self.bytes_per_row), dtype=np.uint8)
+        new_mat[:self.n] = self.matrix[:self.n]
+        self.matrix = new_mat
+
+    # ------------------------------------------------------------------
+    #  Public mutation API
+    # ------------------------------------------------------------------
 
     def add(self, node_id: int, sdr: np.ndarray):
-        """Index a node's SDR. Call when a node is created."""
-        active_bits = np.where(sdr == 1)[0]
-        self.node_active_counts[node_id] = len(active_bits)
-        for bit in active_bits:
-            self.index[bit].add(node_id)
+        self._ensure_capacity(self.n + 1)
+        self.matrix[self.n] = self._pack(sdr)
+        self.node_id_to_row[node_id] = self.n
+        self.row_to_node_id.append(node_id)
+        self.node_active_counts[node_id] = int(np.sum(sdr))
+        self.n += 1
 
     def remove(self, node_id: int, sdr: np.ndarray):
-        """Remove a node from the index. Call when a node is pruned."""
-        active_bits = np.where(sdr == 1)[0]
-        for bit in active_bits:
-            self.index[bit].discard(node_id)
+        row = self.node_id_to_row.pop(node_id, None)
+        if row is None:
+            return
+        last = self.n - 1
+        if row != last:
+            last_id = self.row_to_node_id[last]
+            self.matrix[row] = self.matrix[last]
+            self.node_id_to_row[last_id] = row
+            self.row_to_node_id[row] = last_id
+        self.matrix[last] = 0
+        self.row_to_node_id.pop()
         self.node_active_counts.pop(node_id, None)
+        self.n -= 1
 
     def update(self, node_id: int, old_sdr: np.ndarray, new_sdr: np.ndarray):
-        """
-        Update a node's index entry when its SDR changes.
-        Only touches the bits that actually changed (sparse diff).
-        """
-        turned_off = np.where((old_sdr == 1) & (new_sdr == 0))[0]
-        turned_on = np.where((old_sdr == 0) & (new_sdr == 1))[0]
-
-        for bit in turned_off:
-            self.index[bit].discard(node_id)
-        for bit in turned_on:
-            self.index[bit].add(node_id)
-
+        row = self.node_id_to_row.get(node_id)
+        if row is None:
+            self.add(node_id, new_sdr)
+            return
+        self.matrix[row] = self._pack(new_sdr)
         self.node_active_counts[node_id] = int(np.sum(new_sdr))
+
+    # ------------------------------------------------------------------
+    #  Query
+    # ------------------------------------------------------------------
 
     def query(self, sdr: np.ndarray, k: int = 10,
               min_overlap: int = 1) -> list[tuple[int, float]]:
         """
-        Find the k nodes with highest normalized overlap to the query SDR.
-
-        Returns:
-            List of (node_id, match_score) sorted by score descending.
-            match_score = overlap_count / query_active_count
+        Return up to k (node_id, score) pairs sorted by score descending,
+        where score = overlap_count / query_active_count, filtering out
+        rows with overlap below min_overlap.
         """
-        query_bits = np.where(sdr == 1)[0]
-        query_active = len(query_bits)
+        if self.n == 0:
+            return []
+        query_active = int(np.sum(sdr))
         if query_active == 0:
             return []
+        q = self._pack(sdr)
+        # Bitwise AND each row with the query, then popcount every byte
+        # and sum along the row to get the total overlap count.
+        and_rows = self.matrix[:self.n] & q
+        overlaps = _popcount(and_rows).sum(axis=1, dtype=np.int32)
+        mask = overlaps >= min_overlap
+        cand_rows = np.where(mask)[0]
+        if cand_rows.size == 0:
+            return []
+        cand_overlaps = overlaps[cand_rows]
+        if cand_rows.size > k:
+            top_k = np.argpartition(cand_overlaps, -k)[-k:]
+            top_k = top_k[np.argsort(-cand_overlaps[top_k])]
+        else:
+            top_k = np.argsort(-cand_overlaps)
+        return [
+            (self.row_to_node_id[int(cand_rows[i])],
+             float(cand_overlaps[i]) / query_active)
+            for i in top_k
+        ]
 
-        # Count how many query bits each node shares
-        overlap_counts: dict[int, int] = defaultdict(int)
-        for bit in query_bits:
-            for node_id in self.index[bit]:
-                overlap_counts[node_id] += 1
-
-        # Filter by minimum overlap and normalize
-        results = []
-        for node_id, count in overlap_counts.items():
-            if count >= min_overlap:
-                score = count / query_active
-                results.append((node_id, score))
-
-        # Sort by score descending, return top k
-        results.sort(key=lambda x: x[1], reverse=True)
-        return results[:k]
+    # ------------------------------------------------------------------
+    #  Miscellaneous
+    # ------------------------------------------------------------------
 
     def __len__(self):
-        return len(self.node_active_counts)
+        return self.n
 
     def stats(self) -> dict:
-        """Index health statistics."""
-        entries_per_bit = [len(s) for s in self.index]
-        non_empty = sum(1 for s in self.index if s)
+        if self.n == 0:
+            return {
+                "total_nodes": 0,
+                "bits_used": 0,
+                "bits_total": self.sdr_dim,
+                "avg_nodes_per_bit": 0,
+                "max_nodes_per_bit": 0,
+                "matrix_capacity": self.matrix.shape[0],
+                "matrix_mb": self.matrix.nbytes / (1024 * 1024),
+            }
+        # Count per-bit occupancy by unpacking a column-wise summary.
+        # This is O(n × sdr_dim) so should only be called occasionally.
+        unpacked_sum = np.unpackbits(
+            self.matrix[:self.n], axis=1).sum(axis=0)[:self.sdr_dim]
         return {
-            "total_nodes": len(self.node_active_counts),
-            "bits_used": non_empty,
+            "total_nodes": self.n,
+            "bits_used": int((unpacked_sum > 0).sum()),
             "bits_total": self.sdr_dim,
-            "avg_nodes_per_bit": np.mean(entries_per_bit) if entries_per_bit else 0,
-            "max_nodes_per_bit": max(entries_per_bit) if entries_per_bit else 0,
-            "index_memory_entries": sum(entries_per_bit),
+            "avg_nodes_per_bit": float(unpacked_sum.mean()),
+            "max_nodes_per_bit": int(unpacked_sum.max()),
+            "matrix_capacity": self.matrix.shape[0],
+            "matrix_mb": self.matrix.nbytes / (1024 * 1024),
         }
 
 

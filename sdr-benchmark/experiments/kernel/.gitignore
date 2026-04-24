@@ -1,2 +1,13 @@
 data/
 *.phase1.json
+*.phase1_nolabel.json
+*.phase1_tag.json
+
+# Agent-delivered subcorpus scrapers — keep the scripts but not the
+# heavy cloned git repos / caches.
+cve/vulns/
+lkml/shards/
+lkml/__pycache__/
+lkml/clone.log
+lkml/parse.log
+patchwork/scrape.log

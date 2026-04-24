@@ -89,13 +89,17 @@ def parse_trailers(body: str) -> dict:
 # ──────────────────────────────────────────────────────────────────────
 
 def scrape(subsystem: str, since: str, until: str, page_size: int = 100) -> list[dict]:
+    """
+    If subsystem is empty or '*', scrape the full tree (no path filter).
+    """
     gh = find_gh()
     commits: list[dict] = []
     page = 1
+    path_param = "" if (not subsystem or subsystem == "*") else f"path={subsystem}&"
 
     while True:
         q = (f"repos/torvalds/linux/commits?"
-             f"path={subsystem}&since={since}T00:00:00Z&"
+             f"{path_param}since={since}T00:00:00Z&"
              f"until={until}T00:00:00Z&per_page={page_size}&page={page}")
         print(f"  [page {page}] GET {q}", flush=True)
 
@@ -187,7 +191,8 @@ def summarize(commits: list[dict]):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--subsystem", default="drivers/net",
-                        help="Path under kernel root (default: drivers/net)")
+                        help="Path under kernel root, or '' / '*' for the "
+                             "full tree (default: drivers/net)")
     parser.add_argument("--since", required=True,
                         help="ISO date (YYYY-MM-DD)")
     parser.add_argument("--until", required=True,
@@ -198,7 +203,10 @@ def main():
     args = parser.parse_args()
 
     if args.out is None:
-        safe = args.subsystem.replace("/", "_")
+        if not args.subsystem or args.subsystem == "*":
+            safe = "fulltree"
+        else:
+            safe = args.subsystem.replace("/", "_")
         args.out = str(HERE / "data" /
                        f"{safe}_{args.since}_{args.until}.json")
     out_path = Path(args.out)

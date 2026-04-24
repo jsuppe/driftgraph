@@ -52,6 +52,36 @@ python kernel_corpus.py --subsystem drivers/net \
 python phase1.py --corpus data/drivers_net_2023-01-01_2025-01-01.json
 ```
 
+## Persistence
+
+Graph construction dominates runtime (minutes to hours at scale). To
+avoid re-ingesting for every new evaluation, `phase1.py` and
+`phase1_multisource.py` both support save/load of the full memory
+state:
+
+```bash
+# Build once, save
+python phase1.py --corpus <...> --label-scheme tag \
+    --save-memory data/v2a_memory.pkl
+
+# Later — run any eval against the saved graph (seconds instead of minutes)
+python phase1.py --load-memory data/v2a_memory.pkl --label-scheme tag
+python phase1_multisource.py --load-memory data/v3b_memory.pkl \
+    --eval-cve data/cve_kernel.json
+```
+
+The saved bundle contains the `SDRGraphMemory` (all nodes, edges,
+importance vectors, inverted index), the `ContrastiveSDREncoder`, and
+the minimal commit metadata needed to run Tier-1/Tier-2 evals. File
+size scales linearly with corpus: ~200 MB at 14k commits, ~4 GB at
+360k episodes.
+
+**Cache invalidation**: the saved graph depends on the input
+corpora, label scheme, SDR hyperparameters (num_active,
+match_threshold, etc.) and RNG seed. Any change to these requires a
+rebuild; there's no automatic freshness check. When in doubt, delete
+the `.pkl` and rerun.
+
 ## What success looks like
 
 | Observation | Conclusion |

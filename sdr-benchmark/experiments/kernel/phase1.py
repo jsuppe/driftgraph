@@ -26,6 +26,7 @@ Usage:
 
 import argparse
 import json
+import pickle
 import sys
 import time
 from collections import defaultdict
@@ -69,11 +70,33 @@ def load_embedder(model_name="sentence-transformers/all-MiniLM-L6-v2"):
     return SentenceTransformer(model_name)
 
 
-def embed(embedder, texts: list[str]) -> np.ndarray:
-    return embedder.encode(
-        texts, convert_to_numpy=True, normalize_embeddings=False,
-        show_progress_bar=False,
-    ).astype(np.float32)
+def embed(embedder, texts: list[str], chunk: int = 1024) -> np.ndarray:
+    """
+    Chunked encode with per-chunk progress. sentence-transformers'
+    internal batching can go mysteriously slow on large lists; chunking
+    gives predictable throughput and a heartbeat.
+    """
+    if len(texts) <= chunk:
+        return embedder.encode(
+            texts, convert_to_numpy=True, normalize_embeddings=False,
+            show_progress_bar=False,
+        ).astype(np.float32)
+    import time as _time
+    out = []
+    t0 = _time.time()
+    for start in range(0, len(texts), chunk):
+        part = embedder.encode(
+            texts[start:start + chunk], convert_to_numpy=True,
+            normalize_embeddings=False, show_progress_bar=False,
+        ).astype(np.float32)
+        out.append(part)
+        done = min(start + chunk, len(texts))
+        dt = _time.time() - t0
+        rate = done / dt if dt > 0 else 0
+        eta = (len(texts) - done) / rate if rate > 0 else 0
+        print(f"    embed {done}/{len(texts)}  ({rate:.0f}/s, ETA {eta:.0f}s)",
+              flush=True)
+    return np.concatenate(out, axis=0)
 
 
 def commit_text(c: dict, max_body_chars: int = 1024) -> str:
@@ -343,10 +366,41 @@ def tier2_revert_eval(commits, memory):
 #  Driver
 # ──────────────────────────────────────────────────────────────────────
 
+def save_memory_bundle(memory: Memory, commits: list[dict], path: Path):
+    """Pickle the constructed memory so later runs can skip the build."""
+    bundle = {
+        "memory": memory,
+        "commit_meta": [
+            {"sha": c["sha"], "fixes": c.get("fixes", []),
+             "reverts": c.get("reverts", []),
+             "subject": c.get("subject", ""), "body": c.get("body", "")[:256],
+             "author": c.get("author", "")}
+            for c in commits
+        ],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:
+        pickle.dump(bundle, f, protocol=pickle.HIGHEST_PROTOCOL)
+    print(f"  Saved memory bundle to {path} "
+          f"({path.stat().st_size/1024/1024:.0f} MB)", flush=True)
+
+
+def load_memory_bundle(path: Path) -> tuple[Memory, list[dict]]:
+    print(f"Loading memory bundle from {path}...", flush=True)
+    with open(path, "rb") as f:
+        bundle = pickle.load(f)
+    mem = bundle["memory"]
+    commits = bundle["commit_meta"]
+    print(f"  {len(commits)} commits, graph has {mem.num_nodes} nodes",
+          flush=True)
+    return mem, commits
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--corpus", required=True,
-                        help="Path to scraped JSON from kernel_corpus.py")
+    parser.add_argument("--corpus", default=None,
+                        help="Path to scraped JSON from kernel_corpus.py "
+                             "(not needed if --load-memory is given)")
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--out", default=None,
                         help="Output JSON path (default: next to corpus)")
@@ -358,22 +412,38 @@ def main():
                         help="Labelling: author (original), tag "
                              "(subject's colon-prefix = subsystem), "
                              "or none (no confusion detection).")
+    parser.add_argument("--save-memory", default=None,
+                        help="Pickle the constructed memory bundle to this path")
+    parser.add_argument("--load-memory", default=None,
+                        help="Skip build; load a previously-saved bundle")
     args = parser.parse_args()
     if args.no_label:
         args.label_scheme = "none"
     if args.label_scheme is None:
         args.label_scheme = "author"
 
-    corpus_path = Path(args.corpus)
-    commits = json.loads(corpus_path.read_text(encoding="utf-8"))
-    print(f"Loaded {len(commits)} commits from {corpus_path.name}",
-          flush=True)
-
+    # Embedder is always needed — either for ingest or just for queries.
     embedder = load_embedder()
-    t0 = time.time()
-    memory = build_memory(commits, embedder, label_scheme=args.label_scheme)
-    build_t = time.time() - t0
-    print(f"  Memory built in {build_t:.0f}s\n", flush=True)
+
+    if args.load_memory:
+        memory, commits = load_memory_bundle(Path(args.load_memory))
+        corpus_path = Path(args.load_memory)   # used only for --out default
+        build_t = 0.0
+    else:
+        if not args.corpus:
+            sys.exit("error: --corpus required unless --load-memory is given")
+        corpus_path = Path(args.corpus)
+        commits = json.loads(corpus_path.read_text(encoding="utf-8"))
+        print(f"Loaded {len(commits)} commits from {corpus_path.name}",
+              flush=True)
+
+        t0 = time.time()
+        memory = build_memory(commits, embedder, label_scheme=args.label_scheme)
+        build_t = time.time() - t0
+        print(f"  Memory built in {build_t:.0f}s\n", flush=True)
+
+        if args.save_memory:
+            save_memory_bundle(memory, commits, Path(args.save_memory))
 
     print("Tier 1 — cross-reference recall (Fixes: targets)...", flush=True)
     t1 = tier1_crossref_eval(commits, memory, embedder, k=args.k)

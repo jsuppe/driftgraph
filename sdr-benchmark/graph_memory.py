@@ -37,15 +37,14 @@ class MemoryNode:
     created_at: int = 0
     last_hit_at: int = 0
     parent_id: Optional[int] = None
-    bit_importance: np.ndarray = None
     generation: int = 0
     local_threshold: float = 0.35
     confusion_count: int = 0
     raw_feature: Optional[np.ndarray] = None  # stored for re-encoding
-
-    def __post_init__(self):
-        if self.bit_importance is None:
-            self.bit_importance = np.zeros(len(self.sdr), dtype=np.float32)
+    # bit_importance (per-bit EWC-style protection) was removed — the
+    # paper's own ablation (docs/06) and theory (docs/10) showed it
+    # contributes effectively zero accuracy at scale while costing
+    # O(N × sdr_dim) per learn() call. See decision log in docs/16.
 
 
 class SDRGraphMemory:
@@ -92,7 +91,6 @@ class SDRGraphMemory:
             node_id=self.next_id, sdr=sdr.copy(), label=label,
             created_at=self.timestep, last_hit_at=self.timestep,
             parent_id=parent_id,
-            bit_importance=np.zeros(self.sdr_dim, dtype=np.float32),
             generation=generation, local_threshold=self.match_threshold,
             raw_feature=raw_feature.copy() if raw_feature is not None else None)
         self.nodes[self.next_id] = n
@@ -105,24 +103,26 @@ class SDRGraphMemory:
         return self.sdr_index.query(sdr, k=k, min_overlap=1)
 
     def _update_sdr(self, node, new_sdr, rate):
-        prot = 1.0 - 0.9 * node.bit_importance
         diff = new_sdr.astype(np.float32) - node.sdr.astype(np.float32)
-        flip_p = np.abs(diff) * rate * prot
+        flip_p = np.abs(diff) * rate
         flips = self.rng.random(self.sdr_dim) < flip_p
         u = node.sdr.copy()
         u[flips & (diff > 0)] = 1
         u[flips & (diff < 0)] = 0
+        # Activity cap: if the node's active bit count drifts above 1.5x the
+        # target, pick a random subset to turn off. Previously this used
+        # bit_importance to keep the "most-used" bits; with importance gone
+        # (see MemoryNode), random selection is statistically equivalent.
         act = np.sum(u)
         tgt = np.sum(new_sdr)
         if act > tgt * 1.5:
             on = np.where(u == 1)[0]
-            weak = on[np.argsort(node.bit_importance[on])[:int(act - tgt)]]
-            u[weak] = 0
+            n_drop = int(act - tgt)
+            drop_idx = self.rng.choice(len(on), size=n_drop, replace=False)
+            u[on[drop_idx]] = 0
         old_sdr = node.sdr.copy()
         node.sdr = u
         self.sdr_index.update(node.node_id, old_sdr, u)
-        agree = (u == 1) & (new_sdr == 1)
-        node.bit_importance[agree] = np.minimum(1.0, node.bit_importance[agree] + 0.02)
 
     def _ripple(self, center_id, sdr):
         clabel = self.nodes[center_id].label
@@ -236,8 +236,6 @@ class SDRGraphMemory:
                         if not self.graph.has_edge(keep.node_id, nb):
                             self.graph.add_edge(keep.node_id, nb, weight=w)
                 keep.hit_count += disc.hit_count
-                keep.bit_importance = np.maximum(
-                    keep.bit_importance, disc.bit_importance)
                 drop.add(disc.node_id)
                 merged += 1
                 if disc.node_id == node_id:
@@ -274,8 +272,9 @@ class SDRGraphMemory:
         result = {"action": None, "confused": False,
                   "matched_sdr": None, "matched_label": None}
 
-        for n in self.nodes.values():
-            n.bit_importance *= self.importance_decay
+        # (The per-learn O(N × sdr_dim) bit_importance decay loop was
+        # removed — see MemoryNode. It was the dominant cost at scale
+        # and the ablation showed it contributes ~0 accuracy.)
 
         nearest = self._find_nearest(sdr, self.spawn_connect_k)
         thresh = self.match_threshold

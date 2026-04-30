@@ -1,0 +1,11 @@
+{
+  "repo": "kubernetes/kubernetes",
+  "since": "2024-01-01",
+  "until": "2025-01-01",
+  "candidates": 65,
+  "with_resolved_target": 31,
+  "without_resolved_target": 22,
+  "pairs_written": 31,
+  "out_path": "<win-home>\\Downloads\\grag\\sdr-benchmark\\experiments\\pr_drift\\data\\pr_kubernetes_kubernetes_2024-01-01_2025-01-01.jsonl",
+  "elapsed_seconds": 58.60850691795349
+}

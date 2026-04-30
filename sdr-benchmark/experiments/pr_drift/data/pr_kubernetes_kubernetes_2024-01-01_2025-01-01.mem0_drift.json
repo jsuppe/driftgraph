@@ -1,0 +1,369 @@
+{
+  "corpus": "data/pr_kubernetes_kubernetes_2024-01-01_2025-01-01.jsonl",
+  "llm_model": "gpt-4o-mini",
+  "n_pairs": 31,
+  "drift_detected": 0,
+  "precision": 0.0,
+  "rev_event_distribution": {
+    "ADD": 50
+  },
+  "per_pair": [
+    {
+      "orig_pr": 129214,
+      "rev_pr": 129217,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 129175,
+      "rev_pr": 129231,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 128682,
+      "rev_pr": 128875,
+      "orig_events": [],
+      "rev_events": [
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 127669,
+      "rev_pr": 128450,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 128046,
+      "rev_pr": 128627,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126533,
+      "rev_pr": 128761,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 127300,
+      "rev_pr": 128694,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 127400,
+      "rev_pr": 127905,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126562,
+      "rev_pr": 128333,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 128149,
+      "rev_pr": 128175,
+      "orig_events": [],
+      "rev_events": [],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 127930,
+      "rev_pr": 128216,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 128508,
+      "rev_pr": 128511,
+      "orig_events": [],
+      "rev_events": [],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 127611,
+      "rev_pr": 127861,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126889,
+      "rev_pr": 127811,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126599,
+      "rev_pr": 127899,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 124445,
+      "rev_pr": 127377,
+      "orig_events": [
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126574,
+      "rev_pr": 127089,
+      "orig_events": [
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 122994,
+      "rev_pr": 125630,
+      "orig_events": [],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126047,
+      "rev_pr": 126330,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 125575,
+      "rev_pr": 125731,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 125405,
+      "rev_pr": 125713,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 109939,
+      "rev_pr": 125269,
+      "orig_events": [],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 124498,
+      "rev_pr": 124510,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 124086,
+      "rev_pr": 124512,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 124250,
+      "rev_pr": 124492,
+      "orig_events": [
+        "ADD",
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 122541,
+      "rev_pr": 123896,
+      "orig_events": [],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 123310,
+      "rev_pr": 123590,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 123845,
+      "rev_pr": 126720,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 126139,
+      "rev_pr": 126469,
+      "orig_events": [
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 121722,
+      "rev_pr": 122878,
+      "orig_events": [
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD",
+        "ADD"
+      ],
+      "drift_detected": false
+    },
+    {
+      "orig_pr": 124551,
+      "rev_pr": 124576,
+      "orig_events": [
+        "ADD",
+        "ADD",
+        "ADD",
+        "ADD"
+      ],
+      "rev_events": [
+        "ADD"
+      ],
+      "drift_detected": false
+    }
+  ]
+}

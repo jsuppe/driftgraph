@@ -1,0 +1,25 @@
+{
+  "params": {
+    "corpus": "data\\pr_kubernetes_kubernetes_2024-01-01_2025-01-01.jsonl",
+    "label_scheme": "none",
+    "sdr_dim": 2048,
+    "num_active": 200,
+    "match_threshold": 0.05,
+    "novelty_threshold": 0.3,
+    "seed": 42
+  },
+  "n_prs": 62,
+  "n_pairs": 31,
+  "tier2_revert": {
+    "total_resolved": 31,
+    "confusion_fired": 0,
+    "confusion_not_fired": 31,
+    "missing_revert_in_graph": 0,
+    "precision_of_revert_on_confusion": 0.0,
+    "supersedes_correct_target": 0,
+    "supersedes_wrong_target": 0,
+    "precision_of_correct_supersession": 0.0,
+    "withdrew": 0
+  },
+  "build_seconds": 1.1600086688995361
+}

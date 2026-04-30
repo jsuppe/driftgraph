@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "mode": "SDR-only",
+      "n": 10,
+      "fire_on_halluc": 10,
+      "fire_on_right": 10,
+      "miss_halluc": 0,
+      "miss_right": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "wall_seconds": 0.0003914833068847656
+    },
+    {
+      "mode": "Mem0-anchored",
+      "n": 10,
+      "fire_on_halluc": 10,
+      "fire_on_right": 10,
+      "miss_halluc": 0,
+      "miss_right": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "wall_seconds": 0.22230958938598633,
+      "mem0_build_seconds": 22.28302812576294
+    },
+    {
+      "mode": "LLM-judge",
+      "n": 10,
+      "fire_on_halluc": 6,
+      "fire_on_right": 0,
+      "miss_halluc": 4,
+      "miss_right": 10,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.7499999999999999,
+      "wall_seconds": 11.481494903564453
+    }
+  ],
+  "params": {
+    "n": 10,
+    "seed": 42,
+    "llm_model": "gpt-4o-mini",
+    "skip_anchor": false,
+    "skip_judge": false
+  }
+}

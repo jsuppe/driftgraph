@@ -121,6 +121,8 @@ class Memory:
     idx_to_sha: list                # embeddings row -> sha
     sha_set: set                    # all ingested shas
     revert_confusion_at_ingest: dict  # sha -> was_confused (bool)
+    revert_supersedes: dict = None    # sha -> node_id it superseded
+    sha_at_ingest: dict = None        # node_id -> sha at creation
 
     @property
     def num_nodes(self):
@@ -192,6 +194,15 @@ def build_memory(commits: list[dict], embedder,
             raise ValueError(f"Unknown label_scheme: {label_scheme}")
         return label_map.setdefault(key, len(label_map))
 
+    # Track which commit a node carried at the moment of ingest.
+    # This is different from node_to_shas (which accumulates every
+    # ingest that matched a node): sha_at_ingest[node_id] == the sha
+    # ingested when that node was created. Needed for the
+    # correct-target metric: revert's supersession edge must point at
+    # the node that absorbed the target commit at its ingest time.
+    sha_at_ingest: dict[int, str] = {}
+    revert_supersedes: dict[str, int | None] = {}
+
     for idx, c in enumerate(commits):
         sha = c["sha"]
         sdr = sdr_enc.encode(feats[idx])
@@ -200,12 +211,15 @@ def build_memory(commits: list[dict], embedder,
         best = graph._find_nearest(sdr, k=1)
         if best:
             node_to_shas[best[0][0]].append(sha)
+            # Record which sha owns this node at first creation/update.
+            sha_at_ingest.setdefault(best[0][0], sha)
         sha_to_idx[sha] = idx
         idx_to_sha.append(sha)
         # Only record the confusion flag for commits that are reverts —
         # this is our Tier 2 measurement.
         if c.get("reverts"):
             revert_confused[sha] = bool(result.get("confused", False))
+            revert_supersedes[sha] = result.get("supersedes")
 
     print(f"  Graph: {graph.num_nodes} nodes for {len(commits)} commits "
           f"({len(commits)/max(1, graph.num_nodes):.2f}x compression)",
@@ -220,6 +234,8 @@ def build_memory(commits: list[dict], embedder,
         sha_to_idx=sha_to_idx, idx_to_sha=idx_to_sha,
         sha_set=set(sha_to_idx.keys()),
         revert_confusion_at_ingest=revert_confused,
+        revert_supersedes=revert_supersedes,
+        sha_at_ingest=sha_at_ingest,
     )
 
 
@@ -331,13 +347,25 @@ def tier1_crossref_eval(commits, memory, embedder, k: int = 10):
 def tier2_revert_eval(commits, memory):
     """
     For every commit with a Reverts: trailer resolving to an in-corpus
-    target, did the memory fire a confusion event at ingest time? That's
-    the direct test of whether the confusion primitive correlates with
-    explicit drift signals.
+    target, measure two things:
+
+      fire_rate — did the memory fire a confusion event at ingest time
+                  for the revert commit? (coarse; high noise floor)
+      target_correct — if it fired, did the supersession edge point at
+                       the node that absorbed the actual target commit?
+                       (strong; only counts when we identified what the
+                        revert contradicted)
     """
     fired = 0
     not_fired = 0
     unresolvable = 0
+    target_correct = 0
+    target_wrong = 0
+    # Reverse the sha_at_ingest mapping for the correct-target check.
+    sha_to_node: dict = {}
+    if memory.sha_at_ingest:
+        for node_id, sha in memory.sha_at_ingest.items():
+            sha_to_node.setdefault(sha, node_id)
 
     for c in commits:
         for rev in c["reverts"]:
@@ -349,6 +377,13 @@ def tier2_revert_eval(commits, memory):
                 c["sha"], False)
             if was_confused:
                 fired += 1
+                sup_node = (memory.revert_supersedes or {}).get(c["sha"])
+                target_node = sha_to_node.get(target)
+                if sup_node is not None and target_node is not None \
+                        and sup_node == target_node:
+                    target_correct += 1
+                else:
+                    target_wrong += 1
             else:
                 not_fired += 1
 
@@ -358,6 +393,9 @@ def tier2_revert_eval(commits, memory):
         "confusion_fired": fired,
         "confusion_not_fired": not_fired,
         "precision_of_revert_on_confusion": fired / max(1, total),
+        "supersedes_correct_target": target_correct,
+        "supersedes_wrong_target": target_wrong,
+        "precision_of_correct_supersession": target_correct / max(1, total),
         "unresolvable_target": unresolvable,
     }
 
@@ -457,7 +495,12 @@ def main():
     t2 = tier2_revert_eval(commits, memory)
     print(f"  resolved revert pairs: {t2['total_resolved']}  "
           f"confusion fired on: {t2['confusion_fired']}  "
-          f"precision: {t2['precision_of_revert_on_confusion']:.2%}",
+          f"fire rate: {t2['precision_of_revert_on_confusion']:.2%}",
+          flush=True)
+    print(f"  supersedes correct target: {t2['supersedes_correct_target']}  "
+          f"wrong target: {t2['supersedes_wrong_target']}  "
+          f"correct-target precision: "
+          f"{t2['precision_of_correct_supersession']:.2%}",
           flush=True)
 
     # Compression + activity summary

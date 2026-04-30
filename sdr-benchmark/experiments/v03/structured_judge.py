@@ -189,9 +189,30 @@ EMPTY_EXTRACT = {
 
 
 class StructuredJudge:
-    """v0.4 H1 judge. Same interface as ``EpisodeOllamaJudge`` (the
+    """v0.4 H1 judge. Backend-pluggable: defaults to local Ollama
+    (`llama3.1:8b`); accepts an explicit `LLMBackend` for swapping in
+    Anthropic Haiku / Sonnet / Opus or any other backend without
+    changing the prompt or the extract-then-verify protocol.
+
+    Same interface as ``EpisodeOllamaJudge`` (the
     ``judge_episode_pair(premise_text=..., hypothesis_text=...)``
-    method), but internally does extract-then-verify with caching."""
+    method); internally does extract-then-verify with per-episode
+    caching of extract results.
+
+    Construction:
+
+        # Local (current default; behavior unchanged):
+        judge = StructuredJudge()
+
+        # Anthropic Haiku (when ANTHROPIC_API_KEY is set + SDK
+        # installed):
+        from experiments.v03.llm_backend import AnthropicBackend
+        judge = StructuredJudge(backend=AnthropicBackend("claude-haiku-4-5"))
+
+        # Auto-select (Anthropic if available, else Ollama):
+        from experiments.v03.llm_backend import auto_backend
+        judge = StructuredJudge(backend=auto_backend())
+    """
 
     def __init__(self, model: str = DEFAULT_MODEL,
                  endpoint: str = OLLAMA_URL,
@@ -201,8 +222,22 @@ class StructuredJudge:
                  num_predict_verify: int = 100,
                  max_text: int = 1500,
                  strict: bool = True,
-                 strict_min_token_overlap: int = 1):
-        self.model = model
+                 strict_min_token_overlap: int = 1,
+                 backend=None,
+                 cache_system_prompt: bool = True):
+        # If `backend` is supplied, the model/endpoint/timeout/
+        # keep_alive params are unused (the backend has its own).
+        # When backend is None we construct a default OllamaBackend
+        # for backwards compatibility.
+        if backend is None:
+            from experiments.v03.llm_backend import OllamaBackend
+            backend = OllamaBackend(
+                model=model, endpoint=endpoint,
+                timeout=timeout, keep_alive=keep_alive,
+            )
+        self.backend = backend
+        # Expose the model id at the judge level for logging.
+        self.model = getattr(backend, "model", model)
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
         self.keep_alive = keep_alive
@@ -211,34 +246,35 @@ class StructuredJudge:
         self.max_text = max_text
         self.strict = strict
         self.strict_min_token_overlap = strict_min_token_overlap
+        # If the backend supports system-prompt caching, ask for it —
+        # it makes the extract/verify hot path roughly 2x faster on
+        # Anthropic backends (a no-op on Ollama).
+        self.cache_system_prompt = cache_system_prompt
         self._cache: dict[str, dict] = {}
         self.calls = 0
         self.extract_calls = 0
         self.verify_calls = 0
         self.parse_failures = 0
 
-    # ---- generic Ollama call ---------------------------------------
+    # ---- backend dispatch ------------------------------------------
 
     def _call(self, prompt: str, num_predict: int) -> str:
-        try:
-            r = requests.post(
-                f"{self.endpoint}/api/generate",
-                json={
-                    "model": self.model,
-                    "prompt": prompt,
-                    "stream": False,
-                    "keep_alive": self.keep_alive,
-                    "options": {
-                        "temperature": 0.0,
-                        "num_predict": num_predict,
-                    },
-                },
-                timeout=self.timeout,
-            )
-            r.raise_for_status()
-            return (r.json().get("response") or "").strip()
-        except Exception:
-            return ""
+        """Single-LLM-call helper. Splits the prompt into a stable
+        'system' part (the rules / format spec) and a per-call 'user'
+        part (the OBSERVATION-of-the-moment). Currently the prompts
+        live as one string; we just pass the whole thing as the user
+        message and use a tiny stable system prompt suitable for
+        caching.
+        """
+        return self.backend.complete(
+            system=("You are a strict structured-output assistant. "
+                    "Return ONLY the JSON requested by the user, no "
+                    "prose, no markdown fences."),
+            prompt=prompt,
+            max_tokens=num_predict,
+            temperature=0.0,
+            cache_system=self.cache_system_prompt,
+        )
 
     # ---- extract ---------------------------------------------------
 

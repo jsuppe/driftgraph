@@ -38,6 +38,8 @@ as a (subject, predicate, object) triple.
 Rules:
 - A claim must describe one specific attribute, state, action, or
   relationship.
+- The SUBJECT is the topic being described (the thing the statement is
+  ABOUT). The OBJECT is the value/target/attribute. Do NOT reverse them.
 - Use short, canonical predicate phrases (e.g. "uses", "depends_on",
   "introduces", "removes", "fixes_bug_in", "sets_value_to",
   "is_authored_by"). Lowercase, snake_case if multi-word.
@@ -52,6 +54,25 @@ Rules:
 - Skip vague boilerplate, signoffs, dates, hash strings.
 - If the observation makes no extractable factual claim, return an
   empty list.
+
+CRITICAL — subject/object orientation in conversational phrasing:
+
+  "Our deployment tool is Helm."
+    → [{{"subject":"deployment tool","predicate":"uses","object":"Helm",...}}]
+    NOT [{{"subject":"Helm",...,"object":"deployment tool"}}]
+
+  "We deploy with ArgoCD."
+    → [{{"subject":"deployment tool","predicate":"uses","object":"ArgoCD",...}}]
+
+  "Auth is JWT for now."
+    → [{{"subject":"authentication","predicate":"uses","object":"JWT",...}}]
+
+  "Latency target is p99 < 250ms."
+    → [{{"subject":"latency target","predicate":"is_set_to","object":"p99 < 250ms",...}}]
+
+The point: the topic of the sentence is the subject, even when the
+grammar puts the value before it ("with X", "is X", "= X"). The
+graph stores facts by topic, not by surface order.
 
 Return ONLY a JSON array. No prose, no markdown fences, no comments.
 

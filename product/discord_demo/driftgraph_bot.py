@@ -126,7 +126,11 @@ class DriftgraphBot(discord.Client):
             return  # attachments-only / system messages
 
         speaker = f"{msg.author.name}@discord"
-        episode_text = f"{msg.author.display_name} ({speaker}): {text}"
+        # Pass just the message body to extraction. Speaker is captured
+        # in metadata; including it in the text pulls the speaker into
+        # subject position ("Alice said X") and produces speaker-said
+        # claims that pollute the conflict-detection topic search.
+        episode_text = text
         episode_id = f"discord_{msg.id}"
         observed_at = int(msg.created_at.timestamp() * 1000)
         metadata = {

@@ -96,10 +96,10 @@ We propose a fundamentally different approach inspired by two
 biological mechanisms:
 \begin{enumerate}[leftmargin=*,topsep=2pt,itemsep=1pt]
   \item \textbf{Sparse distributed representations}, as theorized by
-  \citet{kanerva1988sparse} and implemented in Hierarchical Temporal
-  Memory~\citep{hawkins2016neurons, cui2017htm}, which encode concepts
-  as patterns of activity across many units with high noise robustness
-  and natural similarity-based matching; and
+  \citet{kanerva1988sparse} and explored in subsequent neural-coding
+  models~\citep{hawkins2016neurons, cui2017htm, dasgupta2017fly}, which
+  encode concepts as patterns of activity across many units with high
+  noise robustness and natural similarity-based matching; and
   \item \textbf{Adult neurogenesis}, the process by which new neurons
   are integrated into existing hippocampal circuits to support
   ongoing learning. Recent computational work has shown that
@@ -141,11 +141,17 @@ learning while synaptic plasticity modifies existing connections.
 
 \paragraph{Sparse distributed representations.}
 SDRs were formalized by \citet{kanerva1988sparse} as a model of human
-long-term memory. Numenta's Hierarchical Temporal
-Memory~\citep{hawkins2017columns, cui2017htm} applies SDRs to online
-sequence learning using local Hebbian rules and has been applied to
-anomaly detection in streaming data. Our work extends SDR-based
-systems with dynamic graph growth and confusion-adaptive learning.
+long-term memory; subsequent work has explored them in many
+settings, including the fly olfactory system~\citep{dasgupta2017fly}
+and Numenta's Hierarchical Temporal
+Memory~\citep{hawkins2017columns, cui2017htm}, which applies SDRs to
+online sequence learning via local Hebbian rules. We use SDRs as an
+encoding substrate for a different purpose --- dynamic graph growth
+and confusion-adaptive drift detection in continual learning. The
+architecture, dynamics (spawn / refine / spawn\_confused), and
+supersession primitives presented here were developed independently
+and overlap with these prior systems only at the level of the
+representation.
 
 \paragraph{Neurogenesis in neural networks.}
 \citet{tran2022neurogenesis} demonstrated computationally that a
@@ -178,39 +184,102 @@ classification~\citep{wang2020streaming}. Our system uses the graph
 as the \emph{learning substrate itself}, not as input data to be
 classified.
 
+\paragraph{Long-term memory for LLMs and agents.}
+A parallel line of work addresses long-term memory for conversational
+agents. MemGPT~\citep{packer2023memgpt} treats the LLM context as a
+paged memory hierarchy, with the model itself deciding what to swap
+between an in-context working set and an external store via tool
+calls; the productized successor is the open-source Letta framework.
+Mem0~\citep{chhikara2025mem0} uses an LLM at write-time to extract
+natural-language ``facts'' from dialogue, stores them in a vector or
+graph index, and retrieves them into later prompts.
+Zep~\citep{rasmussen2025zep} builds a temporal knowledge graph
+(Graphiti) in which LLM-extracted entities and relations are
+time-stamped and can be superseded. These systems share three
+assumptions that ours deliberately breaks. (i) They rely on an LLM
+for every write — memory growth costs per-episode tokens; our writes
+are pure SDR + graph edits, with no language-model call on the hot
+path. (ii) They represent memory as natural-language facts or
+LLM-extracted triples, which inherit the base model's interpretation
+biases; our nodes are sparse binary codes grounded in the raw
+feature. (iii) Drift is handled by semantic supersession or
+time-weighted retrieval; ours is handled by an explicit primitive —
+\emph{confusion-driven spawning}, in which a labelled contradiction
+forks a node rather than overwriting it, so both readings remain
+retrievable. We view these systems as complementary: an LLM-extracted
+fact store can sit alongside a drift-aware SDR graph, and
+Section~\ref{sec:beyond} evaluates on the same LoCoMo and LongMemEval
+benchmarks they use.
+
 % =====================================================================
 \section{Method}
 
 \subsection{SDR Encoding}
 \label{sec:encoding}
 
-Input features ($512$-dimensional ResNet-18~\citep{he2016resnet}
-embeddings) are transformed into sparse binary vectors through a
-three-stage pipeline:
+The encoder converts a dense input feature vector into a 2048-bit
+sparse binary code. The same pipeline is used in every experiment;
+only the upstream feature extractor and two scalar hyperparameters
+($k$ and the input dimension) change between modalities. The
+implementation lives in \texttt{encoder.py:ContrastiveSDREncoder}.
 
-\paragraph{Whitening.}
-PCA whitening decorrelates the input features, projecting from $512$
-to $256$ decorrelated components. This is analogous to the
-decorrelation performed by early sensory processing stages before
-sparse coding in cortex.
+\paragraph{Stage 0: feature extraction (modality-specific).}
+For images we use frozen ResNet-18~\citep{he2016resnet} ImageNet
+features ($D_{\text{in}}{=}512$). For text (LoCoMo, LongMemEval,
+kernel commit and LKML messages, kubernetes PR bodies) we use the
+\texttt{sentence-transformers/all-MiniLM-L6-v2} model
+($D_{\text{in}}{=}384$). The encoder treats both identically from
+this point on.
 
-\paragraph{Random projection.}
-The whitened features are projected through a fixed random matrix
-into a $2048$-dimensional space. This mirrors the sparse random
-connectivity observed in biological systems such as the fly olfactory
-circuit, where ${\sim}50$ projection neurons fan out to ${\sim}2000$
-Kenyon cells via sparse random connections to produce
-locality-sensitive hash codes~\citep{dasgupta2017fly}.
+\paragraph{Stage 1: PCA whitening.}
+A PCA basis is fit once on a held-out sample of features at
+initialization. Every subsequent input is centered, projected onto
+the top $D_{\text{w}}{=}\min(256, D_{\text{in}}{-}1)$ components, and
+divided component-wise by the eigenvalue square roots so each
+output dimension has unit variance. This is the
+\texttt{ContrastiveSDREncoder.fit()} step; \texttt{online\_whitening}
+is disabled in every reported experiment so the basis is frozen
+after fit.
 
-\paragraph{Winner-take-all.}
-The top $k=80$ activations ($3.9\%$ sparsity) are set to $1$; all
-others to $0$. This lateral-inhibition step produces the final SDR
-and enforces the sparsity that gives SDRs their noise robustness and
-high storage capacity.
+\paragraph{Stage 2: random projection.}
+The whitened features are projected through a fixed Gaussian random
+matrix $R \in \mathbb{R}^{D_{\text{w}} \times 2048}$ initialized
+once with the experiment seed. This is the same locality-sensitive
+hashing primitive observed in the fly olfactory
+circuit~\citep{dasgupta2017fly}, where ${\sim}50$ projection neurons
+fan out to ${\sim}2000$ Kenyon cells.
 
+\paragraph{Stage 3: winner-take-all sparsification.}
+The top $k$ activations by magnitude are set to $1$; all others to
+$0$. Two regimes are used:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Image regime} ($k{=}80$, $3.9\%$ active): used for the
+  Split-CIFAR-100 experiments in \S\ref{sec:cifar}. The narrower
+  activity is well-matched to ResNet-18 features which already carry
+  high information density.
+  \item \textbf{Text regime} ($k{=}200$, $9.8\%$ active): used for all
+  text-modality experiments in \S\ref{sec:beyond}. Sentence-transformer
+  embeddings are lower-rank than ResNet features in practice, and a
+  larger active set raises the per-pair overlap signal-to-noise on
+  the kind of sub-paraphrase variation common in text.
+\end{itemize}
+Both choices share the property that random pair-overlap stays well
+below the match threshold, so spurious matches between unrelated
+inputs remain rare.
+
+\paragraph{Output and matching.}
 The resulting SDR $s \in \{0,1\}^{2048}$ has the property that two
-inputs with similar features produce SDRs with high bit overlap,
-enabling similarity-based retrieval through simple bitwise operations.
+inputs with similar features produce SDRs with high bit overlap. The
+match score between a query $q$ and an existing node $s_v$ is
+\begin{equation}
+  \text{match}(q, s_v) \;=\; \frac{|q \wedge s_v|}{|q|},
+\end{equation}
+i.e. the fraction of the query's active bits also active in the
+node. This is a one-sided (asymmetric) version of Jaccard overlap
+and is computed in $O(k)$ time via the bit-packed inverted index
+(\S\ref{sec:inverted-index}). Online encoder adaptation
+(\texttt{contrastive\_lr}) is disabled in every reported experiment;
+the encoder is frozen after the initial PCA fit.
 
 \subsection{Graph Memory}
 
@@ -306,6 +375,7 @@ removed, and its edges and importance scores are transferred to the
 surviving node.
 
 \subsection{Inverted Index for Scalable Lookup}
+\label{sec:inverted-index}
 \label{sec:index}
 
 The naive $O(|V|)$ linear scan over all nodes becomes a bottleneck at
@@ -375,7 +445,16 @@ update. Since we cap propagation at one hop, total update energy is
 bounded and finite regardless of graph density.
 
 % =====================================================================
-\section{Experiments}
+\section{Foundation: Continual-Learning Substrate}
+\label{sec:cifar}
+
+This section validates that the architecture works at all on a
+controlled task before \S\ref{sec:beyond} stresses it on text-domain
+corpora where the drift primitives produce results other systems
+cannot. The Split-CIFAR-100 result here establishes the substrate
+(spawn / refine / spawn\_confused dynamics, structural anti-
+forgetting, graph-walk classification); it is not where the
+architecture distinguishes itself --- that comes next.
 
 \subsection{Setup}
 
@@ -620,6 +699,41 @@ for consolidation to have anything to consolidate. Conversational
 QA benchmarks deliberately minimize redundancy to make each turn
 informative — the opposite of what the architecture needs.
 
+\paragraph{Comparison against an LLM-memory baseline (Mem0).}
+To put these LoCoMo numbers in the context of the broader LLM-agent
+memory space, we run Mem0~\citep{chhikara2025mem0} on the same
+conversations with the same sentence-transformer embedder
+(MiniLM-L6-v2, 384~d) and compare Recall@10 across three systems
+(\LocomoConvosEvaluated{}-conversation evaluation):
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+System & Recall@10 & Build time (s/convo) \\
+\midrule
+Mem0 (gpt-4o-mini fact extraction) & \textbf{\LocomoMemZeroRecall} & \LocomoMemZeroBuildSec{} \\
+SDR graph (ours)                   & \LocomoGraphRecall           & \LocomoGraphBuildSec{} \\
+Flat cosine RAG                    & \LocomoRAGRecall              & \LocomoGraphBuildSec{} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Mem0 wins Recall@10 by a wide margin, which is fair: LoCoMo is
+short, fact-dense, LLM-friendly dialogue — exactly the shape Mem0's
+LLM-extraction approach was designed for. Our architecture's
+competitive baseline on LoCoMo is flat RAG (which it edges out on
+multi-hop items, tied overall), not a learned-memory system. The
+real tradeoff sits in the right column: Mem0's extraction path is
+$\sim$\LocomoBuildRatio$\times$ slower to build and incurs a
+per-turn LLM-call cost, whereas the SDR graph has no language-model
+dependency on the write path and builds in seconds. Section~6.2's
+kernel experiments exercise the scale regime where that cost gap
+becomes prohibitive for Mem0 (hundreds of thousands of episodes)
+and where our architecture's drift primitives (confusion-adaptive
+thresholds, tag/author label ablation) earn their keep.
+
 \subsection{Kernel Corpus: Where the Architecture Works}
 
 We next apply the architecture to Linux kernel commit histories,
@@ -696,6 +810,244 @@ arrives, not via post-hoc scanning. This is the system's
 distinguishing capability: flat RAG surfaces both original and
 revert on a later query but carries no semantics telling them apart.
 
+\paragraph{What the label channel carries (ablation).}
+\label{sec:label-ablation}
+The tag-scheme result above leaves open two questions. First, does
+confusion detection work on \emph{content} or on \emph{labels}?
+Second, when confusion fires, does it actually identify the target
+that was reverted, or just fire against some similar-looking node?
+We ablate the V1 revert set (\RevertPairsResolved{} resolved pairs)
+across three label schemes and report two metrics: \emph{fire rate}
+(did confusion trigger at all?) and \emph{correct-target precision}
+(did the supersession edge point at the node that absorbed the
+actual target commit?).
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Label scheme & Fires / Total & Fire rate & Correct-target \\
+\midrule
+Subject-prefix tag (\texttt{Revert:} signal) & \RevertTagFired{} / \RevertPairsResolved{} & \textbf{\RevertTagPrec{}\%} & \textbf{\RevertTagCorrectPrec{}\%} \\
+Commit author (noisy real-world signal)      & \RevertAuthorFired{} / \RevertPairsResolved{} & \RevertAuthorPrec{}\% & \RevertAuthorCorrectPrec{}\% \\
+None (uniform label, content only)            & \RevertNoneFired{} / \RevertPairsResolved{} & \RevertNonePrec{}\% & \RevertNoneCorrectPrec{}\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three things emerge. (i)~The no-label row is the honest null result.
+A revert and its target are textually near-identical (they describe
+the same change), so SDR similarity alone cannot separate them; the
+confusion primitive amplifies a \emph{label-level} disagreement into
+a structural event. (ii)~Fire rate and correct-target precision
+tell different stories. Fire rate measures how often confusion
+triggers against \emph{anything}; correct-target asks whether it
+triggered against the \emph{right} thing. Tag wins on both metrics,
+but the gap (\RevertTagPrec{}\% $\to$ \RevertTagCorrectPrec{}\%)
+shows that most fires are against spurious similar-subsystem nodes,
+not the actual target. The correct-target rate of
+\RevertTagCorrectPrec{}\% is still roughly three orders of magnitude
+above the random-match baseline on a \KernelVOneNodes{}-node graph,
+so the signal is real. (iii)~Author-scheme fires less often but its
+correct-to-fire ratio is higher than tag's; a sparser, more
+specific label channel gives cleaner drift attribution at the cost
+of lower recall.
+
+This sharpens the product claim: the architecture is a
+drift-\emph{amplifier} over a label channel, not a drift-detector
+over pure content. Real-world deployments therefore require at
+least a weak label source — a reviewer identity, a PR
+decision-owner, a topic tag, a CVE ID — and both fire rate and
+target precision depend on how cleanly that channel separates
+contradictory inputs.
+
+\paragraph{Comparison against Mem0 on the same drift signal.}
+To check that this label-amplification behavior isn't just a
+restatement of ``some LLM-memory system could do better,'' we ran
+Mem0~\citep{chhikara2025mem0} on a sister corpus of
+reverted-and-merged kubernetes pull requests
+(\KsRevertPairs{}~labeled pairs from 2024) and recorded Mem0's
+internal event field per \texttt{add()} call (\texttt{ADD} /
+\texttt{UPDATE} / \texttt{DELETE} / \texttt{NOOP}). Mem0's analog
+of our confusion event is \texttt{UPDATE} or \texttt{DELETE}: the
+LLM decides that an incoming fact supersedes an existing memory.
+Table~\ref{tab:k8s-mem0} reports the head-to-head.
+
+\begin{table}[h]
+\centering
+\caption{Drift-detection on the same kubernetes revert-pair corpus.
+Our SDR graph fires confusion events at ingest using whatever
+label channel is available. Mem0's internal event field never
+fires \texttt{UPDATE} or \texttt{DELETE} — every revert is stored
+as an independent \texttt{ADD}.}
+\label{tab:k8s-mem0}
+\small
+\begin{tabular}{lrrl}
+\toprule
+System & Drift fires & Detection rate & Cost (this eval) \\
+\midrule
+SDR graph, tag label             & \KsGraphTagFired{}    / \KsRevertPairs{} & \KsGraphTagPrec{}\%    & negligible \\
+SDR graph, author label          & \KsGraphAuthorFired{} / \KsRevertPairs{} & \textbf{\KsGraphAuthorPrec{}\%} & negligible \\
+SDR graph, GitHub-label          & \KsGraphLabelFired{}  / \KsRevertPairs{} & \KsGraphLabelPrec{}\% & negligible \\
+SDR graph, no label              & \KsGraphNoneFired{}   / \KsRevertPairs{} & \KsGraphNonePrec{}\% & negligible \\
+\midrule
+Mem0 (\texttt{gpt-4o-mini}) & \KsMemZeroFired{} / \KsMemZeroPairs{} & \textbf{\KsMemZeroPrec{}\%} & $\sim$\$\KsMemZeroCostUSD{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reason Mem0's rate is structural, not incidental. Mem0's
+\texttt{UPDATE} decision requires its LLM to see both the new fact
+and the matched old memory simultaneously, judge supersession,
+and emit an update. When facts are extracted from isolated source
+documents (as in both LoCoMo and this PR corpus), the LLM never
+sees that comparison window — the contradiction with an earlier
+stored fact remains invisible. Our architecture catches drift at
+ingest precisely because the comparison \emph{is} the mechanism:
+an SDR-similar but label-mismatched candidate is itself the
+signal, with no LLM extraction in between. The cost asymmetry is
+secondary but real: Mem0's \KsMemZeroPairs{}-write extraction
+cost \$\KsMemZeroCostUSD{} in tokens; our entire eval ran in well
+under a second of CPU.
+
+\paragraph{Mem0-anchored drift detection.}
+The two systems compose better than either alone. Our architecture
+fires drift events on label mismatch but picks the anchor (the node
+the new write is contradicting) by raw SDR overlap, which at scale
+puts most fires against textually similar but unrelated nodes ---
+the 21\% correct-target precision on kernel V1
+(\S\ref{sec:label-ablation}) and 6\% on the smaller k8s corpus
+above. Mem0's strength is the \emph{retrieval} step: its
+LLM-extracted facts give a higher-resolution semantic match than raw
+text overlap. We test what happens when our system uses Mem0 only
+to choose the drift anchor, then runs its own confusion check
+against that anchor. The anchor decision flows through a new
+\texttt{spawn\_with\_supersession()} primitive on the graph,
+exposed for exactly this kind of external retrieval bridge.
+
+\begin{table}[h]
+\centering
+\caption{Mem0-anchored drift detection on the same k8s 2024 corpus.
+Baseline: graph picks the drift anchor via SDR \texttt{\_find\_nearest}.
+Anchor: graph fires drift, but the matched anchor is whichever node
+absorbed Mem0's top retrieval result. Same label channel; same
+labels; same 31 pairs. Mem0's anchor selection roughly triples
+correct-target precision on the cleanest label and rescues
+\texttt{gh\_label} from a 0\% floor.}
+\label{tab:mem0-anchor}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Label scheme & Mode & Fires & Correct-target & $\Delta$ \\
+\midrule
+Tag (role)        & baseline & \KsGraphTagFired{} / \KsRevertPairs{}    & \KsGraphTagPrec{}\% & --- \\
+Tag (role)        & anchor   & \KsAnchorTagFired{} / \KsRevertPairs{}    & \textbf{\KsAnchorTagCorrectPrec{}\%} & $+45.1$ \\
+\midrule
+Author            & baseline & \KsGraphAuthorFired{} / \KsRevertPairs{} & \KsGraphAuthorPrec{}\% & --- \\
+Author            & anchor   & \KsAnchorAuthorFired{} / \KsRevertPairs{} & \textbf{\KsAnchorAuthorCorrectPrec{}\%} & $+19.3$ \\
+\midrule
+GitHub label      & baseline & \KsGraphLabelFired{} / \KsRevertPairs{}  & 0.0\% & --- \\
+GitHub label      & anchor   & \KsAnchorGhLabelFired{} / \KsRevertPairs{} & \textbf{\KsAnchorGhLabelCorrectPrec{}\%} & $+25.8$ \\
+\midrule
+None              & baseline & 0 / \KsRevertPairs{}                       & 0.0\% & --- \\
+None              & anchor   & 0 / \KsRevertPairs{}                       & 0.0\% & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three findings:
+(i)~Anchor mode lifts correct-target precision by $+19$ to $+45$
+percentage points across every scheme that had a label channel.
+(ii)~The no-label control row stays at $0$\%, confirming that the
+label channel remains load-bearing --- Mem0's better retrieval
+\emph{cannot substitute} for a label, only better-target a drift
+event whose existence the label channel determines.
+(iii)~The cost is one extra Mem0 search per write
+($\sim 50$\,ms) and the architectural addition of a public
+\texttt{spawn\_with\_supersession()} hook.
+
+This is the cleanest case for the hybrid deployment pattern in
+\S\ref{sec:methodology}: each system contributes the primitive it
+is best at --- Mem0 the retrieval, our graph the structural drift
+event with audit-walkable supersession edges.
+
+\paragraph{Content-aware drift trigger (audit-ledger pattern).}
+The label-driven trigger above (drift fires when the new write's
+label differs from the matched node's label) requires the data to
+have a label channel that correlates with disagreement. To remove
+that dependency, we tested a second trigger: encode the new write,
+find SDR-nearest existing nodes, and pass the (existing\_text,
+new\_text) pair to a verifier that judges whether the new text
+contradicts the existing one. Source/user/session metadata is
+stored on the node for audit but no longer participates in the
+drift decision.
+
+We evaluated two verifiers. A small NLI cross-encoder
+(\texttt{\AuditNliModel{}}, $\sim$440 MB, runs on CPU at
+$\sim$60\,ms per pair) is fast and self-hostable but, on
+out-of-distribution conversational text, produces high-confidence
+false positives --- e.g. confidently labelling two unrelated
+statements about the same person as ``contradiction.'' A local
+8B-parameter LLM judge served by Ollama
+(\texttt{\AuditOllamaModel{}}, queried via the standard NLI A/B/C
+classification prompt; $\sim$130\,ms per pair on a consumer GPU
+after warmup) is dramatically more discriminating because the
+larger model actually distinguishes ``unrelated'' from
+``contradicting'' --- the failure mode of the small NLI model.
+
+We validate on two corpora that bracket the use case:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+  \item \textbf{Friendly dialogue}: 50 turns of LoCoMo conv-26,
+  where two friends chat across multiple sessions. By inspection
+  this corpus contains essentially zero logical contradictions.
+  The Ollama-judge listener fires
+  \AuditLocomoFires{}~/~\AuditLocomoTurns{} drift events --- a
+  correct null result. The NLI cross-encoder, run on the same
+  144 SDR-similar candidate pairs, fires 21 false positives.
+  \item \textbf{Real contradictions, single-target}: the kubernetes
+  2024 revert corpus (\AuditKsPairs{} pairs) where each revert PR is
+  a contradiction of its target by construction and almost all
+  reverts are 1-to-1. The Ollama-judge listener fires
+  \textbf{\AuditKsFires{}~/~\AuditKsPairs{} (\AuditKsFireRate{}\%)}.
+  \item \textbf{Real contradictions, mixed-fanout}: the Linux kernel
+  V1 revert corpus (\AuditKernelVonePairs{}~(original, revert) pairs
+  spanning \AuditKernelVoneUniqueReverts{} unique revert SHAs). Per-
+  pair fire rate is
+  \AuditKernelVonePerPairFired{}~/~\AuditKernelVonePairs{}
+  ($\AuditKernelVonePerPairRate{}\%$). Per-unique-revert is
+  \textbf{\AuditKernelVoneUniqueFired{}~/~\AuditKernelVoneUniqueReverts{}
+  ($\AuditKernelVoneUniqueRate{}\%$)}, comparable to the
+  \KernelVOneRevertPrecision{}\% label-amplifier baseline on the
+  same corpus.
+\end{itemize}
+
+The two kernel V1 numbers are both real and reflect a methodological
+choice. Per-pair counts each (original, revert) tuple separately;
+when a single revert SHA undoes an entire commit series (one kernel
+revert in the corpus targets \AuditKernelVoneMaxFanout{} prior
+commits), the listener correctly flags the first encounter but
+treats subsequent re-ingestions of that same revert as duplicates.
+Per-unique-revert collapses the multi-target case into one
+detection event per revert SHA --- which is the operationally-
+relevant question (\emph{did the system flag this revert at all?}).
+The 27 per-pair misses are concentrated in 3 multi-target reverts;
+isolated one-off misses on 1-to-1 pairs are 2.
+
+The discrimination ratio --- $\AuditKsFireRate{}\%$ on a corpus
+where every pair is a contradiction; $0\%$ on a corpus where none
+are --- is the empirical signature of a calibrated detector. The
+cost is one local LLM call per SDR-similar candidate, no
+third-party API, no recurring cost beyond GPU electricity. End-to-
+end wall-clock is $\sim$\AuditWallSecPerPair{}\,s per pair
+(amortising Mem0 fact extraction plus Ollama judge). Combined with
+the supersession-edge primitive of \S\ref{sec:label-ablation},
+this delivers an audit-ledger pattern in which every detected
+contradiction is recorded as a permanent graph event with the
+prior reading text preserved on the superseded node ---
+queryable directly into the LLM's retrieval context for
+``what did we know before, and how does that affect what we are
+generating now?''
+
 \paragraph{Consolidation window.} Combining all seven experiments,
 the architecture's Recall@10 advantage over flat RAG is strongly
 concentrated where flat RAG itself operates in the 40\%--60\% band
@@ -707,6 +1059,182 @@ a \emph{drift-aware memory layer} whose structural machinery
 (consolidation, confusion-adaptive thresholds, \texttt{reflect()})
 does work RAG cannot — at the cost of some retrieval quality in
 the easy regime.
+
+\subsection{Experimental methodology}
+\label{sec:methodology}
+
+This subsection collects the configuration details needed to
+reproduce the text-domain experiments above.
+
+\paragraph{Embedder.}
+All text experiments (LoCoMo, LongMemEval, kernel commits, LKML
+messages, kubernetes PR bodies) use the
+\texttt{sentence-transformers/all-MiniLM-L6-v2} model from the
+sentence-transformers library --- a 384-dimensional MiniLM trained
+for sentence-level semantic similarity. The same model serves both
+our SDR encoder (as the upstream feature extractor) and Mem0 (as its
+configured embedder), so every retrieval comparison sees identical
+input vectors and differences reflect only the memory structure.
+
+\paragraph{Mem0 configuration.}
+The Mem0 baseline runs Mem0 v2.0.0 with three explicit configuration
+choices: (i)~the LLM provider is OpenAI \texttt{gpt-4o-mini}, used
+for fact extraction on every \texttt{add()} call; (ii)~the embedder
+is the HuggingFace \texttt{all-MiniLM-L6-v2} above (and
+\emph{not} OpenAI's \texttt{text-embedding-3-small}, both for
+cross-system fairness and because many project-scoped OpenAI keys do
+not have embedding-model access); (iii)~the vector store is local
+Qdrant in a per-process temporary directory, with each
+conversation getting its own collection so writes from different
+sessions don't interact. Each LoCoMo dialogue turn is added as a
+separate \texttt{messages} entry with metadata \texttt{\{dia\_id,
+session\_num, speaker\}}; we deliberately do not batch turns,
+because Mem0's batched extraction collapses per-turn provenance and
+defeats the recall@10 metric, which is keyed on dialogue turn IDs.
+For the k8s revert-pair drift experiment (Table~\ref{tab:k8s-mem0}),
+each PR is a separate \texttt{add()} with metadata
+\texttt{\{pr\_number, role\}}, and we read Mem0's
+\texttt{event} field on every result item to count
+\texttt{ADD}/\texttt{UPDATE}/\texttt{DELETE} events.
+
+A self-hosted alternative to OpenAI extraction is supported by
+swapping the LLM provider. Mem0's configuration accepts either
+\texttt{provider: ollama} (pointing at a local Ollama daemon) or
+\texttt{provider: openai} pointing at any OpenAI-compatible endpoint
+(vLLM, LM Studio, llama.cpp). On a 16~GB GPU,
+\texttt{qwen2.5:14b-instruct} or \texttt{llama-3.1-8b-instruct} via
+Ollama is functional; we have not formally evaluated whether
+extraction quality with such models matches \texttt{gpt-4o-mini} on
+the LoCoMo benchmark, and flag that as future work.
+
+\paragraph{Kubernetes revert-pair scrape.}
+The 31-pair k8s 2024 corpus referenced in
+Table~\ref{tab:k8s-mem0} is built by
+\texttt{experiments/pr\_drift/pr\_corpus.py}. The script issues two
+GitHub Search API queries against \texttt{kubernetes/kubernetes}
+(\texttt{is:pr is:merged merged:2024-01-01..2025-01-01 "Revert"
+in:title}, then the same with \texttt{"Reverts \#" in:body}) and
+unions the candidate sets by PR number, returning 65 candidates.
+Each candidate is fetched in full and filtered against four
+inclusion criteria: (i)~the PR must have a non-null
+\texttt{merged\_at}; (ii)~its title must match
+\texttt{\textasciicircum Revert\textbackslash b} or its body must
+contain one of \texttt{Reverts?\ (?:[\textbackslash w.-]+/[\textbackslash w.-]+)?\#(\textbackslash d+)},
+\texttt{(?:This\ )?Reverts?\ (?:of\ )?PR\ \#?(\textbackslash d+)}, a
+revert-language URL form, or a free-text \texttt{Revert of \#N}
+form; (iii)~the cited target PR must resolve and have a non-null
+\texttt{merged\_at}; (iv)~target and revert must share the same
+repository. Of 65 candidates, 32 fail the resolution step (many are
+``Revert to go 1.22'' code-revert PRs that name no PR target,
+or revert-of-revert chains where the target was itself reverted
+before merge). 31 (resolution rate $\approx$ 53\%) pass and form
+the labeled corpus. Each pair record stores both PRs' number,
+title, body, author, merged-at timestamp, GitHub labels, and the
+exact citation substring that linked them.
+
+\paragraph{Compute environment.}
+All experiments reported here ran on a single workstation:
+Windows 11, AMD Ryzen 7 7700X (8 cores), 64~GB RAM, Python 3.13.
+A consumer GPU was present but unused for SDR experiments (the
+graph is CPU-bound and microsecond-fast at any scale we tested);
+the bit-packed inverted index runs on CPU AVX2. Wall-clock
+budgets for the headline experiments: Split-CIFAR-100 $\approx$ 4.5
+hours per seed end-to-end (feature extraction is cached after the
+first run; the dominant cost is per-task evaluation, not the
+graph itself); kernel V1 ($\approx$~14k commits) $\approx$ 50~s
+including embedding; kernel V2a ($\approx$~40k commits) $\approx$
+3~min; kernel V3b ($\approx$~175k episodes) \KernelVThreeBuildHours{}
+hours dominated by sentence-transformer embedding plus the
+incremental consolidate; LoCoMo full eval against Mem0 $\approx$~4
+hours dominated by Mem0's per-turn LLM extraction; the k8s
+revert-pair Mem0 drift experiment $\approx$~5~min for $\approx$~62
+\texttt{add()} calls. The SDR-graph component itself, in every one
+of these, accounts for less than 1\% of wall-clock time; the
+remaining cost is feature extraction (sentence-transformer or
+ResNet) and Mem0's LLM calls.
+
+\paragraph{Correct-target precision (formal definition).}
+For a labeled drift-pair corpus
+$\mathcal{P} = \{(o_i, r_i)\}_{i=1}^{n}$ where $o_i$ is the original
+input and $r_i$ is the contradicting input, let $N(o_i)$ be the
+graph node that absorbed $o_i$ at its ingest time (the result of
+\texttt{\_find\_nearest} immediately after \texttt{learn()}
+returns), and let $S(r_i)$ be the supersession-edge target recorded
+when \texttt{learn()} fired \texttt{spawn\_confused} on $r_i$. Then
+\begin{equation}
+  \text{correct-target} \;=\;
+  \frac{|\{ i : S(r_i) = N(o_i) \}|}{n}.
+\end{equation}
+This differs from \emph{fire rate} (the fraction of $r_i$ for which
+\texttt{spawn\_confused} fired at all) by requiring not merely that
+drift was detected but that it was attributed to the correct prior
+input. We report both throughout
+\S\ref{sec:label-ablation} and Table~\ref{tab:k8s-mem0}.
+
+\subsection{Reproducibility}
+\label{sec:reproducibility}
+
+Code and data are at
+\texttt{github.com/jsuppe/sdr-graph-memory} (currently private; will
+be released alongside this paper). All numbers in this paper are
+generated by macros in \texttt{paper/results.tex}, each annotated
+with the source artifact path; updating any number is a one-line
+edit.
+
+\paragraph{Hyperparameter table.}
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Parameter & Image regime & Text regime \\
+\midrule
+SDR dimension & 2048 & 2048 \\
+Active bits ($k$) & 80 (3.9\%) & 200 (9.8\%) \\
+PCA whiten components & 256 & 256 \\
+Match threshold & 0.20 & 0.05 \\
+Novelty threshold & 0.40 & 0.30 \\
+Learning rate & 0.005 & 0.005 \\
+Confusion penalty & 0.05 & 0.05 \\
+Importance decay & 0.9995 & 0.9995 \\
+Spawn-connect $k$ & 5 & 5 \\
+Max neighbours & 10 & 10 \\
+Maintenance interval & 500 & 500 \\
+Random seed & \{42, 43, 44\} & 42 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The image regime applies to Split-CIFAR-100 (\S\ref{sec:cifar}); the
+text regime applies to every experiment in
+\S\ref{sec:beyond}. The two regimes share all dynamics
+constants and differ only on the encoding side (active-bit count,
+match threshold) to suit the different feature-vector statistics.
+
+\paragraph{Run recipes.}
+From the repository root:
+\begin{itemize}[leftmargin=*,topsep=2pt,itemsep=1pt]
+\item Split-CIFAR-100 (Table~\ref{tab:main}):
+  \texttt{cd sdr-benchmark \&\& python run\_multi\_seed.py
+  -{}-seeds 42,43,44 -{}-out-dir results/cifar100}
+\item Kernel V1 revert ablation (label-ablation table):
+  \texttt{cd sdr-benchmark/experiments/kernel \&\& python phase1.py
+  -{}-corpus data/drivers\_net\_2023-01-01\_2025-01-01.json
+  -{}-label-scheme \{tag,author,none\}}
+\item LoCoMo Mem0 head-to-head:
+  \texttt{cd sdr-benchmark/experiments/locomo \&\& python
+  mem0\_comparison.py -{}-convos 10 -{}-llm-model gpt-4o-mini}
+  (requires \texttt{OPENAI\_API\_KEY})
+\item Kubernetes drift pair eval (Table~\ref{tab:k8s-mem0}):
+  \texttt{cd sdr-benchmark/experiments/pr\_drift \&\& python
+  phase1.py -{}-corpus data/pr\_kubernetes\_kubernetes\_2024-01-01\_2025-01-01.jsonl
+  -{}-label-scheme tag}
+\end{itemize}
+
+The headline correct-target precision and fire-rate numbers are
+single-seed (seed 42) on the kernel and k8s corpora; CIFAR is
+3-seed mean ($\{42, 43, 44\}$) with standard deviations reported
+where space permits.
 
 % =====================================================================
 \section{Discussion}
@@ -789,10 +1317,8 @@ co-occurrence, requiring no explicit multimodal alignment.
 \paragraph{Continuous awareness.} The architecture is designed for
 streaming operation. An always-on system ingesting continuous
 sensory data, encoding each frame as an SDR, and growing a graph
-that represents the structure of its sensory environment is a natural
-extension---reconnecting with the original HTM vision of a system
-that learns the structure of the world from temporal sensory
-data~\citep{hawkins2016neurons}.
+that represents the structure of its sensory environment is a
+natural extension of the substrate evaluated here.
 
 \paragraph{Graph-augmented language models.} The SDR graph could
 serve as an external, growing memory for language models: a

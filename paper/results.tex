@@ -84,18 +84,18 @@
 \newcommand{\KernelVOneGraphRecall}{0.546}
 \newcommand{\KernelVOneRAGRecall}{0.479}
 \newcommand{\KernelVOneDelta}{+0.067}
-\newcommand{\KernelVOneRevertPrecision}{92.9}  % tag-label scheme
+\newcommand{\KernelVOneRevertPrecision}{94.0}  % tag-label scheme (post-bisect bit_importance restoration)
 \newcommand{\KernelVOneFixes}{1{,}297}
 \newcommand{\KernelVOneReverts}{84}
 
 % V2a: drivers/net/, 5y window (2020-01 → 2025-01)
 \newcommand{\KernelVTwoCommits}{40{,}489}
-\newcommand{\KernelVTwoNodes}{24{,}612}
+\newcommand{\KernelVTwoNodes}{24{,}596}
 \newcommand{\KernelVTwoCompression}{1.65}
 \newcommand{\KernelVTwoGraphRecall}{0.422}
 \newcommand{\KernelVTwoRAGRecall}{0.391}
 \newcommand{\KernelVTwoDelta}{+0.031}
-\newcommand{\KernelVTwoRevertPrecision}{90.8}
+\newcommand{\KernelVTwoRevertPrecision}{91.3}
 \newcommand{\KernelVTwoFixes}{5{,}772}
 \newcommand{\KernelVTwoReverts}{206}
 
@@ -103,18 +103,124 @@
 \newcommand{\KernelVThreeEpisodes}{174{,}497}
 \newcommand{\KernelVThreeCommits}{80{,}606}
 \newcommand{\KernelVThreeLKML}{93{,}891}
-\newcommand{\KernelVThreeNodes}{117{,}072}
+\newcommand{\KernelVThreeNodes}{117{,}120}
 \newcommand{\KernelVThreeCompression}{1.49}
-\newcommand{\KernelVThreeConfusion}{97{,}848}
+\newcommand{\KernelVThreeConfusion}{97{,}886}
 \newcommand{\KernelVThreeLinkN}{3{,}450}
-\newcommand{\KernelVThreeLinkGraph}{0.913}
+\newcommand{\KernelVThreeLinkGraph}{0.912}
 \newcommand{\KernelVThreeLinkRAG}{0.912}
-\newcommand{\KernelVThreeLinkDelta}{+0.001}
+\newcommand{\KernelVThreeLinkDelta}{+0.000}
 \newcommand{\KernelVThreeCVEN}{2{,}981}
-\newcommand{\KernelVThreeCVEGraph}{0.953}
+\newcommand{\KernelVThreeCVEGraph}{0.956}
 \newcommand{\KernelVThreeCVERAG}{0.995}
-\newcommand{\KernelVThreeCVEDelta}{-0.042}
-\newcommand{\KernelVThreeBuildHours}{4.5}  % with bit-packed index
+\newcommand{\KernelVThreeCVEDelta}{-0.039}
+\newcommand{\KernelVThreeBuildHours}{4.3}  % with bit-packed index + lazy-decay bit_importance
 
 % Total CVE records scraped (all had commit_sha)
 \newcommand{\KernelCVETotal}{10{,}827}
+
+% ─────────────────────────────────────────────────────────────────
+% LoCoMo Mem0 vs. Graph vs. RAG (3-system comparison)
+% Aggregate over all 10 LoCoMo conversations.
+% Source: experiments/locomo/mem0_comparison_k10.json
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\LocomoMemZeroRecall}{0.641}       % Mem0 Recall@10
+\newcommand{\LocomoGraphRecall}{0.314}         % SDR graph Recall@10
+\newcommand{\LocomoRAGRecall}{0.309}           % Flat cosine RAG Recall@10
+\newcommand{\LocomoMemZeroBuildSec}{1486}      % Mem0 build time (mean sec/convo)
+\newcommand{\LocomoGraphBuildSec}{1.1}         % Graph build time (mean sec/convo)
+\newcommand{\LocomoBuildRatio}{1350}           % Mem0/Graph build-time ratio
+\newcommand{\LocomoConvosEvaluated}{10}        % n conversations
+
+% ─────────────────────────────────────────────────────────────────
+% Revert-label ablation (V1 corpus, 84 resolved revert pairs).
+% Bisect against the v1 paper numbers (92.9% tag / 35.7% author)
+% identified that bit_importance removal in commit 513cbec was
+% causing a 5pp drop on tag fire rate. Restored as a lazy
+% catch-up decay (touched-node only), which is algebraically
+% equivalent to the original global decay loop while preserving
+% the V3b perf gains. Tag now 94.0% (slight improvement on paper),
+% author 35.7% (exact match).
+% Correct-target precision is the newly-added strong metric: of
+% the confusion events, what fraction had a supersession edge
+% pointing at the node that actually absorbed the target commit.
+% Source: experiments/kernel/drivers_net_2023-01-01_2025-01-01.*.json
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\RevertPairsResolved}{84}
+\newcommand{\RevertTagFired}{79}
+\newcommand{\RevertTagPrec}{94.0}
+\newcommand{\RevertTagCorrect}{18}
+\newcommand{\RevertTagCorrectPrec}{21.4}
+\newcommand{\RevertAuthorFired}{30}
+\newcommand{\RevertAuthorPrec}{35.7}
+\newcommand{\RevertAuthorCorrect}{12}
+\newcommand{\RevertAuthorCorrectPrec}{14.3}
+\newcommand{\RevertNoneFired}{0}
+\newcommand{\RevertNonePrec}{0.0}
+\newcommand{\RevertNoneCorrect}{0}
+\newcommand{\RevertNoneCorrectPrec}{0.0}
+
+% ─────────────────────────────────────────────────────────────────
+% Mem0 vs SDR graph head-to-head on k8s 2024 revert pairs
+% Source: experiments/pr_drift/data/pr_kubernetes_kubernetes_2024-01-01_2025-01-01.*
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\KsRevertPairs}{31}
+\newcommand{\KsMemZeroPairs}{28}    % 3 dropped to OpenAI rate-limit during extraction
+\newcommand{\KsGraphTagFired}{11}
+\newcommand{\KsGraphTagPrec}{35.5}
+\newcommand{\KsGraphAuthorFired}{21}
+\newcommand{\KsGraphAuthorPrec}{67.7}
+\newcommand{\KsGraphLabelFired}{20}
+\newcommand{\KsGraphLabelPrec}{64.5}
+\newcommand{\KsGraphNoneFired}{0}
+\newcommand{\KsGraphNonePrec}{0.0}
+\newcommand{\KsMemZeroFired}{0}
+\newcommand{\KsMemZeroPrec}{0.0}
+\newcommand{\KsMemZeroCostUSD}{0.16}   % approx, gpt-4o-mini at observed token rate
+
+% ─────────────────────────────────────────────────────────────────
+% Audit-ledger pattern: SDR similarity gate + LLM judge as the
+% supersession trigger. Validated on:
+%  - LoCoMo conv-26 (50 turns of friendly dialogue, 0 expected
+%    contradictions): 0/50 fire (correct silence).
+%  - K8s 2024 revert pairs (31, every pair IS a contradiction by
+%    construction): 30/31 fire.
+% Source: experiments/hybrid/audit_kreverts_ollama.json,
+%         experiments/hybrid/audit_validation_conv-26.json
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\AuditLocomoTurns}{50}
+\newcommand{\AuditLocomoFires}{0}
+\newcommand{\AuditKsPairs}{31}
+\newcommand{\AuditKsFires}{30}
+\newcommand{\AuditKsFireRate}{96.8}
+\newcommand{\AuditOllamaModel}{llama3.1:8b}
+\newcommand{\AuditNliModel}{cross-encoder/nli-deberta-v3-base}
+\newcommand{\AuditWallSecPerPair}{4.5}
+
+% Kernel V1 revert pair audit-listener validation (Ollama judge).
+% Source: experiments/hybrid/audit_kernel_v1_ollama.json
+\newcommand{\AuditKernelVonePairs}{84}
+\newcommand{\AuditKernelVonePerPairFired}{57}
+\newcommand{\AuditKernelVonePerPairRate}{67.9}
+\newcommand{\AuditKernelVoneUniqueReverts}{55}
+\newcommand{\AuditKernelVoneUniqueFired}{52}
+\newcommand{\AuditKernelVoneUniqueRate}{94.5}
+\newcommand{\AuditKernelVoneMaxFanout}{15}     % the worst-case multi-target revert
+
+% Mem0-anchored drift mode (graph fires drift, but the matched-anchor
+% selection is delegated to Mem0's semantic retrieval). Same 31-pair
+% k8s 2024 corpus. See experiments/hybrid/anchor_eval.json.
+\newcommand{\KsAnchorTagFired}{22}
+\newcommand{\KsAnchorTagFireRate}{71.0}
+\newcommand{\KsAnchorTagCorrect}{16}
+\newcommand{\KsAnchorTagCorrectPrec}{51.6}
+\newcommand{\KsAnchorAuthorFired}{26}
+\newcommand{\KsAnchorAuthorFireRate}{83.9}
+\newcommand{\KsAnchorAuthorCorrect}{8}
+\newcommand{\KsAnchorAuthorCorrectPrec}{25.8}
+\newcommand{\KsAnchorGhLabelFired}{26}
+\newcommand{\KsAnchorGhLabelFireRate}{83.9}
+\newcommand{\KsAnchorGhLabelCorrect}{8}
+\newcommand{\KsAnchorGhLabelCorrectPrec}{25.8}
+\newcommand{\KsAnchorNoneFired}{0}
+\newcommand{\KsAnchorNoneCorrectPrec}{0.0}

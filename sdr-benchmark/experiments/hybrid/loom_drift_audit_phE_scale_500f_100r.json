@@ -1,0 +1,38 @@
+{
+  "n_requirements": 101,
+  "n_detections": 3,
+  "n_nli_calls": 17,
+  "wall_seconds": 6.134974718093872,
+  "detections": [
+    {
+      "new_req_id": "REQ-56a6cd6a",
+      "new_req_text": "handler_64 must release any resources it acquires within the same call.",
+      "new_req_timestamp": "2026-04-25T16:13:49.227024+00:00",
+      "superseded_req_id": "REQ-b40835f2",
+      "superseded_req_text": "Public functions in handler_33 return JSON-serializable values only.",
+      "superseded_req_timestamp": "2026-04-25T16:13:45.152270+00:00",
+      "contradiction_probability": 1.0,
+      "loom_status_already_superseded": false
+    },
+    {
+      "new_req_id": "REQ-9ff7bedc",
+      "new_req_text": "Public functions in handler_83 return JSON-serializable values only.",
+      "new_req_timestamp": "2026-04-25T16:13:51.897569+00:00",
+      "superseded_req_id": "REQ-3b2ad924",
+      "superseded_req_text": "handler_62 must emit a structured event on every state change.",
+      "superseded_req_timestamp": "2026-04-25T16:13:49.034245+00:00",
+      "contradiction_probability": 1.0,
+      "loom_status_already_superseded": false
+    },
+    {
+      "new_req_id": "REQ-447bf369",
+      "new_req_text": "Input validation in handler_97 uses the project's `Validator` class.",
+      "new_req_timestamp": "2026-04-25T16:13:53.634854+00:00",
+      "superseded_req_id": "REQ-51e0046b",
+      "superseded_req_text": "Functions in handler_70 must validate inputs before processing.",
+      "superseded_req_timestamp": "2026-04-25T16:13:50.214808+00:00",
+      "contradiction_probability": 1.0,
+      "loom_status_already_superseded": false
+    }
+  ]
+}

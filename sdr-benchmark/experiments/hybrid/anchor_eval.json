@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "scheme": "tag",
+      "mem0_anchor": false,
+      "n_pairs_resolved": 31,
+      "fired": 12,
+      "not_fired": 19,
+      "fire_rate": 0.3870967741935484,
+      "correct_target": 2,
+      "wrong_target": 10,
+      "correct_target_precision": 0.06451612903225806
+    },
+    {
+      "scheme": "tag",
+      "mem0_anchor": true,
+      "n_pairs_resolved": 31,
+      "fired": 22,
+      "not_fired": 9,
+      "fire_rate": 0.7096774193548387,
+      "correct_target": 16,
+      "wrong_target": 6,
+      "correct_target_precision": 0.5161290322580645
+    },
+    {
+      "scheme": "author",
+      "mem0_anchor": false,
+      "n_pairs_resolved": 31,
+      "fired": 22,
+      "not_fired": 9,
+      "fire_rate": 0.7096774193548387,
+      "correct_target": 2,
+      "wrong_target": 20,
+      "correct_target_precision": 0.06451612903225806
+    },
+    {
+      "scheme": "author",
+      "mem0_anchor": true,
+      "n_pairs_resolved": 31,
+      "fired": 26,
+      "not_fired": 5,
+      "fire_rate": 0.8387096774193549,
+      "correct_target": 8,
+      "wrong_target": 18,
+      "correct_target_precision": 0.25806451612903225
+    },
+    {
+      "scheme": "gh_label",
+      "mem0_anchor": false,
+      "n_pairs_resolved": 31,
+      "fired": 19,
+      "not_fired": 12,
+      "fire_rate": 0.6129032258064516,
+      "correct_target": 0,
+      "wrong_target": 19,
+      "correct_target_precision": 0.0
+    },
+    {
+      "scheme": "gh_label",
+      "mem0_anchor": true,
+      "n_pairs_resolved": 31,
+      "fired": 26,
+      "not_fired": 5,
+      "fire_rate": 0.8387096774193549,
+      "correct_target": 8,
+      "wrong_target": 18,
+      "correct_target_precision": 0.25806451612903225
+    },
+    {
+      "scheme": "none",
+      "mem0_anchor": false,
+      "n_pairs_resolved": 31,
+      "fired": 0,
+      "not_fired": 31,
+      "fire_rate": 0.0,
+      "correct_target": 0,
+      "wrong_target": 0,
+      "correct_target_precision": 0.0
+    },
+    {
+      "scheme": "none",
+      "mem0_anchor": true,
+      "n_pairs_resolved": 31,
+      "fired": 0,
+      "not_fired": 31,
+      "fire_rate": 0.0,
+      "correct_target": 0,
+      "wrong_target": 0,
+      "correct_target_precision": 0.0
+    }
+  ],
+  "driver": "subprocess"
+}

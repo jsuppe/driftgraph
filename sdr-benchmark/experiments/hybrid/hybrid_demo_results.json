@@ -1,0 +1,636 @@
+[
+  {
+    "name": "verbatim_repetition_always",
+    "description": "Same fact written verbatim 5 times \u2014 the canonical 'cascade saves cost' case.",
+    "expected": "First 'spawn' adds to Mem0; the 4 verbatim repeats classify as 'update' and skip Mem0. Cascade should hit Mem0 1/5 times.",
+    "writes": [
+      {
+        "pid": "s0.1",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s0.2",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s0.3",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s0.4",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s0.5",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What is the deployment region?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's deployment region is us-east-1",
+              "pid": "s0.1",
+              "score": 0.757199203568172,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 5,
+      "n_mem0_calls": 5,
+      "mem0_skipped": 0,
+      "n_drift_events": 0,
+      "n_withdrawals": 0,
+      "mem0_seconds": 4.446303606033325,
+      "graph_seconds": 0.0011982917785644531
+    }
+  },
+  {
+    "name": "stable_fact_always",
+    "description": "Three paraphrasings of the same fact (not verbatim) \u2014 should classify as 'refine' and STILL hit Mem0 because each adds nuance.",
+    "expected": "Paraphrases are NOT duplicates \u2014 Mem0 still called 3/3 times. Cascade savings only kick in for the verbatim case above.",
+    "writes": [
+      {
+        "pid": "s1.1",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s1.2",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s1.3",
+        "label": "region",
+        "graph_action": "refine",
+        "drift": false,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What is the deployment region?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's deployment region is us-east-1",
+              "pid": "s1.1",
+              "score": 0.757199203568172,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 0,
+      "n_withdrawals": 0,
+      "mem0_seconds": 2.7171664237976074,
+      "graph_seconds": 0.0007653236389160156
+    }
+  },
+  {
+    "name": "contested_fact_always",
+    "description": "Three increasingly different decisions on retention.",
+    "expected": "Two supersession events; lineage reveals all three readings.",
+    "writes": [
+      {
+        "pid": "s2.1",
+        "label": "retention=30",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s2.2",
+        "label": "retention=90",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s2.3",
+        "label": "retention=365",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "How long do we retain logs?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's log retention period is 30 days",
+              "pid": "s2.1",
+              "score": 0.675105371531481,
+              "history_len": 1,
+              "superseded_by": 2,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's log retention period was extended to 365 days on April 25, 2026",
+              "pid": "s2.3",
+              "score": 0.6492531318325889,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's log retention period changed from 30 days to 90 days on April 25, 2026",
+              "pid": "s2.2",
+              "score": 0.6253940310308289,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 2,
+      "n_withdrawals": 0,
+      "mem0_seconds": 4.23035192489624,
+      "graph_seconds": 0.00039315223693847656
+    }
+  },
+  {
+    "name": "reassertion_x5_x6_x5_always",
+    "description": "Flip then revert. Option A should retract the middle.",
+    "expected": "One spawn_confused, one withdraw; net state matches first reading.",
+    "writes": [
+      {
+        "pid": "s3.1",
+        "label": "backup=02UTC",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s3.2",
+        "label": "backup=14UTC",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s3.3",
+        "label": "backup=02UTC",
+        "graph_action": "withdraw",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What time is the database backup?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's database backup window is scheduled for 02:00 UTC on April 25, 2026.",
+              "pid": "s3.1",
+              "score": 0.7701418072556666,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's database backup window has been moved from 02:00 UTC to 14:00 UTC on April 25, 2026.",
+              "pid": "s3.2",
+              "score": 0.7131487397156231,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": 3
+            },
+            {
+              "memory": "User reverted the database backup window back to 02:00 UTC on April 25, 2026, after it was previously moved to 14:00 UTC.",
+              "pid": "s3.3",
+              "score": 0.635810048145101,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 2,
+      "n_withdrawals": 1,
+      "mem0_seconds": 3.743851900100708,
+      "graph_seconds": 0.0003612041473388672
+    }
+  },
+  {
+    "name": "spec_violation_always",
+    "description": "Spec stored with author=architect; PR with author=dev.",
+    "expected": "PR triggers drift on the spec node (label mismatch).",
+    "writes": [
+      {
+        "pid": "s4.spec",
+        "label": "author=architect",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s4.pr",
+        "label": "author=dev",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What's our inter-service communication pattern?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User decided that all services will use gRPC for inter-service communication as part of their architecture decision.",
+              "pid": "s4.spec",
+              "score": 0.5086506312809868,
+              "history_len": 1,
+              "superseded_by": 1,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User added a REST endpoint between the order-service and inventory-service for order placement as part of PR #1234.",
+              "pid": "s4.pr",
+              "score": 0.3257659954485951,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 2,
+      "n_mem0_calls": 2,
+      "mem0_skipped": 0,
+      "n_drift_events": 1,
+      "n_withdrawals": 0,
+      "mem0_seconds": 2.4799644947052,
+      "graph_seconds": 0.00023365020751953125
+    }
+  },
+  {
+    "name": "verbatim_repetition_cascade",
+    "description": "Same fact written verbatim 5 times \u2014 the canonical 'cascade saves cost' case.",
+    "expected": "First 'spawn' adds to Mem0; the 4 verbatim repeats classify as 'update' and skip Mem0. Cascade should hit Mem0 1/5 times.",
+    "writes": [
+      {
+        "pid": "s0.1",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s0.2",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": true
+      },
+      {
+        "pid": "s0.3",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": true
+      },
+      {
+        "pid": "s0.4",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": true
+      },
+      {
+        "pid": "s0.5",
+        "label": "region",
+        "graph_action": "update",
+        "drift": false,
+        "skipped_mem0": true
+      }
+    ],
+    "queries": [
+      {
+        "question": "What is the deployment region?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's deployment region is us-east-1",
+              "pid": "s0.1",
+              "score": 0.757199203568172,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 5,
+      "n_mem0_calls": 1,
+      "mem0_skipped": 4,
+      "n_drift_events": 0,
+      "n_withdrawals": 0,
+      "mem0_seconds": 1.4593138694763184,
+      "graph_seconds": 0.0010559558868408203
+    }
+  },
+  {
+    "name": "stable_fact_cascade",
+    "description": "Three paraphrasings of the same fact (not verbatim) \u2014 should classify as 'refine' and STILL hit Mem0 because each adds nuance.",
+    "expected": "Paraphrases are NOT duplicates \u2014 Mem0 still called 3/3 times. Cascade savings only kick in for the verbatim case above.",
+    "writes": [
+      {
+        "pid": "s1.1",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s1.2",
+        "label": "region",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s1.3",
+        "label": "region",
+        "graph_action": "refine",
+        "drift": false,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What is the deployment region?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's deployment region is us-east-1",
+              "pid": "s1.1",
+              "score": 0.757199203568172,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 0,
+      "n_withdrawals": 0,
+      "mem0_seconds": 3.4307453632354736,
+      "graph_seconds": 0.0005407333374023438
+    }
+  },
+  {
+    "name": "contested_fact_cascade",
+    "description": "Three increasingly different decisions on retention.",
+    "expected": "Two supersession events; lineage reveals all three readings.",
+    "writes": [
+      {
+        "pid": "s2.1",
+        "label": "retention=30",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s2.2",
+        "label": "retention=90",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s2.3",
+        "label": "retention=365",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "How long do we retain logs?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's log retention period is 30 days.",
+              "pid": "s2.1",
+              "score": 0.7015875112026653,
+              "history_len": 1,
+              "superseded_by": 2,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's log retention period was extended to 365 days on April 25, 2026.",
+              "pid": "s2.3",
+              "score": 0.6549917045502401,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's log retention period changed from 30 days to 90 days on April 25, 2026.",
+              "pid": "s2.2",
+              "score": 0.6491371800146779,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 2,
+      "n_withdrawals": 0,
+      "mem0_seconds": 4.056960582733154,
+      "graph_seconds": 0.0003974437713623047
+    }
+  },
+  {
+    "name": "reassertion_x5_x6_x5_cascade",
+    "description": "Flip then revert. Option A should retract the middle.",
+    "expected": "One spawn_confused, one withdraw; net state matches first reading.",
+    "writes": [
+      {
+        "pid": "s3.1",
+        "label": "backup=02UTC",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s3.2",
+        "label": "backup=14UTC",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s3.3",
+        "label": "backup=02UTC",
+        "graph_action": "withdraw",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What time is the database backup?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User's database backup window is scheduled for 02:00 UTC on April 25, 2026.",
+              "pid": "s3.1",
+              "score": 0.7701418072556666,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User's database backup window has been moved from 02:00 UTC to 14:00 UTC on April 25, 2026.",
+              "pid": "s3.2",
+              "score": 0.7131487397156231,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": 3
+            },
+            {
+              "memory": "User reverted the database backup window back to 02:00 UTC on April 25, 2026, after it was previously moved to 14:00 UTC.",
+              "pid": "s3.3",
+              "score": 0.635810048145101,
+              "history_len": 1,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 3,
+      "n_mem0_calls": 3,
+      "mem0_skipped": 0,
+      "n_drift_events": 2,
+      "n_withdrawals": 1,
+      "mem0_seconds": 3.720405340194702,
+      "graph_seconds": 0.00035381317138671875
+    }
+  },
+  {
+    "name": "spec_violation_cascade",
+    "description": "Spec stored with author=architect; PR with author=dev.",
+    "expected": "PR triggers drift on the spec node (label mismatch).",
+    "writes": [
+      {
+        "pid": "s4.spec",
+        "label": "author=architect",
+        "graph_action": "spawn",
+        "drift": false,
+        "skipped_mem0": false
+      },
+      {
+        "pid": "s4.pr",
+        "label": "author=dev",
+        "graph_action": "spawn_confused",
+        "drift": true,
+        "skipped_mem0": false
+      }
+    ],
+    "queries": [
+      {
+        "question": "What's our inter-service communication pattern?",
+        "answer": {
+          "results": [
+            {
+              "memory": "User decided that all services will use gRPC for inter-service communication as part of an architecture decision.",
+              "pid": "s4.spec",
+              "score": 0.4996103428934513,
+              "history_len": 1,
+              "superseded_by": 1,
+              "withdrawn_at": null
+            },
+            {
+              "memory": "User added a REST endpoint between the order-service and inventory-service for order placement as part of PR #1234.",
+              "pid": "s4.pr",
+              "score": 0.3257659954485951,
+              "history_len": 2,
+              "superseded_by": null,
+              "withdrawn_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "n_writes": 2,
+      "n_mem0_calls": 2,
+      "mem0_skipped": 0,
+      "n_drift_events": 1,
+      "n_withdrawals": 0,
+      "mem0_seconds": 2.2808878421783447,
+      "graph_seconds": 0.0002353191375732422
+    }
+  }
+]

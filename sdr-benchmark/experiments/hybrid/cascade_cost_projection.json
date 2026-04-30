@@ -1,0 +1,170 @@
+[
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.0,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 1825.0,
+    "annual_savings_usd": 0.0
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.1,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 1642.5,
+    "annual_savings_usd": 182.5
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.25,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 1368.75,
+    "annual_savings_usd": 456.25
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.5,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 912.5,
+    "annual_savings_usd": 912.5
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.75,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 456.25,
+    "annual_savings_usd": 1368.75
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.9,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 182.49999999999997,
+    "annual_savings_usd": 1642.5
+  },
+  {
+    "volume_label": "1k/day",
+    "writes_per_day": 1000,
+    "duplicate_rate": 0.95,
+    "annual_cost_always_usd": 1825.0,
+    "annual_cost_cascade_usd": 91.25000000000009,
+    "annual_savings_usd": 1733.75
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.0,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 182500.0,
+    "annual_savings_usd": 0.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.1,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 164250.0,
+    "annual_savings_usd": 18250.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.25,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 136875.0,
+    "annual_savings_usd": 45625.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.5,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 91250.0,
+    "annual_savings_usd": 91250.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.75,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 45625.0,
+    "annual_savings_usd": 136875.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.9,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 18249.999999999996,
+    "annual_savings_usd": 164250.0
+  },
+  {
+    "volume_label": "100k/day",
+    "writes_per_day": 100000,
+    "duplicate_rate": 0.95,
+    "annual_cost_always_usd": 182500.0,
+    "annual_cost_cascade_usd": 9125.00000000001,
+    "annual_savings_usd": 173375.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.0,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 18250000.0,
+    "annual_savings_usd": 0.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.1,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 16425000.0,
+    "annual_savings_usd": 1825000.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.25,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 13687500.0,
+    "annual_savings_usd": 4562500.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.5,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 9125000.0,
+    "annual_savings_usd": 9125000.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.75,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 4562500.0,
+    "annual_savings_usd": 13687500.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.9,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 1824999.9999999998,
+    "annual_savings_usd": 16425000.0
+  },
+  {
+    "volume_label": "10M/day",
+    "writes_per_day": 10000000,
+    "duplicate_rate": 0.95,
+    "annual_cost_always_usd": 18250000.0,
+    "annual_cost_cascade_usd": 912500.0000000008,
+    "annual_savings_usd": 17337500.0
+  }
+]

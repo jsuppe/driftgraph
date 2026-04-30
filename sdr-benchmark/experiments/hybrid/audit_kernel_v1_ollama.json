@@ -1,0 +1,777 @@
+{
+  "judge": "ollama",
+  "n_pairs": 84,
+  "n_fired": 57,
+  "fire_rate": 0.6785714285714286,
+  "wall_seconds": 873.5203151702881,
+  "stats": {
+    "n_add_events": 166,
+    "n_update_events": 0,
+    "n_delete_events": 0,
+    "n_noop_events": 0,
+    "n_unknown_events": 0,
+    "n_mem0_calls": 168,
+    "n_supersedes_edges": 68,
+    "n_nli_checks": 492,
+    "n_nli_contradictions": 68,
+    "n_sdr_triggered_supersessions": 68
+  },
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "orig_subject": "at86rf230: convert to gpio descriptors",
+      "rev_sha": "9f2ad955f983",
+      "rev_subject": "Revert \"at86rf230: convert to gpio descriptors\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "orig_subject": "sh_eth: remove open coded netif_running()",
+      "rev_sha": "cdeccd13a03f",
+      "rev_subject": "Revert \"sh_eth: remove open coded netif_running()\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "orig_subject": "net: netcp: MAX_SKB_FRAGS is now 'int'",
+      "rev_sha": "adef41b03b35",
+      "rev_subject": "Revert \"net: netcp: MAX_SKB_FRAGS is now 'int'\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "orig_subject": "net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function",
+      "rev_sha": "21608a2cf38e",
+      "rev_subject": "Revert \"net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "orig_subject": "net/mlx5: Enable management PF initialization",
+      "rev_sha": "f52cc627b832",
+      "rev_subject": "Revert \"net/mlx5: Enable management PF initialization\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 5,
+      "orig_sha": "1bcbb1208e9a",
+      "orig_subject": "wifi: iwlwifi: mvm: FTM initiator MLO support",
+      "rev_sha": "8b4580ab5612",
+      "rev_subject": "Revert \"wifi: iwlwifi: mvm: FTM initiator MLO support\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 6,
+      "orig_sha": "b70813e4a88f",
+      "orig_subject": "wifi: iwlwifi: update response for mcc_update command",
+      "rev_sha": "7d528eafc529",
+      "rev_subject": "Revert \"wifi: iwlwifi: update response for mcc_update command\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 7,
+      "orig_sha": "e1ed3e4d9111",
+      "orig_subject": "r8169: disable ASPM during NAPI poll",
+      "rev_sha": "e31a9fedc7d8",
+      "rev_subject": "Revert \"r8169: disable ASPM during NAPI poll\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 8,
+      "orig_sha": "20bf98c94146",
+      "orig_subject": "net: stmmac: correct MAC propagation delay",
+      "rev_sha": "81b04a800d3c",
+      "rev_subject": "Revert \"net: stmmac: correct MAC propagation delay\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 9,
+      "orig_sha": "7255355a0636",
+      "orig_subject": "ice: Fix ice VF reset during iavf initialization",
+      "rev_sha": "0ecff05e6c59",
+      "rev_subject": "Revert \"ice: Fix ice VF reset during iavf initialization\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 10,
+      "orig_sha": "90bc21aaef4a",
+      "orig_subject": "net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode",
+      "rev_sha": "42b118c9f97f",
+      "rev_subject": "Revert \"net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 11,
+      "orig_sha": "cb39c35783f2",
+      "orig_subject": "pds_core: Fix some kernel-doc comments",
+      "rev_sha": "7eb6deb3f556",
+      "rev_subject": "Revert \"pds_core: Fix some kernel-doc comments\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 12,
+      "orig_sha": "b970ac68e0c4",
+      "orig_subject": "wifi: mac80211_hwsim: check the return value of nla_put_u32",
+      "rev_sha": "1b78dd34560e",
+      "rev_subject": "Revert \"wifi: mac80211_hwsim: check the return value of nla_put_u32\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 13,
+      "orig_sha": "39285e124edb",
+      "orig_subject": "net: team: do not use dynamic lockdep key",
+      "rev_sha": "6afcf0fb9270",
+      "rev_subject": "Revert \"net: team: do not use dynamic lockdep key\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 14,
+      "orig_sha": "e76d44fe7227",
+      "orig_subject": "bnxt_en: Support QOS and TPID settings for the SRIOV VLAN",
+      "rev_sha": "c27153682eac",
+      "rev_subject": "Revert \"bnxt_en: Support QOS and TPID settings for the SRIOV VLAN\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 15,
+      "orig_sha": "662404b24a4c",
+      "orig_subject": "net/mlx5e: Block entering switchdev mode with ns inconsistency",
+      "rev_sha": "8deeefb24786",
+      "rev_subject": "Revert \"net/mlx5: Block entering switchdev mode with ns inconsistency\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 16,
+      "orig_sha": "e149353e6562",
+      "orig_subject": "wifi: ath11k: call ath11k_mac_fils_discovery() without condition",
+      "rev_sha": "f59065401602",
+      "rev_subject": "Revert \"wifi: ath11k: call ath11k_mac_fils_discovery() without condition\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 17,
+      "orig_sha": "95c337cce0e1",
+      "orig_subject": "net/mlx5: DR, Supporting inline WQE when possible",
+      "rev_sha": "df3aafe50185",
+      "rev_subject": "Revert \"net/mlx5: DR, Supporting inline WQE when possible\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 18,
+      "orig_sha": "efa5f1311c49",
+      "orig_subject": "net: r8169: Disable multicast filter for RTL8168H and RTL8107E",
+      "rev_sha": "6a26310273c3",
+      "rev_subject": "Revert \"net: r8169: Disable multicast filter for RTL8168H and RTL8107E\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 19,
+      "orig_sha": "3a4aa3cb8356",
+      "orig_subject": "net/mlx5e: fix double free of encap_header in update funcs",
+      "rev_sha": "66ca8d4deca0",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header in update funcs\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 20,
+      "orig_sha": "6f9b1a073166",
+      "orig_subject": "net/mlx5e: fix double free of encap_header",
+      "rev_sha": "5d089684dc43",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 21,
+      "orig_sha": "4e25b661f484",
+      "orig_subject": "net/mlx5e: Check the number of elements before walk TC rhashtable",
+      "rev_sha": "b7bbd698c905",
+      "rev_subject": "Revert \"net/mlx5e: Check the number of elements before walk TC rhashtable\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 22,
+      "orig_sha": "1f1f7d548a00",
+      "orig_subject": "wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ",
+      "rev_sha": "e75fda64f0fe",
+      "rev_subject": "Revert \"wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 23,
+      "orig_sha": "cff9c565e65f",
+      "orig_subject": "net: mdio: get/put device node during (un)registration",
+      "rev_sha": "3e64db35bc37",
+      "rev_subject": "Revert \"net: mdio: get/put device node during (un)registration\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 24,
+      "orig_sha": "50648968b3e3",
+      "orig_subject": "octeon_ep_vf: add ethtool support",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 25,
+      "orig_sha": "5f8c64c2344c",
+      "orig_subject": "octeon_ep_vf: add hardware configuration APIs",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 26,
+      "orig_sha": "6ca7b5486ebd",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx ring resource setup and cleanup",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 27,
+      "orig_sha": "77cef1e02104",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx processing and interrupt support",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 28,
+      "orig_sha": "8f8d322bc47c",
+      "orig_subject": "octeon_ep_vf: add support for ndo ops",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 29,
+      "orig_sha": "db468f92c3b9",
+      "orig_subject": "octeon_ep_vf: add VF-PF mailbox communication.",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 30,
+      "orig_sha": "ebdc193b2ce2",
+      "orig_subject": "octeon_ep_vf: Add driver framework and device initialization",
+      "rev_sha": "63c7234f50e8",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 31,
+      "orig_sha": "02018c544ef1",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "rev_sha": "fe1eb24bd5ad",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 32,
+      "orig_sha": "034fcc210349",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "rev_sha": "fe1eb24bd5ad",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 33,
+      "orig_sha": "9c5625f559ad",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "rev_sha": "fe1eb24bd5ad",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 34,
+      "orig_sha": "dedd702a3579",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "rev_sha": "fe1eb24bd5ad",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 35,
+      "orig_sha": "36af9f25ddfd",
+      "orig_subject": "net: stmmac: Use interrupt mode INTM=1 for per channel irq",
+      "rev_sha": "e9ee910218ff",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 36,
+      "orig_sha": "477bd4beb93b",
+      "orig_subject": "net: stmmac: Make MSI interrupt routine generic",
+      "rev_sha": "e9ee910218ff",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 37,
+      "orig_sha": "9072e03d3208",
+      "orig_subject": "net: stmmac: Add support for TX/RX channel interrupt",
+      "rev_sha": "e9ee910218ff",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 38,
+      "orig_sha": "22c4640698a1",
+      "orig_subject": "net/mlx5: Implement management PF Ethernet profile",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 39,
+      "orig_sha": "4a04a31f4932",
+      "orig_subject": "net/mlx5: SD, Introduce SD lib",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 40,
+      "orig_sha": "605fcce33b2d",
+      "orig_subject": "net/mlx5: SD, Implement steering for primary and secondaries",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 41,
+      "orig_sha": "63b9ce944c0e",
+      "orig_subject": "net/mlx5: SD, Implement basic query and instantiation",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 42,
+      "orig_sha": "83a59ce0057b",
+      "orig_subject": "net/mlx5e: Block TLS device offload on combined SD netdev",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 43,
+      "orig_sha": "a45af9a96740",
+      "orig_subject": "net/mlx5: SD, Implement devcom communication and primary election",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 44,
+      "orig_sha": "a7e7b40c4bc1",
+      "orig_subject": "net/mlx5e: Use the correct lag ports number when creating TISes",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 45,
+      "orig_sha": "c4fb94aa822d",
+      "orig_subject": "net/mlx5e: Create EN core HW resources for all secondary devices",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 46,
+      "orig_sha": "c73a3ab8fa6e",
+      "orig_subject": "net/mlx5e: Support cross-vhca RSS",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 47,
+      "orig_sha": "c82d36032511",
+      "orig_subject": "net/mlx5: SD, Add informative prints in kernel log",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 48,
+      "orig_sha": "c88c49ac9c18",
+      "orig_subject": "net/mlx5: Enable SD feature",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 49,
+      "orig_sha": "d72baceb9253",
+      "orig_subject": "net/mlx5e: Support per-mdev queue counter",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 50,
+      "orig_sha": "e04984a37398",
+      "orig_subject": "net/mlx5: Fix query of sd_group field",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 51,
+      "orig_sha": "e2578b4f983c",
+      "orig_subject": "net/mlx5e: Create single netdev per SD group",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 52,
+      "orig_sha": "e4f9686bdee7",
+      "orig_subject": "net/mlx5e: Let channels be SD-aware",
+      "rev_sha": "3fbf61207c66",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 53,
+      "orig_sha": "b34ab3527b96",
+      "orig_subject": "net: macsec: use skb_ensure_writable_head_tail to expand the skb",
+      "rev_sha": "3222bc997a24",
+      "rev_subject": "Revert \"net: macsec: use skb_ensure_writable_head_tail to expand the skb\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 54,
+      "orig_sha": "a2a7f98aeeec",
+      "orig_subject": "net: ethernet: qualcomm: Remove QDF24xx support",
+      "rev_sha": "16c595a53c5f",
+      "rev_subject": "Revert \"net: ethernet: qualcomm: Remove QDF24xx support\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 55,
+      "orig_sha": "1b5ea7ffb7a3",
+      "orig_subject": "net: bcmgenet: Ensure MDIO unregistration has clocks enabled",
+      "rev_sha": "ba0b78371c46",
+      "rev_subject": "Revert \"net: bcmgenet: Ensure MDIO unregistration has clocks enabled\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 56,
+      "orig_sha": "2920dd92b980",
+      "orig_subject": "net: dsa: mt7530: disable LEDs before reset",
+      "rev_sha": "f490c492e946",
+      "rev_subject": "net: dsa: mt7530: prevent possible incorrect XTAL frequency selection",
+      "fired_drift": false,
+      "contradiction_p": null
+    },
+    {
+      "pair_idx": 57,
+      "orig_sha": "9ab4ad295622",
+      "orig_subject": "tg3: Remove residual error handling in tg3_suspend",
+      "rev_sha": "72076fc9fe60",
+      "rev_subject": "Revert \"tg3: Remove residual error handling in tg3_suspend\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 58,
+      "orig_sha": "77f5924fc41c",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "rev_sha": "55e2843dd33a",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 59,
+      "orig_sha": "77f5924fc41c",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "rev_sha": "55e2843dd33a",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 60,
+      "orig_sha": "c644920ce922",
+      "orig_subject": "net: txgbe: fix i2c dev name cannot match clkdev",
+      "rev_sha": "8d6bf83f6740",
+      "rev_subject": "Revert \"net: txgbe: fix i2c dev name cannot match clkdev\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 61,
+      "orig_sha": "e30cef001da2",
+      "orig_subject": "net: txgbe: fix clk_name exceed MAX_DEV_ID limits",
+      "rev_sha": "edd2d250fb3b",
+      "rev_subject": "Revert \"net: txgbe: fix clk_name exceed MAX_DEV_ID limits\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 62,
+      "orig_sha": "a580ea994fd3",
+      "orig_subject": "net: mirror skb frag ref/unref helpers",
+      "rev_sha": "173e7622ccb3",
+      "rev_subject": "Revert \"net: mirror skb frag ref/unref helpers\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 63,
+      "orig_sha": "0ec5ed6c130e",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "rev_sha": "5c1672705a1a",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 64,
+      "orig_sha": "6916e461e793",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "rev_sha": "5c1672705a1a",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 65,
+      "orig_sha": "e75e4e074c44",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "rev_sha": "5c1672705a1a",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 66,
+      "orig_sha": "fdd353965b52",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "rev_sha": "5c1672705a1a",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 67,
+      "orig_sha": "f236464f1db7",
+      "orig_subject": "wifi: wilc1000: convert list management to RCU",
+      "rev_sha": "ebfb5e8fc8b4",
+      "rev_subject": "Revert \"wifi: wilc1000: convert list management to RCU\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 68,
+      "orig_sha": "35aee01ff43d",
+      "orig_subject": "wifi: wilc1000: set atomic flag on kmemdup in srcu critical section",
+      "rev_sha": "3596717a6fbd",
+      "rev_subject": "Revert \"wifi: wilc1000: set atomic flag on kmemdup in srcu critical section\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 69,
+      "orig_sha": "727c94c9539a",
+      "orig_subject": "ethernet: octeontx2: avoid linking objects into multiple modules",
+      "rev_sha": "a6ba5125f10b",
+      "rev_subject": "Revert \"ethernet: octeontx2: avoid linking objects into multiple modules\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 70,
+      "orig_sha": "86167183a17e",
+      "orig_subject": "igc: fix a log entry using uninitialized netdev",
+      "rev_sha": "8eef5c3cea65",
+      "rev_subject": "Revert \"igc: fix a log entry using uninitialized netdev\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 71,
+      "orig_sha": "f7023b3d697c",
+      "orig_subject": "net: mvpp2: Improve data types and use min()",
+      "rev_sha": "ba7a0f4436ac",
+      "rev_subject": "Revert \"net: mvpp2: Improve data types and use min()\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 72,
+      "orig_sha": "92da4ce847bc",
+      "orig_subject": "wifi: ath9k: use devm for request_irq()",
+      "rev_sha": "89fbe672bd0e",
+      "rev_subject": "Revert \"wifi: ath9k: use devm for request_irq()\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 73,
+      "orig_sha": "7f0343b7b871",
+      "orig_subject": "wifi: ath11k: restore country code during resume",
+      "rev_sha": "d3e154d7776b",
+      "rev_subject": "Revert \"wifi: ath11k: restore country code during resume\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 74,
+      "orig_sha": "166a490f59ac",
+      "orig_subject": "wifi: ath11k: support hibernation",
+      "rev_sha": "2f833e8948d6",
+      "rev_subject": "Revert \"wifi: ath11k: support hibernation\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 75,
+      "orig_sha": "bf4d87f884fe",
+      "orig_subject": "net: alacritech: Switch to use dev_err_probe()",
+      "rev_sha": "9748229c90dc",
+      "rev_subject": "net: alacritech: Partially revert \"net: alacritech: Switch to use dev_err_probe(",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 76,
+      "orig_sha": "defd28aa5acb",
+      "orig_subject": "virtio_net: rx remove premapped failover code",
+      "rev_sha": "dc4547fbba87",
+      "rev_subject": "Revert \"virtio_net: rx remove premapped failover code\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 77,
+      "orig_sha": "a377ae542d8d",
+      "orig_subject": "virtio_net: big mode skip the unmap check",
+      "rev_sha": "38eef112a8e5",
+      "rev_subject": "Revert \"virtio_net: big mode skip the unmap check\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 78,
+      "orig_sha": "504fc6f4f7f6",
+      "orig_subject": "vrf: Remove unnecessary RCU-bh critical section",
+      "rev_sha": "b04c4d9eb4f2",
+      "rev_subject": "vrf: revert \"vrf: Remove unnecessary RCU-bh critical section\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 79,
+      "orig_sha": "b514c47ebf41",
+      "orig_subject": "net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled",
+      "rev_sha": "5546da79e6cc",
+      "rev_subject": "Revert \"net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 80,
+      "orig_sha": "dfdfe4be183b",
+      "orig_subject": "wifi: iwlwifi: remove retry loops in start",
+      "rev_sha": "bfc0ed73e095",
+      "rev_subject": "Revert \"wifi: iwlwifi: remove retry loops in start\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 81,
+      "orig_sha": "338c4d3902fe",
+      "orig_subject": "igb: Disable threaded IRQ for igb_msix_other",
+      "rev_sha": "50d325bb05ce",
+      "rev_subject": "Revert \"igb: Disable threaded IRQ for igb_msix_other\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 82,
+      "orig_sha": "02b682d54598",
+      "orig_subject": "wifi: iwlegacy: do not skip frames with bad FCS",
+      "rev_sha": "11597043d748",
+      "rev_subject": "Revert \"wifi: iwlegacy: do not skip frames with bad FCS\"",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    },
+    {
+      "pair_idx": 83,
+      "orig_sha": "3bd9b9abdf15",
+      "orig_subject": "net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings",
+      "rev_sha": "1cfb5e57886a",
+      "rev_subject": "Revert \"net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings",
+      "fired_drift": true,
+      "contradiction_p": 1.0
+    }
+  ]
+}

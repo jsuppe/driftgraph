@@ -69,3 +69,14 @@ desktop.ini
 #  Claude Code local state (agent working data, not code)
 # ─────────────────────────────────────────────────────────────────
 .claude/
+
+# ─────────────────────────────────────────────────────────────────
+#  Local Neo4j install (~150 MB binary distribution; not source)
+# ─────────────────────────────────────────────────────────────────
+v03_local/
+
+# ─────────────────────────────────────────────────────────────────
+#  Transient build / pip / PDF-preprocessing artifacts
+# ─────────────────────────────────────────────────────────────────
+sdr-benchmark/pip_log.txt
+docs/WHITEPAPER_for_pdf.md

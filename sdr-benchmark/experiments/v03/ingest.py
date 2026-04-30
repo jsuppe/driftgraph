@@ -469,7 +469,18 @@ class Ingestor:
         trailer_resolved_episode_ids: set[str] = set()
         trailer_edges_log: list[dict] = []
         if self.domain_adapter is not None:
-            prefixes = self.domain_adapter.parse_revert_targets(text or "")
+            # Adapters may use metadata fields (chat reply_to_id,
+            # Confluence parent_revision_id, etc.) that aren't in the
+            # text body. We merge `source` into the metadata view so
+            # multi-source adapters can dispatch to the right
+            # per-source adapter without callers having to remember.
+            adapter_meta = {**(metadata or {}), "source": source}
+            try:
+                prefixes = self.domain_adapter.parse_revert_targets(
+                    text or "", metadata=adapter_meta)
+            except TypeError:
+                # Backward-compat: kernel_adapter etc. expect just text.
+                prefixes = self.domain_adapter.parse_revert_targets(text or "")
             self.stats["trailer_targets_parsed"] += len(prefixes)
             if prefixes:
                 with self.driver.session() as sess:

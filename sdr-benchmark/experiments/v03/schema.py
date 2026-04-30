@@ -47,6 +47,12 @@ CONSTRAINTS = [
     # offline via HDBSCAN (deferred to V1-full).
     "CREATE CONSTRAINT predicate_id IF NOT EXISTS "
     "FOR (p:Predicate) REQUIRE p.predicate_id IS UNIQUE",
+
+    # Meeting is a grouping node — episodes from the same conversation
+    # link via :IN_MEETING. Used by the meeting-listener prototype to
+    # bound recall to "current meeting only" or "this meeting series."
+    "CREATE CONSTRAINT meeting_id IF NOT EXISTS "
+    "FOR (m:Meeting) REQUIRE m.meeting_id IS UNIQUE",
 ]
 
 # Plain-text BTREE-style range/text indexes for fast lookups.
@@ -63,6 +69,15 @@ INDEXES = [
     # number, ticket id). Prefix-match-friendly for domain adapters.
     "CREATE INDEX episode_source_id IF NOT EXISTS "
     "FOR (e:Episode) ON (e.source_id)",
+    # Source label (kernel_commit, teams_meeting, github_commit, ...)
+    # — used for cross-source contradiction queries and per-source stats.
+    "CREATE INDEX episode_source IF NOT EXISTS "
+    "FOR (e:Episode) ON (e.source)",
+    # Meeting metadata indexes for the meeting-listener prototype.
+    "CREATE INDEX meeting_started_at IF NOT EXISTS "
+    "FOR (m:Meeting) ON (m.started_at)",
+    "CREATE INDEX meeting_kind IF NOT EXISTS "
+    "FOR (m:Meeting) ON (m.kind)",
 ]
 
 VECTOR_INDEXES = [
@@ -107,6 +122,53 @@ def init_schema(drv: Driver) -> None:
     with drv.session() as s:
         for stmt in CONSTRAINTS + INDEXES + VECTOR_INDEXES:
             s.run(stmt)
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Conventions for speaker entities and meeting nodes
+# ────────────────────────────────────────────────────────────────────
+#
+# Speakers (people contributing to conversations) are first-class
+# Entity nodes with `source = "speaker"` so they're queryable as a
+# distinct class. Speaker entity_id should be the stable email /
+# SSO id (e.g. "alice@lumen") so cross-meeting and cross-source
+# claims attributed to the same person canonicalize.
+#
+# When a speaker makes an utterance / posts a chat / writes a doc /
+# commits, the resulting Claim's subject is the speaker entity, and
+# the claim's predicate is "stated" (canonical). The OBJECT of the
+# claim is the assertion content (e.g. "p99 < 250ms").
+#
+# Meetings are grouping nodes. Every Episode produced by ingesting
+# a meeting utterance carries `metadata.meeting_id` AND has an
+# IN_MEETING relationship to its parent :Meeting node, so:
+#
+#   MATCH (m:Meeting {meeting_id: $id})<-[:IN_MEETING]-(ep:Episode)
+#         -[:OBSERVED]->(c:Claim)-[:ABOUT]->(speaker:Entity)
+#   ...
+#
+# returns every utterance + claim + speaker for that meeting in one
+# query.
+
+SPEAKER_SOURCE = "speaker"
+STATED_PREDICATE = "stated"
+
+
+CREATE_MEETING = """
+MERGE (m:Meeting {meeting_id: $meeting_id})
+ON CREATE SET m.title = $title,
+              m.kind = $kind,
+              m.started_at = $started_at,
+              m.ended_at = $ended_at,
+              m.participants = $participants,
+              m.metadata = $metadata
+"""
+
+LINK_EPISODE_TO_MEETING = """
+MATCH (m:Meeting {meeting_id: $meeting_id})
+MATCH (ep:Episode {episode_id: $episode_id})
+MERGE (ep)-[:IN_MEETING]->(m)
+"""
 
 
 def reset_schema(drv: Driver) -> None:

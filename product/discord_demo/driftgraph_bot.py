@@ -65,6 +65,12 @@ EXTRACT_MODEL = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "mxbai-embed-large")
 RESET_GRAPH = os.environ.get("RESET_GRAPH_ON_START", "0") == "1"
 
+# When 1 (default), request the privileged Message Content intent so
+# the bot sees every message in allow-listed channels. Set to 0 to
+# fall back to slash-command-only mode (`/log <text>`), which works
+# without privileged intents but loses the ambient-detection UX.
+USE_MESSAGE_CONTENT = os.environ.get("DISCORD_USE_MESSAGE_CONTENT", "1") == "1"
+
 
 # ────────────────────────────────────────────────────────────────────
 #  Logging
@@ -83,18 +89,56 @@ logging.getLogger("discord").setLevel(logging.WARNING)
 #  Bot
 # ────────────────────────────────────────────────────────────────────
 
+class _SlashAuthor:
+    """Tiny shim so ``_build_alert`` can render an embed from the
+    slash-command path. ``_build_alert`` only reads
+    ``msg.author.display_name``; we don't have a real Message there."""
+
+    def __init__(self, user):
+        self.author = user
+
+
 class DriftgraphBot(discord.Client):
     def __init__(self, *, ingestor: Ingestor, drv):
         intents = discord.Intents.default()
-        intents.message_content = True  # REQUIRES portal toggle
+        if USE_MESSAGE_CONTENT:
+            intents.message_content = True  # REQUIRES portal toggle
         intents.guilds = True
         intents.members = True
         super().__init__(intents=intents)
         self.ingestor = ingestor
         self.drv = drv
+        self.tree = discord.app_commands.CommandTree(self)
+        self._register_commands()
+
+    def _register_commands(self) -> None:
+        @self.tree.command(
+            name="log",
+            description=("Record a chat-style assertion as a Driftgraph "
+                         "Episode. Replies if it conflicts with prior."),
+        )
+        async def log_cmd(
+            interaction: discord.Interaction, message: str
+        ) -> None:
+            await self._handle_log(interaction, message)
+
+    async def setup_hook(self) -> None:
+        # Sync slash commands per allow-listed guild for fast registration
+        # (global sync takes up to an hour to propagate). When GUILD_IDS
+        # is empty we skip — the user can still type messages but slash
+        # commands won't appear until they restart with a guild set.
+        for gid in GUILD_IDS:
+            guild_obj = discord.Object(id=gid)
+            self.tree.copy_global_to(guild=guild_obj)
+            try:
+                await self.tree.sync(guild=guild_obj)
+                log.info(f"slash commands synced to guild {gid}")
+            except Exception:
+                log.exception(f"slash command sync failed for guild {gid}")
 
     async def on_ready(self):
-        log.info(f"Logged in as {self.user} (id={self.user.id})")
+        log.info(f"Logged in as {self.user} (id={self.user.id})  "
+                 f"message_content_intent={'on' if USE_MESSAGE_CONTENT else 'off (slash-only mode)'}")
         if GUILD_IDS:
             for gid in GUILD_IDS:
                 guild = self.get_guild(gid)
@@ -171,6 +215,89 @@ class DriftgraphBot(discord.Client):
                 await msg.channel.send(embed=self._build_alert(a, msg))
             except Exception:
                 log.exception(f"alert send failed for ep {episode_id}")
+
+    async def _handle_log(
+        self, interaction: discord.Interaction, message: str
+    ) -> None:
+        """Slash-command path. Same Driftgraph pipeline as on_message,
+        but invoked via /log when Message Content Intent is unavailable.
+        Shows the bot 'thinking' while extract+conflict runs (~2-5s)."""
+        text = (message or "").strip()
+        if not text:
+            await interaction.response.send_message(
+                "(empty message; nothing to log)", ephemeral=True
+            )
+            return
+        # Defer immediately so Discord doesn't time out the interaction
+        # while llama+mxbai run.
+        await interaction.response.defer(thinking=True)
+
+        user = interaction.user
+        speaker = f"{user.name}@discord"
+        # Use the interaction id as a stable episode_id; interactions
+        # don't have a permanent message_id until we send a followup.
+        episode_id = f"discord_slash_{interaction.id}"
+        observed_at = int(interaction.created_at.timestamp() * 1000)
+        guild = interaction.guild
+        channel = interaction.channel
+        metadata = {
+            "guild_id": str(guild.id) if guild else None,
+            "guild_name": guild.name if guild else None,
+            "channel_id": str(channel.id) if channel else None,
+            "channel_name": getattr(channel, "name", None),
+            "interaction_id": str(interaction.id),
+            "speaker": speaker,
+            "speaker_display": user.display_name,
+            # Slash-command messages don't have a jump_url until we
+            # post the followup; populated below if we send one.
+            "jump_url": None,
+            "source_form": "slash",
+        }
+
+        try:
+            await asyncio.to_thread(
+                self.ingestor.ingest_episode,
+                text=text, source="discord_chat",
+                metadata=metadata, observed_at=observed_at,
+                episode_id=episode_id, source_id=episode_id,
+            )
+        except Exception:
+            log.exception(f"slash-command ingest failed for {episode_id}")
+            await interaction.followup.send(
+                "Sorry — failed to ingest that. Check the bot logs.",
+                ephemeral=True,
+            )
+            return
+
+        try:
+            alerts = await asyncio.to_thread(self._fetch_alerts, episode_id)
+        except Exception:
+            log.exception(f"alert query failed for {episode_id}")
+            await interaction.followup.send(
+                "Logged, but alert query failed.", ephemeral=True
+            )
+            return
+
+        if not alerts:
+            await interaction.followup.send(
+                f"_Logged: {text}_  — no contradiction.",
+                ephemeral=False,
+            )
+            return
+
+        # Send the most informative alert. Use a synthetic msg-like
+        # object with the fields _build_alert reads.
+        a = alerts[0]
+        embed = self._build_alert(a, _SlashAuthor(user))
+        await interaction.followup.send(
+            content=f"_Logged: {text}_",
+            embed=embed,
+        )
+        # Fire any further alerts as additional followups (rare).
+        for extra in alerts[1:]:
+            await interaction.followup.send(
+                embed=self._build_alert(extra, _SlashAuthor(user))
+            )
 
     def _fetch_alerts(self, episode_id: str) -> list[dict]:
         """Return all SUPERSEDES that this episode's claims wrote into

@@ -70,6 +70,33 @@ CRITICAL — subject/object orientation in conversational phrasing:
   "Latency target is p99 < 250ms."
     → [{{"subject":"latency target","predicate":"is_set_to","object":"p99 < 250ms",...}}]
 
+CRITICAL — chat-style decisions, proposals, and scope statements
+DO count as claims. The graph cares about the decided/requested
+state, not whether the verb is "is" vs "should be" vs "will be".
+
+  "Let's call it Clippy 2.0."
+    → [{{"subject":"project name","predicate":"is_set_to","object":"Clippy 2.0",...}}]
+
+  "It should allow the user to manage all of their computer."
+    → [{{"subject":"Clippy 2.0","predicate":"manages","object":"computer",...}}]
+    (Use the most recently-named subject from context, here "Clippy 2.0".)
+
+  "We will not support Windows."
+    → [{{"subject":"Clippy 2.0","predicate":"supports","object":"Windows",
+         "polarity":"negative",...}}]
+
+  "Let's change our minds. It will not control the windows computer."
+    → [{{"subject":"Clippy 2.0","predicate":"controls","object":"windows computer",
+         "polarity":"negative",...}}]
+
+  "We're scrapping that."
+    (No subject named — return empty list. Do NOT invent a subject.)
+
+When the message is purely meta-conversation with no decided state
+("ok cool", "hmm interesting", "let me think about it"), return [].
+But a stated decision, requirement, or scope change IS a claim,
+even when phrased "let's", "should", "will", "we'll", or "I want".
+
 The point: the topic of the sentence is the subject, even when the
 grammar puts the value before it ("with X", "is X", "= X"). The
 graph stores facts by topic, not by surface order.

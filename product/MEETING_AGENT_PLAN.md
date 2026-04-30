@@ -1,8 +1,9 @@
 # Meeting-listener Agent — Plan
 
-**Goal**: a real-time conversation agent that listens to meetings,
-detects contradictions against prior recorded discussion (current
-meeting + Slack + Jira + email + past meetings), walks the
+**Goal**: a real-time conversation agent that listens to Microsoft
+Teams meetings, detects contradictions against prior recorded
+discussion (current meeting + Teams chats + Confluence pages +
+GitHub commits + Jira tickets + past meetings), walks the
 Driftgraph for context, and raises the contradiction with provenance
 inside the meeting — all within 3 seconds of the contradicting
 utterance ending.
@@ -38,7 +39,7 @@ has a prior live claim from Bob's last week's incident retrospective:
 the network upgrade, p99 baselines moved."*
 
 Within 3 seconds of Alice's utterance ending, the bot posts in the
-meeting's Slack channel (or projects on a sidebar overlay):
+meeting's Teams channel (or projects on a sidebar overlay):
 
 > ⚠️ **Possible contradiction detected (87% confidence)**
 >
@@ -60,7 +61,7 @@ meeting's Slack channel (or projects on a sidebar overlay):
 > [✓ acknowledge · ✗ dismiss · 💬 ask Opus]
 
 The team chooses to acknowledge or dismiss. Clicking **ask Opus**
-opens a Slack thread where Claude Opus 4.7 has already been handed
+opens a Teams thread where Claude Opus 4.7 has already been handed
 the full alert payload + the linked transcripts + the supersession
 lineage; it can answer follow-ups in plain English ("walk me through
 how this gate moved over time," "which other decisions reference
@@ -94,6 +95,34 @@ so it's a UX-side requirement, not a data-model gap.
 - **Detection of contradictions WITHIN a single utterance.** The
   smallest unit is one full utterance against the graph.
 
+## 2.5. Source mix and per-source domain adapters
+
+The agent ingests five sources, each of which becomes one or more
+`Episode` types in the graph with appropriate `source`,
+`source_id`, and `metadata`. Three of the five expose explicit
+predecessor citations that map directly onto the v0.4 trailer-tier
+adapter pattern (100% precision per `docs/VALIDATION_v04.md` on the
+kernel V1 corpus):
+
+| Source | Episode shape | Tier-1 (trailer) signal | Adapter |
+|---|---|---|---|
+| Teams meeting transcripts | one Episode per utterance; `source_id="teams_meet:<meeting_id>:utt:<n>"` | "as Alice said in Tuesday's standup" with @mention; quoted-text references | `TeamsMeetingAdapter` (text-mention parser; ~80 lines) |
+| Teams chats | one Episode per message; `source_id="teams_chat:<channel>:<ts>"` | reply context (`replyToId`); message reactions for soft signals | `TeamsChatAdapter` (~50 lines) |
+| Confluence pages | one Episode per page revision; `source_id="confluence:<page_id>:rev:<n>"` | revision parent; explicit `Supersedes: <page-id>` macros | `ConfluenceAdapter` (~80 lines) |
+| GitHub commits | one Episode per commit; `source_id="github:<repo>:<sha>"` | `This reverts commit <SHA>`, `Closes #N`, `Fixes #N` | already shipped — `KernelTrailerAdapter` generalizes (or rename to `GitTrailerAdapter`); ~80 lines |
+| Jira tickets | one Episode per comment / status change; `source_id="jira:<KEY>:<comment_id>"` | `Duplicate of`, `Blocks`, `Parent:`, `Supersedes:` | `JiraAdapter` (~80 lines) |
+
+The kernel V1 numbers — 92.9% per-pair detection, 100% trailer-tier
+precision — apply directly to the GitHub commits source. The other
+four adapters are new builds in the same architectural shape.
+
+Cross-source contradiction detection (§4.4 of the whitepaper)
+benefits when claims about the same entity flow in from multiple
+sources. Example: an SLA value cited in a Confluence runbook,
+revised in a GitHub commit, then re-cited (incorrectly) in a Teams
+meeting becomes a graph query that joins on the entity and
+surfaces the chain.
+
 ## 3. Architecture
 
 ```mermaid
@@ -110,7 +139,7 @@ graph TB
     TIER1 --> CONTEXT[Context builder<br/>walk lineage<br/>+ speaker history]
     HAIKU -.positive.-> CONTEXT
     CONTEXT --> ALERT[Alert composer]
-    ALERT --> UX[Meeting UX<br/>Slack channel<br/>or sidebar overlay]
+    ALERT --> UX[Meeting UX<br/>Teams channel<br/>or sidebar overlay]
     ASYNC --> DIGEST[End-of-meeting<br/>digest]
     BUF --> PREFETCH[Speculative<br/>pre-fetch loop]
     PREFETCH --> GRAPH
@@ -140,7 +169,7 @@ from end-of-utterance silence detection to alert visible in UX:
 | **Claude Haiku judge call** (extract + verify; prompt-cached) | **~700ms p50, ~1100ms p95** | dominant cost |
 | Walk lineage + speaker history if positive | ~80ms | parameterized Cypher |
 | Compose alert message with rationale | ~80ms | templated |
-| Post to Slack / sidebar UX | ~150ms | webhook |
+| Post to Teams / sidebar UX | ~150ms | webhook |
 | **Total p50** | **~1200ms** | |
 | **Total p95** | **~1600ms** | |
 
@@ -264,10 +293,10 @@ human-readable "Last cited X by Bob in *Incident Retrospective
 
 Three options, ordered by preferred:
 
-- **Slack channel parallel to the meeting**: bot posts to
+- **Teams channel parallel to the meeting**: bot posts to
   `#meeting-<meeting-id>-bot`. Lowest friction, doesn't interrupt
   the meeting's video, allows asynchronous review by participants.
-  Most teams already have a meeting-companion Slack channel.
+  Most teams already have a meeting-companion Teams channel.
 - **Sidebar overlay** (Zoom App / Meet extension): renders the
   alert as a non-blocking card. More invasive but more visible.
   Vendor-specific integration work.
@@ -275,7 +304,7 @@ Three options, ordered by preferred:
   contradictions go to a delayed end-of-meeting digest. Loses
   real-time but useful when alerts would be noisy.
 
-The pilot ships Slack only; the others are stretch goals.
+The pilot ships Teams only; the others are stretch goals.
 
 Every alert is rendered from a **structured payload** (see §5.7) and
 carries three primary actions: acknowledge, dismiss, and **ask
@@ -284,7 +313,7 @@ Opus** — the latter triggers the follow-up reasoning path (§5.8).
 ### 5.7 Alert payload schema
 
 Every alert is a versioned JSON payload. Same shape consumed by the
-Slack composer, the Opus follow-up call, audit exports, and any
+Teams composer, the Opus follow-up call, audit exports, and any
 future overlay UX:
 
 ```json
@@ -345,7 +374,7 @@ future overlay UX:
 ```
 
 This is the durable artifact. Every consumer of the alert
-(Slack card renderer, Opus follow-up, audit exports, future
+(Teams card renderer, Opus follow-up, audit exports, future
 overlay UI) reads this single shape. The schema is versioned so
 fields can be added without breaking existing consumers.
 
@@ -356,7 +385,7 @@ shareable URL, or (for in-house recording) a signed S3 URL.
 
 ### 5.8 Opus follow-up path
 
-The **ask Opus** button on every alert opens a Slack thread (or
+The **ask Opus** button on every alert opens a Teams thread (or
 sidebar conversation) backed by Claude Opus 4.7. The first message
 is auto-composed from the alert payload (§5.7) plus the linked
 transcripts. Subsequent messages from the team are passed to Opus
@@ -367,7 +396,7 @@ graph LR
     Alert[Alert posted<br/>tier-1 or tier-2] --> Click["User clicks<br/>'ask Opus'"]
     Click --> Compose[Compose context bundle:<br/>payload + transcripts<br/>+ lineage + speaker history]
     Compose --> Opus[Claude Opus 4.7<br/>follow-up call<br/>~5–15s, no SLA]
-    Opus --> Reply[Threaded reply<br/>in Slack]
+    Opus --> Reply[Threaded reply<br/>in Teams]
     Reply -->|user asks more| FU[Follow-up turn<br/>same context + new question]
     FU --> Opus
     Reply -->|team decides| DEC[Decision recorded<br/>as new Episode<br/>source='alert_resolution']
@@ -507,7 +536,7 @@ correct timestamp**.
 4. Add `:Meeting` node + `IN_MEETING` relationship to the schema
    (~0.5 day).
 5. Add speaker-canonicalization logic (`speaker_id` → Entity); use
-   Slack/SSO IDs as the canonical identifier where available
+   Teams/SSO IDs as the canonical identifier where available
    (~0.5 day).
 6. Smoke-test on a recorded sample meeting; verify deep links
    resolve to the correct timestamp (~0.5 day).
@@ -540,11 +569,11 @@ floor); fallback to local llama3.1:8b is automatic on API failures.
 
 ### Phase C — Live alert UX (4 days)
 
-**Deliverable**: Slack-channel alerts appear within 3s of the
+**Deliverable**: Teams-channel alerts appear within 3s of the
 contradicting utterance ending in a real meeting (recorded or live).
 
 **Tasks**:
-1. Slack bot scaffolding + per-meeting channel creation (~1 day).
+1. Teams bot scaffolding + per-meeting channel creation (~1 day).
 2. Alert composer: takes (suspected_claim, prior_claim, lineage,
    speaker_history) → formatted message with deep links (~1 day).
 3. Dismissal feedback loop: clicking "dismiss" emits a follow-up
@@ -580,7 +609,7 @@ pre-fetch (baseline), p50 ≤ 1700ms; p95 ≤ 2900ms.
 
 ### Phase F — Opus follow-up path (3 days)
 
-**Deliverable**: clicking "ask Opus" on an alert opens a Slack
+**Deliverable**: clicking "ask Opus" on an alert opens a Teams
 thread where Claude Opus 4.7 has been pre-fed the alert payload +
 linked transcripts + lineage. Multi-turn follow-up works in the
 thread; conclusions are recorded back into the graph as
@@ -591,7 +620,7 @@ Episodes with `source="alert_resolution"`.
    context bundle from an alert payload, calls Opus with a system
    prompt that primes it for the analyst role, returns the reply
    (~1 day).
-2. Slack thread handler: maintains conversation state per alert
+2. Teams thread handler: maintains conversation state per alert
    thread; subsequent messages re-invoke Opus with the original
    context + thread history (~0.5 day).
 3. Token-budget cap and Sonnet fallback for long threads
@@ -653,7 +682,7 @@ These have to be answered or the plan stops:
    is built so adapters can be tuned.
 3. **ASR provider**: see §5.1. Decision drives integration cost in
    Phase A.
-4. **Slack vs sidebar**: Slack is the default; if the team strongly
+4. **Teams vs sidebar**: Teams is the default; if the team strongly
    prefers in-meeting overlay, Phase C effort grows by 2–3 days for
    the Zoom/Meet app integration.
 5. **Privacy review path**: who signs off on Anthropic API,
@@ -671,7 +700,7 @@ These have to be answered or the plan stops:
 | Tier-2 precision below 50% on pilot data | medium | Graceful fallback to digest-only; don't ship real-time alerts until precision threshold met |
 | Alert noise causes pilot team to disable bot | medium | Conservative initial confidence threshold (only ≥80% Haiku verdicts surface); raise/lower based on feedback |
 | Cost runs hot (Anthropic API spend per meeting) | low | Cache aggressively; monitor token spend per meeting; ~30 utterances / meeting × ~500 tokens / utterance × $1/1M = ~$0.015/meeting at Haiku rates. ~$5/team/week at one meeting/day. |
-| Bot disrupts meeting flow socially | medium | Slack channel rather than in-meeting overlay; conservative alert threshold; team can pause bot for sensitive discussions |
+| Bot disrupts meeting flow socially | medium | Teams channel rather than in-meeting overlay; conservative alert threshold; team can pause bot for sensitive discussions |
 
 ## 11. What's deliberately NOT in this prototype
 
@@ -679,9 +708,9 @@ These have to be answered or the plan stops:
 - **Trained classifier (V0.4 H5)**: parallel track, not in this
   scope. When ready, swaps in for Haiku to drop latency further and
   remove the API dependency.
-- **Slack/Jira/email ingestion**: also runs in parallel. Helpful
-  for cross-source contradictions; not strictly required for the
-  in-meeting prototype.
+- **Email ingestion**: explicitly out of scope. In MS-ecosystem
+  teams, async comms typically live in Teams chat; if email turns
+  out to matter, it can be added as another adapter later.
 - **Production hardening of Driftgraph**: the MVP plan
   (`product/MVP_PLAN.md`) Phases 1–3 (HTTP API, Docker compose,
   concurrency safety) are prerequisites for production deployment
@@ -696,10 +725,10 @@ These have to be answered or the plan stops:
 A pilot deployment that demonstrates, with measured numbers:
 
 - Per-utterance latency p50 ≤ 1.3s, p95 ≤ 2.4s, end-to-end from
-  utterance silence to Slack alert visible.
+  utterance silence to Teams alert visible.
 - Tier-2 contradiction precision ≥ 60% on a 30-hour real-meeting
   corpus, with manual labeling.
-- Tier-1 trailer-resolved alerts (Jira parent / Slack thread / "as
+- Tier-1 trailer-resolved alerts (Jira parent / Teams thread / "as
   Alice said earlier" with disambiguation) at ≥ 95% precision.
 - Every alert includes the source documentation (speaker, meeting,
   timestamp, deep link to the recording at the right moment, plus
@@ -723,7 +752,7 @@ research direction, or shelves with a published negative result.
 Day 1      Decision: API privacy + ASR provider + pilot team
 Day 2–5    Phase A: ASR + ingest pipeline (with deep source_links)
 Day 6–8    Phase B: Claude Haiku judge wrapper
-Day 9–12   Phase C: Slack alert UX + alert payload schema
+Day 9–12   Phase C: Teams alert UX + alert payload schema
 Day 13–15  Phase D: Pre-fetch + context-builder
 Day 13–15  Phase F: Opus follow-up path (parallel with D)
 Day 16     Decision: pilot team consent + privacy review sign-off

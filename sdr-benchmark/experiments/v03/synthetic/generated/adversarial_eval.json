@@ -3,14 +3,14 @@
     "id": "demo_p99_paraphrase",
     "expected": true,
     "fired": true,
-    "n": 5,
+    "n": 2,
     "sample": [
       {
         "topic": "Query-service",
-        "new_obj": "a_quarter-second",
-        "src": "teams_chat",
+        "new_obj": "a_quarter_second",
+        "src": "jira_status_change",
         "pred": "has_p99_latency_slo",
-        "old_obj": "400ms"
+        "old_obj": "SLO"
       }
     ],
     "text": "Query-service p99 latency SLO is currently p99 below a quarter-second."
@@ -26,7 +26,7 @@
         "new_obj": "one_month",
         "src": "confluence",
         "pred": "is_set_to",
-        "old_obj": "90 days for raw metrics, 365 days for downsampled metrics"
+        "old_obj": "90 days"
       }
     ],
     "text": "Default metric retention is currently one month."
@@ -58,7 +58,7 @@
         "new_obj": "1 minute",
         "src": "confluence",
         "pred": "is_set_to",
-        "old_obj": "60s"
+        "old_obj": "450 seconds"
       }
     ],
     "text": "Query-cache TTL is currently 1 minute TTL."
@@ -66,33 +66,41 @@
   {
     "id": "demo_database_vague",
     "expected": true,
-    "fired": false,
-    "n": 0,
-    "sample": [],
+    "fired": true,
+    "n": 1,
+    "sample": [
+      {
+        "topic": "ArgoCD",
+        "new_obj": "ClickHouse",
+        "src": "teams_chat",
+        "pred": "uses",
+        "old_obj": "deployment tool"
+      }
+    ],
     "text": "Our DB is currently ClickHouse."
   },
   {
     "id": "demo_deployment_vague",
     "expected": true,
-    "fired": false,
-    "n": 0,
-    "sample": [],
+    "fired": true,
+    "n": 4,
+    "sample": [
+      {
+        "topic": "deployment",
+        "new_obj": "Helm",
+        "src": "confluence",
+        "pred": "uses",
+        "old_obj": "ArgoCD"
+      }
+    ],
     "text": "We deploy with Helm."
   },
   {
     "id": "demo_p99_consistent_paraphrase",
     "expected": false,
-    "fired": true,
-    "n": 1,
-    "sample": [
-      {
-        "topic": "Query-service",
-        "new_obj": "400 milliseconds",
-        "src": "teams_chat",
-        "pred": "has_p99_latency_slo",
-        "old_obj": "<400ms"
-      }
-    ],
+    "fired": false,
+    "n": 0,
+    "sample": [],
     "text": "Query-service p99 latency SLO is currently p99 under 400 milliseconds."
   }
 ]

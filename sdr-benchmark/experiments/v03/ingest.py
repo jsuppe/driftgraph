@@ -36,6 +36,11 @@ from .extract import ClaimExtractor
 
 
 ENTITY_MERGE_TAU = 0.92   # online ER threshold (cosine)
+ENTITY_RELAXED_TAU = 0.65 # fallback ER threshold for short subjects
+                          # (<=3 tokens) where casual phrasing like
+                          # "DB" / "deployments" needs to merge with
+                          # formal corpus topics like "Primary metric
+                          # storage" / "deployment tool"
 PRED_MERGE_TAU = 0.85     # online predicate canonicalization threshold
 
 
@@ -212,6 +217,31 @@ ORDER BY c.observed_at ASC
 LIMIT $k
 """
 
+# Relaxed prior-claim search: when no priors found via strict
+# entity_id match, look for live claims whose subject Entity has
+# cosine >= relaxed_tau against this subject's embedding AND same
+# predicate_id. Catches casual subject phrasings ("Our DB" matched
+# against entity "Primary metric storage") without merging entity
+# nodes during ingest.
+FIND_PRIOR_CLAIMS_RELAXED = """
+CALL db.index.vector.queryNodes('entity_canon_vec', $candidate_n, $subject_emb)
+YIELD node, score
+WITH node, score WHERE score >= $relaxed_tau
+WITH collect(node.entity_id) AS eids
+MATCH (n:Entity)<-[:ABOUT {role: 'subject'}]-(c:Claim)
+WHERE n.entity_id IN eids
+  AND c.invalidated_at IS NULL
+  AND c.claim_id <> $exclude_claim_id
+WITH c
+MATCH (c)-[:HAS_PREDICATE]->(p:Predicate {predicate_id: $predicate_id})
+RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
+       c.predicate_text AS predicate_text, c.object_text AS object_text,
+       c.observed_at AS observed_at, c.confidence AS confidence,
+       c.polarity AS polarity
+ORDER BY c.observed_at ASC
+LIMIT $k
+"""
+
 # Mark prior claim superseded; create the SUPERSEDES edge.
 SUPERSEDE = """
 MATCH (newc:Claim {claim_id: $new_claim_id})
@@ -255,6 +285,7 @@ class Ingestor:
                  sdr_gate=None,
                  domain_adapter=None,
                  entity_tau: float = ENTITY_MERGE_TAU,
+                 entity_relaxed_tau: float = ENTITY_RELAXED_TAU,
                  pred_tau: float = PRED_MERGE_TAU,
                  prior_lookback_k: int = 5,
                  episode_gate_min_score: float = 0.70,
@@ -274,6 +305,7 @@ class Ingestor:
         # and skip the LLM judge for that target.
         self.domain_adapter = domain_adapter
         self.entity_tau = entity_tau
+        self.entity_relaxed_tau = entity_relaxed_tau
         self.pred_tau = pred_tau
         self.prior_lookback_k = prior_lookback_k
         self.episode_gate_min_score = episode_gate_min_score
@@ -302,7 +334,10 @@ class Ingestor:
 
     def _resolve_or_create_entity(self, sess, *, text: str, emb: list[float],
                                   observed_at: int) -> tuple[str, bool]:
-        """Returns (entity_id, was_reused)."""
+        """Returns (entity_id, was_reused). Strict cosine match
+        only — relaxed-tau lookups happen at conflict-search time
+        (not entity-create time) to avoid over-merging during
+        corpus ingest."""
         rec = sess.run(RESOLVE_ENTITY, emb=emb, tau=self.entity_tau).single()
         if rec is not None:
             return rec["entity_id"], True
@@ -432,6 +467,26 @@ class Ingestor:
                         exclude_claim_id=claim_id,
                         k=self.prior_lookback_k,
                     ).data()
+                    # Relaxed fallback for short subjects: when no
+                    # exact-entity priors exist (typical for casual
+                    # phrasings like "Our DB"), search for live claims
+                    # whose subject-entity is cosine-near the new
+                    # subject. Keeps entity nodes distinct (precision)
+                    # while letting conflict-search match wider topic
+                    # paraphrases. Only applies for short subjects
+                    # since multi-word descriptive subjects already
+                    # canonicalize at strict tau.
+                    subj_token_count = len(c["subject"].split()) if c.get("subject") else 0
+                    if not priors and 0 < subj_token_count <= 3:
+                        priors = sess.run(
+                            FIND_PRIOR_CLAIMS_RELAXED,
+                            subject_emb=c["subject_emb"],
+                            predicate_id=pred_id,
+                            exclude_claim_id=claim_id,
+                            relaxed_tau=self.entity_relaxed_tau,
+                            candidate_n=10,
+                            k=self.prior_lookback_k,
+                        ).data()
                     for p in priors:
                         # Cheap pre-check: if the new object_text is a
                         # trivial paraphrase of the prior — case-insensitive

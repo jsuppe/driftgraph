@@ -8,19 +8,13 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 4,
+      "superseded_count": 1,
       "hits": [
         {
           "old_subj": "Query-service",
           "new_obj": "< 250ms",
           "old_pred": "has_p99_latency_slo",
-          "old_obj": "400ms"
-        },
-        {
-          "old_subj": "Query-service",
-          "new_obj": "< 250ms",
-          "old_pred": "has_p99_latency_slo",
-          "old_obj": "<400ms"
+          "old_obj": "under_400_milliseconds"
         }
       ]
     },
@@ -32,19 +26,13 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 4,
+      "superseded_count": 1,
       "hits": [
         {
           "old_subj": "Photon API",
           "new_obj": "session cookies",
           "old_pred": "uses",
-          "old_obj": "JWT with refresh tokens"
-        },
-        {
-          "old_subj": "Photon API",
-          "new_obj": "session cookies",
-          "old_pred": "uses",
-          "old_obj": "JWT with refresh tokens; access tokens expire every 15 minutes"
+          "old_obj": "HS256 signing algorithm"
         }
       ]
     },
@@ -54,17 +42,10 @@
       "demo_value": "Helm",
       "actual_current_value": "ArgoCD",
       "expected_alert": true,
-      "detected": true,
+      "detected": false,
       "new_claims_count": 1,
-      "superseded_count": 5,
-      "hits": [
-        {
-          "old_subj": "deployment tool",
-          "new_obj": "Helm",
-          "old_pred": "uses",
-          "old_obj": "ArgoCD"
-        }
-      ]
+      "superseded_count": 0,
+      "hits": []
     },
     {
       "id": "demo_database",
@@ -74,7 +55,7 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 5,
+      "superseded_count": 3,
       "hits": [
         {
           "old_subj": "Primary metric storage",
@@ -98,7 +79,7 @@
           "old_subj": "query-cache TTL",
           "new_obj": "60 seconds",
           "old_pred": "is_set_to",
-          "old_obj": "60s"
+          "old_obj": "1 minute"
         }
       ]
     },
@@ -110,19 +91,13 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 2,
+      "superseded_count": 1,
       "hits": [
         {
           "old_subj": "default metric retention",
           "new_obj": "30_days",
           "old_pred": "is_set_to",
-          "old_obj": "90 days for raw metrics, 365 days for downsampled metrics"
-        },
-        {
-          "old_subj": "default metric retention",
-          "new_obj": "30_days",
-          "old_pred": "is_set_to",
-          "old_obj": "90 days"
+          "old_obj": "one_month"
         }
       ]
     },
@@ -137,7 +112,7 @@
       "superseded_count": 1,
       "hits": [
         {
-          "old_subj": "update on the multi-region rollout date",
+          "old_subj": "multi-region rollout",
           "new_obj": "end of Q1",
           "old_pred": "is_set_to",
           "old_obj": "End of Q3 2026 (September 30)"
@@ -152,7 +127,7 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 1,
+      "superseded_count": 3,
       "hits": [
         {
           "old_subj": "metrics ingestion protocol",
@@ -188,19 +163,13 @@
       "expected_alert": true,
       "detected": true,
       "new_claims_count": 1,
-      "superseded_count": 5,
+      "superseded_count": 1,
       "hits": [
         {
           "old_subj": "infra cost ceiling",
           "new_obj": "$25,000/month",
           "old_pred": "is_set_to",
-          "old_obj": "$40,000/month"
-        },
-        {
-          "old_subj": "infra cost ceiling",
-          "new_obj": "$25,000/month",
-          "old_pred": "is_set_to",
-          "old_obj": "$40,000"
+          "old_obj": "$25k a month"
         }
       ]
     },
@@ -227,5 +196,5 @@
       "hits": []
     }
   ],
-  "baseline_supersedes": 204
+  "baseline_supersedes": 334
 }

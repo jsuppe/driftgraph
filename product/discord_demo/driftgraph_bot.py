@@ -273,7 +273,26 @@ def main():
     init_schema(drv)
     ingestor = build_ingestor(drv)
     bot = DriftgraphBot(ingestor=ingestor, drv=drv)
-    bot.run(DISCORD_TOKEN, log_handler=None)  # we handle logging
+    try:
+        bot.run(DISCORD_TOKEN, log_handler=None)  # we handle logging
+    except discord.errors.PrivilegedIntentsRequired:
+        log.error(
+            "Discord login succeeded but the Message Content Intent is "
+            "not enabled for this bot. Open https://discord.com/"
+            "developers/applications/, click your bot's app, go to "
+            "'Bot' in the sidebar, scroll to 'Privileged Gateway "
+            "Intents', and toggle 'Message Content Intent' on. Save, "
+            "then re-run this script."
+        )
+        sys.exit(2)
+    except discord.errors.LoginFailure as exc:
+        log.error(
+            f"Discord login failed: {exc}. Check that DISCORD_TOKEN in "
+            f"product/discord_demo/.env is the bot's token (not a user "
+            f"token, not a client secret) and that no other process is "
+            f"already connected as this bot."
+        )
+        sys.exit(2)
 
 
 if __name__ == "__main__":

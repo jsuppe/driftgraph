@@ -1,0 +1,119 @@
+{
+  "seeds": [
+    42
+  ],
+  "args": {
+    "tasks": null,
+    "samples": null,
+    "contrastive": false
+  },
+  "wall_times_sec": {
+    "42": 16029.443504095078
+  },
+  "aggregated": {
+    "SDR Graph Memory": {
+      "seeds": [
+        42
+      ],
+      "average_accuracy": {
+        "mean": 0.31799999999999995,
+        "std": 0.0,
+        "values": [
+          0.31799999999999995
+        ]
+      },
+      "backward_transfer": {
+        "mean": -0.24915789473684216,
+        "std": 0.0,
+        "values": [
+          -0.24915789473684216
+        ]
+      },
+      "average_forgetting": {
+        "mean": 0.23770000000000008,
+        "std": 0.0,
+        "values": [
+          0.23770000000000008
+        ]
+      }
+    },
+    "KNN (store-all)": {
+      "seeds": [
+        42
+      ],
+      "average_accuracy": {
+        "mean": 0.35999999999999993,
+        "std": 0.0,
+        "values": [
+          0.35999999999999993
+        ]
+      },
+      "backward_transfer": {
+        "mean": -0.12442105263157895,
+        "std": 0.0,
+        "values": [
+          -0.12442105263157895
+        ]
+      },
+      "average_forgetting": {
+        "mean": 0.1182,
+        "std": 0.0,
+        "values": [
+          0.1182
+        ]
+      }
+    },
+    "EWC prototypes": {
+      "seeds": [
+        42
+      ],
+      "average_accuracy": {
+        "mean": 0.18650000000000003,
+        "std": 0.0,
+        "values": [
+          0.18650000000000003
+        ]
+      },
+      "backward_transfer": {
+        "mean": -0.10115789473684214,
+        "std": 0.0,
+        "values": [
+          -0.10115789473684214
+        ]
+      },
+      "average_forgetting": {
+        "mean": 0.0961,
+        "std": 0.0,
+        "values": [
+          0.0961
+        ]
+      }
+    },
+    "Naive (no protect)": {
+      "seeds": [
+        42
+      ],
+      "average_accuracy": {
+        "mean": 0.18650000000000003,
+        "std": 0.0,
+        "values": [
+          0.18650000000000003
+        ]
+      },
+      "backward_transfer": {
+        "mean": -0.1010526315789474,
+        "std": 0.0,
+        "values": [
+          -0.1010526315789474
+        ]
+      },
+      "average_forgetting": {
+        "mean": 0.096,
+        "std": 0.0,
+        "values": [
+          0.096
+        ]
+      }
+    }
+  }
+}

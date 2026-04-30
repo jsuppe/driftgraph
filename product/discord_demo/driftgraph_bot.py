@@ -27,6 +27,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Optional
@@ -89,6 +90,136 @@ logging.getLogger("discord").setLevel(logging.WARNING)
 #  Bot
 # ────────────────────────────────────────────────────────────────────
 
+# ────────────────────────────────────────────────────────────────────
+#  Pre-ingest message filter
+# ────────────────────────────────────────────────────────────────────
+
+# Cheap rule-based filter that skips chat-banter / non-requirement
+# messages BEFORE the Driftgraph ingest. The LLM extractor would
+# return 0 claims on most of these anyway; filtering here saves the
+# 2-5s compute and keeps the Episode log focused on the substantive
+# turns. For tighter precision (e.g. only ingest declarative claims
+# about decisions), wire an LLM "is-this-a-claim" gate as a layer-2
+# step on top of this.
+
+_BANTER_LINE = re.compile(
+    r"^\s*("
+    r"yo|hey|hi|hello|sup|gm|gn|"
+    r"brb|back|afk|omw|"
+    r"ok+|kk+|k|sure|right|true|false|"
+    r"yeah|yep|nope|no|yes|y|n|"
+    r"lol|lmao|haha+|hehe+|"
+    r"thx|thanks|ty|np|nw|"
+    r"cool|nice|sweet|bet|"
+    r"bye|cya|gn|ttyl|"
+    r"got\s*it|on\s+my\s+way|"
+    r"test|testing"
+    r")\s*[\.!\?]*\s*$",
+    re.IGNORECASE,
+)
+
+# A leading "@username" with maybe a short comment after.
+_DISCORD_MENTION = re.compile(r"<[@#&]!?\d+>")
+
+
+def should_ingest(text: str, *, min_chars: int = 12) -> tuple[bool, str]:
+    """Decide whether a chat message is worth ingesting. Returns
+    ``(True, "")`` if the message looks substantive enough to extract
+    claims from, else ``(False, reason)`` where reason is a short tag
+    we log for diagnosis."""
+    t = (text or "").strip()
+    if not t:
+        return False, "empty"
+    # Strip Discord mentions for length counting; a bare @mention
+    # with nothing else is conversation-routing, not a claim.
+    bare = _DISCORD_MENTION.sub("", t).strip()
+    if not bare:
+        return False, "mention-only"
+    if len(bare) < min_chars:
+        return False, f"short<{min_chars}"
+    # Mostly-non-alphanumeric (emoji spam, punctuation, ASCII art).
+    alnum = sum(c.isalnum() for c in bare)
+    if alnum / max(len(bare), 1) < 0.30:
+        return False, "low-alnum"
+    # Banter: single-token greetings / acknowledgements / fillers.
+    first_line = bare.splitlines()[0].strip()
+    if _BANTER_LINE.match(first_line) and len(bare) < 30:
+        return False, "banter"
+    return True, ""
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Topic-window relevance gate (Layer 2)
+# ────────────────────────────────────────────────────────────────────
+#
+# Maintains a per-channel sliding window of recent message
+# embeddings that PASSED the regex filter. New messages are
+# compared (cosine) to the running centroid; below a threshold the
+# message is treated as off-topic chat (e.g. "gettnig coffe one se"
+# in a requirements channel). Cold start is permissive — until the
+# window has at least MIN_CTX_MESSAGES, every message is admitted
+# so the topic can build up.
+
+import math
+import time
+from collections import deque
+
+TOPIC_WINDOW_SIZE = 10        # messages
+TOPIC_WINDOW_AGE_S = 30 * 60  # drop entries older than 30 minutes
+TOPIC_RELEVANCE_TAU = 0.55    # mxbai-embed-large; empirical
+TOPIC_MIN_CTX_MESSAGES = 3    # below this, admit by default
+
+
+class TopicWindow:
+    """Per-channel sliding window of recent embeddings + centroid."""
+
+    def __init__(self):
+        # channel_id -> deque[(ts_seconds, embedding)]
+        self._buckets: dict[int, deque[tuple[float, list[float]]]] = {}
+
+    def _get(self, channel_id: int) -> deque:
+        b = self._buckets.get(channel_id)
+        if b is None:
+            b = deque(maxlen=TOPIC_WINDOW_SIZE)
+            self._buckets[channel_id] = b
+        return b
+
+    def _prune(self, channel_id: int) -> None:
+        now = time.time()
+        b = self._get(channel_id)
+        while b and (now - b[0][0]) > TOPIC_WINDOW_AGE_S:
+            b.popleft()
+
+    @staticmethod
+    def _cos(a: list[float], b: list[float]) -> float:
+        dot = sum(x * y for x, y in zip(a, b))
+        na = math.sqrt(sum(x * x for x in a))
+        nb = math.sqrt(sum(x * x for x in b))
+        if na == 0 or nb == 0:
+            return 0.0
+        return dot / (na * nb)
+
+    def relevance(self, channel_id: int, emb: list[float]) -> tuple[float, int]:
+        """Return (cosine-to-centroid, window_size). Score is 1.0
+        when window is empty (cold start admit-all)."""
+        self._prune(channel_id)
+        b = self._get(channel_id)
+        if len(b) < TOPIC_MIN_CTX_MESSAGES:
+            return 1.0, len(b)
+        # Centroid = element-wise mean of stored embeddings.
+        n = len(b)
+        dim = len(b[0][1])
+        centroid = [0.0] * dim
+        for _, e in b:
+            for i, v in enumerate(e):
+                centroid[i] += v
+        centroid = [c / n for c in centroid]
+        return self._cos(emb, centroid), n
+
+    def admit(self, channel_id: int, emb: list[float]) -> None:
+        self._get(channel_id).append((time.time(), emb))
+
+
 class _SlashAuthor:
     """Tiny shim so ``_build_alert`` can render an embed from the
     slash-command path. ``_build_alert`` only reads
@@ -117,6 +248,20 @@ class DriftgraphBot(discord.Client):
         self.drv = drv
         self.tree = discord.app_commands.CommandTree(self)
         self._register_commands()
+        # Per-channel ordering: each channel gets its own asyncio.Lock
+        # so messages from the same conversation ingest one-at-a-time
+        # in arrival order. Different channels run in parallel.
+        # Without this, on_message handlers for two messages that
+        # arrive within ms could ingest concurrently and have their
+        # claim-conflict order be non-deterministic.
+        self._channel_locks: dict[int, asyncio.Lock] = {}
+        # In-memory dedupe cache for episode_ids we've already
+        # ingested in this process. Cheap O(1) check before talking
+        # to Neo4j. Bounded to last N message ids to avoid unbounded
+        # growth in long-lived processes.
+        self._seen_msgs: deque[str] = deque(maxlen=4096)
+        self._seen_set: set[str] = set()
+        self._topic_window = TopicWindow()
 
     def _register_commands(self) -> None:
         @self.tree.command(
@@ -144,9 +289,6 @@ class DriftgraphBot(discord.Client):
                 log.exception(f"slash command sync failed for guild {gid}")
 
     async def on_ready(self):
-        # Explicitly set online presence + a status hint. Defaults
-        # should be online but make it explicit so the green dot
-        # appears reliably.
         try:
             await self.change_presence(
                 status=discord.Status.online,
@@ -159,6 +301,26 @@ class DriftgraphBot(discord.Client):
             log.exception("change_presence failed (continuing)")
         log.info(f"Logged in as {self.user} (id={self.user.id})  "
                  f"message_content_intent={'on' if USE_MESSAGE_CONTENT else 'off (slash-only mode)'}")
+        # Per-guild diagnostic: which text channels can Caspar actually read?
+        for guild in self.guilds:
+            if GUILD_IDS and guild.id not in GUILD_IDS:
+                continue
+            me = guild.me
+            log.info(f"  guild '{guild.name}' member-as-bot: id={me.id}, "
+                     f"top_role={me.top_role.name}")
+            visible = []
+            invisible = []
+            for ch in guild.text_channels:
+                p = ch.permissions_for(me)
+                if p.view_channel and p.read_message_history:
+                    visible.append(ch.name)
+                else:
+                    invisible.append(
+                        f"{ch.name}(view={p.view_channel} hist={p.read_message_history})"
+                    )
+            log.info(f"  visible text channels: {visible}")
+            if invisible:
+                log.info(f"  hidden text channels:  {invisible}")
         if GUILD_IDS:
             for gid in GUILD_IDS:
                 guild = self.get_guild(gid)
@@ -174,6 +336,15 @@ class DriftgraphBot(discord.Client):
             log.info("  no channel allowlist — listening in all channels of allowed guilds")
 
     async def on_message(self, msg: discord.Message):
+        # Trace every arrival so we can tell if events aren't reaching
+        # the bot vs reaching with empty content (privileged-intent
+        # delivery issue).
+        log.info(
+            f"on_message: guild={getattr(msg.guild, 'id', None)} "
+            f"channel={getattr(msg.channel, 'id', None)} "
+            f"author={msg.author} bot={msg.author.bot} "
+            f"content_len={len(msg.content or '')}"
+        )
         # Skip own messages to prevent feedback loops.
         if msg.author.id == self.user.id:
             return
@@ -189,13 +360,78 @@ class DriftgraphBot(discord.Client):
         if not text:
             return  # attachments-only / system messages
 
+        episode_id = f"discord_{msg.id}"
+
+        # Idempotency: short-circuit if we've already processed this
+        # message id in this process. Cheap O(1).
+        if episode_id in self._seen_set:
+            log.info(f"  skipped (dup-in-process): {episode_id}")
+            return
+
+        ok, reason = should_ingest(text)
+        if not ok:
+            log.info(f"  skipped (filter={reason}): {text[:60]!r}")
+            return
+
+        # Per-channel serialization: process messages in arrival
+        # order from the same channel. Different channels run in
+        # parallel (separate locks). The filter+dedupe checks above
+        # are cheap and don't need the lock; the slow LLM-driven
+        # ingest path inside is what we serialize.
+        ch_id = msg.channel.id
+        lock = self._channel_locks.setdefault(ch_id, asyncio.Lock())
+        async with lock:
+            await self._process_message(msg, text, episode_id)
+
+    async def _process_message(
+        self, msg: discord.Message, text: str, episode_id: str
+    ) -> None:
+        """Serialized per-channel work: dedupe (against Neo4j),
+        topic-window relevance gate (cheap embedding-only check),
+        ingest, alert."""
+        # Re-check the dedupe set under the lock (someone else might
+        # have processed this id while we were queued) and Neo4j
+        # (process-restarts wipe the in-memory set).
+        if episode_id in self._seen_set:
+            log.info(f"  skipped (dup-in-process, race): {episode_id}")
+            return
+        with self.drv.session() as s:
+            existed = s.run(
+                "MATCH (e:Episode {episode_id:$eid}) RETURN e LIMIT 1",
+                eid=episode_id).single()
+            if existed:
+                log.info(f"  skipped (dup-in-graph): {episode_id}")
+                self._mark_seen(episode_id)
+                return
+
+        # Topic-window relevance gate: embed first (cheap), then
+        # cosine to the channel's running centroid. If the message
+        # is off-topic relative to the active conversation, skip.
+        try:
+            emb = await asyncio.to_thread(
+                self.ingestor.embedder.embed, text)
+        except Exception:
+            log.exception(f"embed for relevance gate failed; admitting "
+                          f"by default for {episode_id}")
+            emb = None
+        if emb is not None:
+            score, n = self._topic_window.relevance(msg.channel.id, emb)
+            if n >= TOPIC_MIN_CTX_MESSAGES and score < TOPIC_RELEVANCE_TAU:
+                log.info(f"  skipped (off-topic, cos={score:.2f} "
+                         f"win={n}): {text[:60]!r}")
+                # Don't add off-topic msgs to the window — keeps the
+                # centroid focused on the active discussion.
+                self._mark_seen(episode_id)
+                return
+            else:
+                self._topic_window.admit(msg.channel.id, emb)
+
         speaker = f"{msg.author.name}@discord"
         # Pass just the message body to extraction. Speaker is captured
         # in metadata; including it in the text pulls the speaker into
         # subject position ("Alice said X") and produces speaker-said
         # claims that pollute the conflict-detection topic search.
         episode_text = text
-        episode_id = f"discord_{msg.id}"
         observed_at = int(msg.created_at.timestamp() * 1000)
         metadata = {
             "guild_id": str(msg.guild.id) if msg.guild else None,
@@ -235,6 +471,21 @@ class DriftgraphBot(discord.Client):
                 await msg.channel.send(embed=self._build_alert(a, msg))
             except Exception:
                 log.exception(f"alert send failed for ep {episode_id}")
+
+        # Mark this episode_id as seen exactly once after the full
+        # pipeline succeeded. If anything above bailed early via
+        # log+return, the message is NOT marked seen — a reconnect
+        # scan or replay would pick it up.
+        self._mark_seen(episode_id)
+
+    def _mark_seen(self, episode_id: str) -> None:
+        if episode_id in self._seen_set:
+            return
+        if len(self._seen_msgs) == self._seen_msgs.maxlen:
+            old = self._seen_msgs.popleft()
+            self._seen_set.discard(old)
+        self._seen_msgs.append(episode_id)
+        self._seen_set.add(episode_id)
 
     async def _handle_log(
         self, interaction: discord.Interaction, message: str

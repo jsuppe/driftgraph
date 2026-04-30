@@ -1,0 +1,159 @@
+/* Whitepaper PDF stylesheet — readable, print-friendly. */
+
+@page {
+  size: Letter;
+  margin: 0.75in 0.7in 0.85in 0.7in;
+  @bottom-center {
+    content: "Driftgraph whitepaper · " counter(page) " / " counter(pages);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 9pt;
+    color: #888;
+  }
+}
+
+body {
+  font-family: "Charter", "Georgia", "Times New Roman", serif;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  color: #222;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 22pt;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 0.4em;
+  page-break-after: avoid;
+}
+
+h2 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16pt;
+  font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.3em;
+  border-bottom: 1px solid #cfcfcf;
+  padding-bottom: 0.15em;
+  page-break-after: avoid;
+  page-break-before: auto;
+}
+
+h3 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13pt;
+  font-weight: 600;
+  margin-top: 1.2em;
+  margin-bottom: 0.2em;
+  page-break-after: avoid;
+}
+
+h4 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11pt;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.15em;
+  page-break-after: avoid;
+}
+
+p { margin: 0.45em 0; }
+
+blockquote {
+  border-left: 3px solid #888;
+  margin: 0.6em 0 0.6em 0;
+  padding: 0.2em 1em;
+  color: #555;
+  background: #f7f7f7;
+}
+
+code {
+  font-family: "Source Code Pro", "Consolas", "Menlo", monospace;
+  font-size: 9pt;
+  background: #f4f4f4;
+  padding: 1px 4px;
+  border-radius: 3px;
+  word-break: break-word;
+}
+
+pre {
+  font-family: "Source Code Pro", "Consolas", "Menlo", monospace;
+  font-size: 8.5pt;
+  line-height: 1.35;
+  background: #f7f7f7;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0.5em 0.7em;
+  overflow-x: auto;
+  page-break-inside: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 0.6em 0;
+  width: 100%;
+  page-break-inside: auto;
+  font-size: 9.5pt;
+}
+
+th, td {
+  border: 1px solid #d0d0d0;
+  padding: 5px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f0f0f0;
+  font-weight: 600;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.6em auto;
+  page-break-inside: avoid;
+}
+
+a {
+  color: #1a5fb4;
+  text-decoration: none;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #cfcfcf;
+  margin: 1.5em 0;
+}
+
+ul, ol {
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+
+li { margin: 0.15em 0; }
+
+li > p { margin: 0.2em 0; }
+
+/* Avoid orphaned section headers at page bottom. */
+h2 + p, h3 + p, h4 + p {
+  page-break-before: avoid;
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "demo_p99_paraphrase",
+    "expected": true,
+    "fired": true,
+    "n": 2,
+    "sample": [
+      {
+        "topic": "Query-service",
+        "new_obj": "a_quarter-second",
+        "pred": "has_p99_latency_slo",
+        "old_obj": "<400ms"
+      }
+    ],
+    "text": "Query-service p99 latency SLO is currently p99 below a quarter-second."
+  },
+  {
+    "id": "demo_retention_paraphrase",
+    "expected": true,
+    "fired": false,
+    "n": 0,
+    "sample": [],
+    "text": "Default metric retention is currently one month."
+  },
+  {
+    "id": "demo_cost_ceiling_paraphrase",
+    "expected": true,
+    "fired": true,
+    "n": 1,
+    "sample": [
+      {
+        "topic": "infra cost ceiling",
+        "new_obj": "$25k a month",
+        "pred": "is_set_to",
+        "old_obj": "$40,000/month"
+      }
+    ],
+    "text": "Monthly infra cost ceiling is currently $25k a month."
+  },
+  {
+    "id": "demo_cache_ttl_paraphrase",
+    "expected": true,
+    "fired": false,
+    "n": 0,
+    "sample": [],
+    "text": "Query-cache TTL is currently 1 minute TTL."
+  },
+  {
+    "id": "demo_database_vague",
+    "expected": true,
+    "fired": false,
+    "n": 0,
+    "sample": [],
+    "text": "Our DB is currently ClickHouse."
+  },
+  {
+    "id": "demo_deployment_vague",
+    "expected": true,
+    "fired": false,
+    "n": 0,
+    "sample": [],
+    "text": "We deploy with Helm."
+  },
+  {
+    "id": "demo_p99_consistent_paraphrase",
+    "expected": false,
+    "fired": false,
+    "n": 0,
+    "sample": [],
+    "text": "Query-service p99 latency SLO is currently p99 under 400 milliseconds."
+  }
+]

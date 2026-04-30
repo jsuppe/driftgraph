@@ -175,7 +175,9 @@ class DriftgraphBot(discord.Client):
     def _fetch_alerts(self, episode_id: str) -> list[dict]:
         """Return all SUPERSEDES that this episode's claims wrote into
         prior live claims that came from a different episode (skip
-        self-supersession when an episode's own duplicate claims chain)."""
+        self-supersession when an episode's own duplicate claims chain).
+        Also walks the SUPERSEDES chain backwards from the prior to
+        surface any earlier readings of this same fact."""
         with self.drv.session() as s:
             rows = s.run(
                 """
@@ -185,6 +187,17 @@ class DriftgraphBot(discord.Client):
                 WHERE oldep.episode_id <> $eid
                 OPTIONAL MATCH (old)-[:ABOUT {role:"subject"}]->(esub:Entity)
                 OPTIONAL MATCH (old)-[:HAS_PREDICATE]->(p:Predicate)
+                // Walk SUPERSEDES outgoing from the prior to gather
+                // earlier readings of the same fact (max 5 hops).
+                OPTIONAL MATCH (old)-[:SUPERSEDES*1..5]->(older:Claim)
+                OPTIONAL MATCH (olderep:Episode)-[:OBSERVED]->(older)
+                WITH new, old, oldep, esub, p, r,
+                     collect(DISTINCT {
+                       value: older.object_text,
+                       observed_at: olderep.observed_at,
+                       source: olderep.source,
+                       metadata: olderep.metadata
+                     }) AS earlier_raw
                 RETURN
                   esub.canonical AS topic,
                   p.canonical AS predicate,
@@ -197,6 +210,7 @@ class DriftgraphBot(discord.Client):
                   oldep.observed_at AS old_observed_at,
                   oldep.source AS old_source,
                   oldep.metadata AS old_metadata,
+                  earlier_raw AS earlier_readings,
                   r.contradiction_p AS confidence,
                   r.rationale AS rationale
                 """,
@@ -237,10 +251,56 @@ class DriftgraphBot(discord.Client):
         if old_jump:
             prior += f"\n[jump to prior message]({old_jump})"
         e.add_field(name="Prior", value=prior, inline=False)
+
+        # Earlier readings: walk the supersession chain from the prior
+        # backwards. Show up to 4 lines, oldest first.
+        earlier = self._format_earlier(a.get("earlier_readings") or [])
+        if earlier:
+            e.add_field(name="Earlier readings", value=earlier, inline=False)
+
         e.set_footer(
             text=f"confidence={confidence:.0%}  ·  pred={a.get('predicate') or '?'}"
         )
         return e
+
+    def _format_earlier(self, earlier_raw: list[dict]) -> str:
+        """Format a list of older claims (chain walked backwards from
+        the prior) into a compact bullet list. Oldest first."""
+        if not earlier_raw:
+            return ""
+        cleaned: list[dict] = []
+        seen: set[tuple] = set()
+        for r in earlier_raw:
+            if not r.get("value"):
+                continue
+            ts = r.get("observed_at") or 0
+            key = (ts, r.get("value"))
+            if key in seen:
+                continue
+            seen.add(key)
+            meta = r.get("metadata")
+            if isinstance(meta, str):
+                try:
+                    meta = json.loads(meta)
+                except Exception:
+                    meta = {}
+            elif not isinstance(meta, dict):
+                meta = {}
+            speaker = (meta.get("speaker_display")
+                       or meta.get("speaker")
+                       or r.get("source") or "unknown")
+            cleaned.append({"ts": ts, "value": r["value"],
+                            "speaker": speaker,
+                            "jump_url": meta.get("jump_url")})
+        cleaned.sort(key=lambda x: x["ts"] or 0)
+        cleaned = cleaned[:4]
+        lines = []
+        for c in cleaned:
+            line = f"• _{c['value']}_  — by **{c['speaker']}**"
+            if c.get("jump_url"):
+                line += f"  ([jump]({c['jump_url']}))"
+            lines.append(line)
+        return "\n".join(lines)
 
 
 # ────────────────────────────────────────────────────────────────────

@@ -35,20 +35,29 @@ def main():
     init_schema(drv)
     ingestor = build_ingestor(drv)
 
-    # Two simulated Discord messages by different speakers, same topic.
+    # Three simulated Discord messages spanning the same topic across
+    # speakers + time. The third should fire an alert with a 1-deep
+    # "earlier readings" lineage entry pointing at the first.
     fixtures = [
         {
             "msg_id": "1000000000000000001",
             "author": "alice",
             "display": "Alice Chen",
             "text": "Our deployment tool is currently Helm.",
-            "ts": int(time.time() * 1000) - 5_000,
+            "ts": int(time.time() * 1000) - 10_000,
         },
         {
             "msg_id": "1000000000000000002",
             "author": "bob",
             "display": "Bob Mitchell",
             "text": "We deploy with ArgoCD now.",
+            "ts": int(time.time() * 1000) - 5_000,
+        },
+        {
+            "msg_id": "1000000000000000003",
+            "author": "carol",
+            "display": "Carol Park",
+            "text": "Quick check: deployment tool is Helm, right?",
             "ts": int(time.time() * 1000),
         },
     ]
@@ -88,6 +97,14 @@ def main():
                 WHERE oldep.episode_id <> $eid
                 OPTIONAL MATCH (old)-[:ABOUT {role:"subject"}]->(esub:Entity)
                 OPTIONAL MATCH (old)-[:HAS_PREDICATE]->(p:Predicate)
+                OPTIONAL MATCH (old)-[:SUPERSEDES*1..5]->(older:Claim)
+                OPTIONAL MATCH (olderep:Episode)-[:OBSERVED]->(older)
+                WITH new, old, oldep, esub, p, r,
+                     collect(DISTINCT {
+                       value: older.object_text,
+                       observed_at: olderep.observed_at,
+                       metadata: olderep.metadata
+                     }) AS earlier_raw
                 RETURN
                   esub.canonical AS topic,
                   p.canonical AS predicate,
@@ -96,6 +113,7 @@ def main():
                   new.object_text AS new_object,
                   oldep.text AS old_text,
                   oldep.metadata AS old_metadata,
+                  earlier_raw AS earlier_readings,
                   r.contradiction_p AS confidence,
                   r.rationale AS rationale
                 """,
@@ -117,6 +135,17 @@ def main():
             print(f"    by:       {old_meta.get('speaker_display')}")
             print(f"    jump:     {old_meta.get('jump_url')}")
             print(f"    conf:     {r.get('confidence'):.2f}")
+            earlier = [er for er in (r.get("earlier_readings") or [])
+                       if er.get("value")]
+            print(f"    earlier:  {len(earlier)} prior reading(s)")
+            for er in earlier:
+                meta = er.get("metadata")
+                if isinstance(meta, str):
+                    try:
+                        meta = json.loads(meta)
+                    except Exception:
+                        meta = {}
+                print(f"              - {er['value']!r} by {(meta or {}).get('speaker_display','?')}")
             print(f"    rationale:{(r.get('rationale') or '')[:120]}")
 
     # Final state report.

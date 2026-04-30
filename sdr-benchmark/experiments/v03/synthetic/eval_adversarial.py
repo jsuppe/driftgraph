@@ -96,19 +96,25 @@ def main():
             episode_id=eid, source_id=g["id"],
         )
         with drv.session() as s:
+            # Count SUPERSEDES from this adversarial demo into any
+            # prior live claim NOT from this same eval. We allow
+            # chaining through eval_planted's demo claims because
+            # those represent the graph's then-current view; the
+            # alternative (filter them out) under-counts since
+            # planted demos invalidated corpus claims first.
             r = s.run('''
                 MATCH (ep:Episode {episode_id:$eid})-[:OBSERVED]->(new:Claim)
                        -[:SUPERSEDES]->(old:Claim)
                 MATCH (oldep:Episode)-[:OBSERVED]->(old)
                 WHERE oldep.source <> "adversarial_eval"
-                  AND oldep.source <> "demo_eval"
                 OPTIONAL MATCH (old)-[:ABOUT {role:"subject"}]->(esub:Entity)
                 OPTIONAL MATCH (old)-[:HAS_PREDICATE]->(p:Predicate)
                 RETURN
                   count(DISTINCT old) AS n,
                   collect(DISTINCT {topic:esub.canonical, pred:p.canonical,
                                     old_obj:old.object_text,
-                                    new_obj:new.object_text})[..1] AS sample
+                                    new_obj:new.object_text,
+                                    src:oldep.source})[..1] AS sample
             ''', eid=eid).single()
         n = r["n"]; sample = r["sample"]
         verdict = "DETECT" if n > 0 else "miss"

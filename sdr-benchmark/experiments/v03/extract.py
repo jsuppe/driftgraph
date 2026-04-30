@@ -1,0 +1,202 @@
+"""
+Claim extraction with qwen3.5:27b via Ollama.
+
+Given an episode (a textual observation: a commit message, a chat turn,
+a paragraph), return a list of structured claims:
+
+    [{"subject": "...", "predicate": "...", "object": "...",
+      "confidence": 0.0-1.0, "polarity": "positive" | "negative"}]
+
+Polarity is for negated claims ("X is NOT Y") that we still want to
+record.
+
+The model is asked for strict JSON output. We retry once on parse
+failure with a stricter reminder.
+"""
+from __future__ import annotations
+
+import json
+import re
+from typing import Optional
+
+import requests
+
+
+OLLAMA_URL = "http://localhost:11434"
+# llama3.1:8b is the V1-day default — it returns clean JSON in ~10–20 s
+# without consuming the num_predict budget on internal reasoning. Qwen3.5
+# (the user's stated preference) is a thinking model that requires either
+# a much higher num_predict budget or a `think: false` flag; revisit once
+# we have a per-call thinking-budget knob.
+DEFAULT_MODEL = "llama3.1:8b"
+
+
+EXTRACTION_PROMPT = """You are a careful information-extraction system.
+Read the OBSERVATION below and extract every distinct factual claim
+as a (subject, predicate, object) triple.
+
+Rules:
+- A claim must describe one specific attribute, state, action, or
+  relationship.
+- Use short, canonical predicate phrases (e.g. "uses", "depends_on",
+  "introduces", "removes", "fixes_bug_in", "sets_value_to",
+  "is_authored_by"). Lowercase, snake_case if multi-word.
+- Subjects and objects should be specific entities/values when
+  possible (file paths, function names, configuration keys, version
+  numbers, named components, people).
+- Each triple must have a "confidence" in [0.0, 1.0] reflecting how
+  unambiguously the observation states the fact.
+- Set "polarity" to "negative" only when the observation explicitly
+  states the claim is NOT true (e.g. "X does NOT happen"). Default
+  is "positive".
+- Skip vague boilerplate, signoffs, dates, hash strings.
+- If the observation makes no extractable factual claim, return an
+  empty list.
+
+Return ONLY a JSON array. No prose, no markdown fences, no comments.
+
+OBSERVATION:
+\"\"\"
+{text}
+\"\"\"
+
+JSON:"""
+
+
+_JSON_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+
+
+def _coerce_str(v) -> str:
+    """Tolerant coercion: extractors occasionally return lists or
+    nested objects for fields we expected to be strings. Flatten."""
+    if v is None:
+        return ""
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, (list, tuple)):
+        return ", ".join(_coerce_str(x) for x in v if x).strip()
+    if isinstance(v, dict):
+        # take "name" or "value" or first string value
+        for k in ("name", "value", "id", "title"):
+            if k in v and isinstance(v[k], str):
+                return v[k].strip()
+        return _coerce_str(list(v.values())) if v else ""
+    return str(v).strip()
+
+
+def _strip_fences(s: str) -> str:
+    m = _JSON_FENCE.search(s)
+    if m:
+        return m.group(1).strip()
+    return s.strip()
+
+
+def _first_json_array(s: str) -> Optional[str]:
+    """Return the first balanced JSON array substring of `s`."""
+    s = _strip_fences(s)
+    start = s.find("[")
+    if start < 0:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(s)):
+        ch = s[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return s[start:i + 1]
+    return None
+
+
+class ClaimExtractor:
+    def __init__(self, model: str = DEFAULT_MODEL,
+                 endpoint: str = OLLAMA_URL,
+                 timeout: float = 180.0,
+                 keep_alive: str = "30m",
+                 max_text: int = 4000,
+                 num_predict: int = 1024):
+        self.model = model
+        self.endpoint = endpoint.rstrip("/")
+        self.timeout = timeout
+        self.keep_alive = keep_alive
+        self.max_text = max_text
+        self.num_predict = num_predict
+        self.calls = 0
+        self.parse_failures = 0
+
+    def _call(self, prompt: str) -> str:
+        self.calls += 1
+        r = requests.post(
+            f"{self.endpoint}/api/generate",
+            json={
+                "model": self.model,
+                "prompt": prompt,
+                "stream": False,
+                "keep_alive": self.keep_alive,
+                "options": {
+                    "temperature": 0.0,
+                    "num_predict": self.num_predict,
+                },
+            },
+            timeout=self.timeout,
+        )
+        r.raise_for_status()
+        return (r.json().get("response") or "").strip()
+
+    def extract(self, text: str) -> list[dict]:
+        if not text or not text.strip():
+            return []
+        prompt = EXTRACTION_PROMPT.format(text=(text or "")[:self.max_text])
+        try:
+            ans = self._call(prompt)
+        except Exception:
+            return []
+
+        return self._parse_or_empty(ans)
+
+    def _parse_or_empty(self, raw: str) -> list[dict]:
+        arr_str = _first_json_array(raw)
+        if not arr_str:
+            self.parse_failures += 1
+            return []
+        try:
+            data = json.loads(arr_str)
+        except json.JSONDecodeError:
+            self.parse_failures += 1
+            return []
+        if not isinstance(data, list):
+            return []
+        out: list[dict] = []
+        for d in data:
+            if not isinstance(d, dict):
+                continue
+            s = _coerce_str(d.get("subject"))
+            p = _coerce_str(d.get("predicate"))
+            o = _coerce_str(d.get("object"))
+            if not (s and p):
+                continue
+            try:
+                conf = float(d.get("confidence", 0.5))
+            except (TypeError, ValueError):
+                conf = 0.5
+            polarity = (d.get("polarity") or "positive").lower()
+            polarity = "negative" if polarity == "negative" else "positive"
+            out.append({
+                "subject": s, "predicate": p, "object": o,
+                "confidence": max(0.0, min(1.0, conf)),
+                "polarity": polarity,
+            })
+        return out

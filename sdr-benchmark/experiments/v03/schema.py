@@ -1,0 +1,149 @@
+"""
+v0.3 Neo4j schema (V1-day slice).
+
+Bitemporal event-sourced knowledge graph:
+
+  (:Episode)-[:OBSERVED]->(:Claim)-[:ABOUT]->(:Entity)
+                                    -[:HAS_PREDICATE]->(:Predicate)
+                                    -[:HAS_OBJECT]->(:Entity)
+  (:Claim)-[:SUPERSEDES {p, why}]->(:Claim)
+
+Bitemporal columns on Claim:
+  valid_from, valid_to        — world time (when the fact is/was true)
+  observed_at, invalidated_at — transaction time (when WE saw it)
+
+Confidence + provenance fields keep the audit trail.
+
+Vector indexes on Claim.subject_emb / predicate_emb / object_emb give us
+the recall stage of HippoRAG 2 (claim-level retrieval) without any extra
+infra.
+"""
+from __future__ import annotations
+
+from neo4j import Driver
+
+EMB_DIM = 768  # nomic-embed-text
+
+
+# ────────────────────────────────────────────────────────────────────
+#  DDL
+# ────────────────────────────────────────────────────────────────────
+
+CONSTRAINTS = [
+    # Episode is the immutable observation record.
+    "CREATE CONSTRAINT ep_id IF NOT EXISTS "
+    "FOR (e:Episode) REQUIRE e.episode_id IS UNIQUE",
+
+    # Claim is the bitemporal fact record (immutable: never updated, only
+    # superseded).
+    "CREATE CONSTRAINT claim_id IF NOT EXISTS "
+    "FOR (c:Claim) REQUIRE c.claim_id IS UNIQUE",
+
+    # Entity is canonicalized (one node per resolved entity).
+    "CREATE CONSTRAINT entity_id IF NOT EXISTS "
+    "FOR (n:Entity) REQUIRE n.entity_id IS UNIQUE",
+
+    # Predicate is canonicalized — online via cosine threshold (V1-day),
+    # offline via HDBSCAN (deferred to V1-full).
+    "CREATE CONSTRAINT predicate_id IF NOT EXISTS "
+    "FOR (p:Predicate) REQUIRE p.predicate_id IS UNIQUE",
+]
+
+# Plain-text BTREE-style range/text indexes for fast lookups.
+INDEXES = [
+    "CREATE INDEX entity_canonical IF NOT EXISTS "
+    "FOR (n:Entity) ON (n.canonical)",
+    "CREATE INDEX predicate_canonical IF NOT EXISTS "
+    "FOR (p:Predicate) ON (p.canonical)",
+    "CREATE INDEX claim_observed_at IF NOT EXISTS "
+    "FOR (c:Claim) ON (c.observed_at)",
+    "CREATE INDEX claim_invalidated IF NOT EXISTS "
+    "FOR (c:Claim) ON (c.invalidated_at)",
+    # Externally-meaningful per-source identifier (commit SHA, PR
+    # number, ticket id). Prefix-match-friendly for domain adapters.
+    "CREATE INDEX episode_source_id IF NOT EXISTS "
+    "FOR (e:Episode) ON (e.source_id)",
+]
+
+VECTOR_INDEXES = [
+    # Claim subject embedding — used by HippoRAG recall.
+    f"""CREATE VECTOR INDEX claim_subject_vec IF NOT EXISTS
+        FOR (c:Claim) ON c.subject_emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+
+    # Episode full-text embedding — used by episode-level conflict gate
+    # (revert/supersession detection across paraphrased descriptions).
+    f"""CREATE VECTOR INDEX episode_text_vec IF NOT EXISTS
+        FOR (e:Episode) ON e.text_emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+
+    # Predicate canonical embedding — used by online predicate
+    # canonicalization on ingest.
+    f"""CREATE VECTOR INDEX predicate_canon_vec IF NOT EXISTS
+        FOR (p:Predicate) ON p.emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+
+    # Entity canonical embedding — used by online ER on ingest.
+    f"""CREATE VECTOR INDEX entity_canon_vec IF NOT EXISTS
+        FOR (n:Entity) ON n.emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+]
+
+
+def init_schema(drv: Driver) -> None:
+    """Apply all DDL idempotently."""
+    with drv.session() as s:
+        for stmt in CONSTRAINTS + INDEXES + VECTOR_INDEXES:
+            s.run(stmt)
+
+
+def reset_schema(drv: Driver) -> None:
+    """Wipe ALL data (nodes + relationships) but keep DDL.
+
+    For eval harness use only — never call in prod."""
+    with drv.session() as s:
+        s.run("MATCH (n) DETACH DELETE n")
+
+
+def drop_all(drv: Driver) -> None:
+    """Wipe data AND drop all indexes/constraints. Used at start of a
+    fresh eval run."""
+    with drv.session() as s:
+        s.run("MATCH (n) DETACH DELETE n")
+        for row in s.run("SHOW INDEXES YIELD name").data():
+            try:
+                s.run(f"DROP INDEX {row['name']} IF EXISTS")
+            except Exception:
+                pass
+        for row in s.run("SHOW CONSTRAINTS YIELD name").data():
+            try:
+                s.run(f"DROP CONSTRAINT {row['name']} IF EXISTS")
+            except Exception:
+                pass
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Public connection helper
+# ────────────────────────────────────────────────────────────────────
+
+DEFAULT_URI = "bolt://localhost:7687"
+DEFAULT_AUTH = ("neo4j", "v1daypw_local")
+
+
+def connect(uri: str = DEFAULT_URI, auth=DEFAULT_AUTH) -> Driver:
+    from neo4j import GraphDatabase
+    drv = GraphDatabase.driver(uri, auth=auth)
+    drv.verify_connectivity()
+    return drv

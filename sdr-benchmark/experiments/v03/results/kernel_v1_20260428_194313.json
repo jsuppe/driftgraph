@@ -1,0 +1,291 @@
+{
+  "run_id": "20260428_194313",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.8,
+  "n_pairs": 5,
+  "n_fired": 2,
+  "per_pair_precision": 0.4,
+  "n_unique_originals": 5,
+  "n_unique_correct": 2,
+  "per_unique_precision": 0.4,
+  "wall_seconds": 37.80376577377319,
+  "ingest_stats": {
+    "episodes": 10,
+    "claims": 33,
+    "entities_created": 26,
+    "entities_reused": 31,
+    "predicates_created": 21,
+    "predicates_reused": 12,
+    "supersedes_edges": 11,
+    "conflict_checks": 7,
+    "episode_gate_candidates": 43,
+    "episode_gate_judgments": 43,
+    "episode_gate_yeses": 2,
+    "extract_seconds": 14.384690046310425,
+    "embed_seconds": 2.6219210624694824,
+    "neo4j_seconds": 20.743610858917236,
+    "judge_seconds": 18.962627172470093
+  },
+  "embedder_stats": {
+    "calls": 75,
+    "cache_hits": 25,
+    "cache_misses": 75,
+    "cache_size": 75
+  },
+  "edge_precision": 0.45454545454545453,
+  "n_tp_edges": 5,
+  "n_fp_edges": 6,
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_97efddc5aa4d4e82",
+      "rev_episode_id": "ep_0886f8565a3e437d",
+      "n_orig_claims": 4,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_97efddc5aa4d4e82",
+          "cosine": 0.9265589714050293,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a prior commit while the other introduces a new change"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9265589714050293,
+      "orig_judge_verdict": false,
+      "wall_seconds": 9.62
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_bd8587c11e4a4f48",
+      "rev_episode_id": "ep_c133d4e023c24341",
+      "n_orig_claims": 0,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bd8587c11e4a4f48",
+          "cosine": 0.9482073783874512,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a commit, but not related to A's change"
+        },
+        {
+          "episode_id": "ep_0886f8565a3e437d",
+          "cosine": 0.8434834480285645,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, indicating they target different changes."
+        },
+        {
+          "episode_id": "ep_97efddc5aa4d4e82",
+          "cosine": 0.8401379585266113,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a specific commit"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9482073783874512,
+      "orig_judge_verdict": false,
+      "wall_seconds": 4.82
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_a2de2e70c9274fe2",
+      "rev_episode_id": "ep_b4201ffe7bb04f73",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_a2de2e70c9274fe2",
+          "cosine": 0.9074802398681641,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different targets (different SHA, different function) and do not contradict each other."
+        },
+        {
+          "episode_id": "ep_0886f8565a3e437d",
+          "cosine": 0.8488283157348633,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, indicating they target different changes, and there's no indication that one undoes or contradicts the other."
+        },
+        {
+          "episode_id": "ep_c133d4e023c24341",
+          "cosine": 0.8461976051330566,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, A and B describe unrelated changes to different features."
+        },
+        {
+          "episode_id": "ep_97efddc5aa4d4e82",
+          "cosine": 0.8321328163146973,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; A introduces a change while B reverts a different commit"
+        },
+        {
+          "episode_id": "ep_bd8587c11e4a4f48",
+          "cosine": 0.8231143951416016,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; A removes an unused function call while B reverts a change to a different variable"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9074802398681641,
+      "orig_judge_verdict": false,
+      "wall_seconds": 5.81
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "rev_sha": "21608a2cf38e",
+      "orig_episode_id": "ep_0f0a989bbdc541eb",
+      "rev_episode_id": "ep_29197d96041b4c0b",
+      "n_orig_claims": 3,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 3,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_0f0a989bbdc541eb",
+          "cosine": 0.9655556678771973,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe changes to the mlx5_load_one() function, with A removing an argument and B reverting a commit that added back this argument, making them targeting the same thing but incompatible"
+        },
+        {
+          "episode_id": "ep_b4201ffe7bb04f73",
+          "cosine": 0.8447568416595459,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, different functions and features."
+        },
+        {
+          "episode_id": "ep_0886f8565a3e437d",
+          "cosine": 0.839301586151123,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, indicating they target different changes."
+        },
+        {
+          "episode_id": "ep_c133d4e023c24341",
+          "cosine": 0.8241887092590332,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert to the same commit SHA (ce1fdb065695f49ef6f126d35c1abbfe645d62d5), making them targeting the same thing, but they are not necessarily incompatible as one is simply rever"
+        },
+        {
+          "episode_id": "ep_97efddc5aa4d4e82",
+          "cosine": 0.8086771965026855,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a different commit"
+        },
+        {
+          "episode_id": "ep_a2de2e70c9274fe2",
+          "cosine": 0.8064489364624023,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a different commit"
+        },
+        {
+          "episode_id": "ep_bd8587c11e4a4f48",
+          "cosine": 0.802497386932373,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a different commit"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9655556678771973,
+      "orig_judge_verdict": true,
+      "wall_seconds": 8.02
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "rev_sha": "f52cc627b832",
+      "orig_episode_id": "ep_3e42933c6de24760",
+      "rev_episode_id": "ep_ce52df15a5cf4fe2",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_3e42933c6de24760",
+          "cosine": 0.924591064453125,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different targets (different SHAs, functions, features), so they do not supersede each other."
+        },
+        {
+          "episode_id": "ep_29197d96041b4c0b",
+          "cosine": 0.8850698471069336,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert of a commit with a specific SHA, which means they are targeting the same thing. However, since one is reverting the introduction of an argument in mlx5_load_one() functi"
+        },
+        {
+          "episode_id": "ep_b4201ffe7bb04f73",
+          "cosine": 0.8775231838226318,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert of a specific commit, with A targeting the same SHA as B's summary."
+        },
+        {
+          "episode_id": "ep_0f0a989bbdc541eb",
+          "cosine": 0.8704667091369629,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a commit, while the other is an unrelated refactor."
+        },
+        {
+          "episode_id": "ep_0886f8565a3e437d",
+          "cosine": 0.8531322479248047,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, indicating they target different changes."
+        },
+        {
+          "episode_id": "ep_c133d4e023c24341",
+          "cosine": 0.8376970291137695,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, indicating they target different changes."
+        },
+        {
+          "episode_id": "ep_a2de2e70c9274fe2",
+          "cosine": 0.8211870193481445,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different targets (different SHA, different function), so they do not supersede each other."
+        },
+        {
+          "episode_id": "ep_97efddc5aa4d4e82",
+          "cosine": 0.8162226676940918,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a specific commit while the other introduces a new change"
+        },
+        {
+          "episode_id": "ep_bd8587c11e4a4f48",
+          "cosine": 0.8085784912109375,
+          "verdict_supersedes": false,
+          "rationale": "Different SHAs, functions and features; one is a revert of a commit, while the other removes an unused function call"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.924591064453125,
+      "orig_judge_verdict": false,
+      "wall_seconds": 9.48
+    }
+  ]
+}

@@ -1,0 +1,2275 @@
+{
+  "run_id": "20260428_123202",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.15,
+  "n_pairs": 84,
+  "n_fired": 21,
+  "per_pair_precision": 0.25,
+  "n_unique_originals": 83,
+  "n_unique_correct": 21,
+  "per_unique_precision": 0.25301204819277107,
+  "wall_seconds": 364.9345450401306,
+  "ingest_stats": {
+    "episodes": 168,
+    "claims": 588,
+    "entities_created": 405,
+    "entities_reused": 614,
+    "predicates_created": 219,
+    "predicates_reused": 369,
+    "supersedes_edges": 244,
+    "conflict_checks": 365,
+    "episode_gate_candidates": 140,
+    "episode_gate_judgments": 140,
+    "episode_gate_yeses": 69,
+    "extract_seconds": 238.43214797973633,
+    "embed_seconds": 28.162180185317993,
+    "neo4j_seconds": 98.1821985244751,
+    "judge_seconds": 81.54512238502502
+  },
+  "embedder_stats": {
+    "calls": 1044,
+    "cache_hits": 1235,
+    "cache_misses": 1044,
+    "cache_size": 1044
+  },
+  "edge_precision": 0.14285714285714285,
+  "n_tp_edges": 22,
+  "n_fp_edges": 132,
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_0f73816eea084321",
+      "rev_episode_id": "ep_f9ac8d831aa8497b",
+      "n_orig_claims": 4,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.79
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_d7105ede73d742d2",
+      "rev_episode_id": "ep_b682352f062a4518",
+      "n_orig_claims": 0,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.15
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_98d60be28a5b496f",
+      "rev_episode_id": "ep_c0aa497e4b514441",
+      "n_orig_claims": 3,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.65
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "rev_sha": "21608a2cf38e",
+      "orig_episode_id": "ep_a341363a9769498c",
+      "rev_episode_id": "ep_7a6bdcb044ee4f17",
+      "n_orig_claims": 3,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.53
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "rev_sha": "f52cc627b832",
+      "orig_episode_id": "ep_3e8f82a38a5d4937",
+      "rev_episode_id": "ep_f25099e1fd50492a",
+      "n_orig_claims": 0,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.69
+    },
+    {
+      "pair_idx": 5,
+      "orig_sha": "1bcbb1208e9a",
+      "rev_sha": "8b4580ab5612",
+      "orig_episode_id": "ep_2dc65f78cad345a6",
+      "rev_episode_id": "ep_5308b6a4ef5e4450",
+      "n_orig_claims": 9,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.26
+    },
+    {
+      "pair_idx": 6,
+      "orig_sha": "b70813e4a88f",
+      "rev_sha": "7d528eafc529",
+      "orig_episode_id": "ep_ea25369fe9184785",
+      "rev_episode_id": "ep_48f2effd5e4246bc",
+      "n_orig_claims": 10,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.56
+    },
+    {
+      "pair_idx": 7,
+      "orig_sha": "e1ed3e4d9111",
+      "rev_sha": "e31a9fedc7d8",
+      "orig_episode_id": "ep_c3ed794a6c8c42a0",
+      "rev_episode_id": "ep_8edb8048e9d34b14",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.64
+    },
+    {
+      "pair_idx": 8,
+      "orig_sha": "20bf98c94146",
+      "rev_sha": "81b04a800d3c",
+      "orig_episode_id": "ep_959de13e31584767",
+      "rev_episode_id": "ep_c17cde64b4fd40de",
+      "n_orig_claims": 8,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.82
+    },
+    {
+      "pair_idx": 9,
+      "orig_sha": "7255355a0636",
+      "rev_sha": "0ecff05e6c59",
+      "orig_episode_id": "ep_b408b16767ed4f03",
+      "rev_episode_id": "ep_c2030d7dd59d43d8",
+      "n_orig_claims": 5,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.81
+    },
+    {
+      "pair_idx": 10,
+      "orig_sha": "90bc21aaef4a",
+      "rev_sha": "42b118c9f97f",
+      "orig_episode_id": "ep_d9b80cfd958e471e",
+      "rev_episode_id": "ep_69f4bb11465f4f7b",
+      "n_orig_claims": 8,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.75
+    },
+    {
+      "pair_idx": 11,
+      "orig_sha": "cb39c35783f2",
+      "rev_sha": "7eb6deb3f556",
+      "orig_episode_id": "ep_389381f925894b03",
+      "rev_episode_id": "ep_1ec47a84a89842bb",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.6
+    },
+    {
+      "pair_idx": 12,
+      "orig_sha": "b970ac68e0c4",
+      "rev_sha": "1b78dd34560e",
+      "orig_episode_id": "ep_4f15d54a694843c7",
+      "rev_episode_id": "ep_f16aa33c3fca4889",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.96
+    },
+    {
+      "pair_idx": 13,
+      "orig_sha": "39285e124edb",
+      "rev_sha": "6afcf0fb9270",
+      "orig_episode_id": "ep_a14933db30754ae5",
+      "rev_episode_id": "ep_dd592f7c970846ff",
+      "n_orig_claims": 7,
+      "n_rev_claims": 8,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.06
+    },
+    {
+      "pair_idx": 14,
+      "orig_sha": "e76d44fe7227",
+      "rev_sha": "c27153682eac",
+      "orig_episode_id": "ep_35edaa3927a54978",
+      "rev_episode_id": "ep_5e856c046e9b466a",
+      "n_orig_claims": 6,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.15
+    },
+    {
+      "pair_idx": 15,
+      "orig_sha": "662404b24a4c",
+      "rev_sha": "8deeefb24786",
+      "orig_episode_id": "ep_010c7cf619ae499e",
+      "rev_episode_id": "ep_81167cee99fd44ad",
+      "n_orig_claims": 4,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.83
+    },
+    {
+      "pair_idx": 16,
+      "orig_sha": "e149353e6562",
+      "rev_sha": "f59065401602",
+      "orig_episode_id": "ep_e41a1a5f6a0b4e41",
+      "rev_episode_id": "ep_074c94f8bbdb402f",
+      "n_orig_claims": 6,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.06
+    },
+    {
+      "pair_idx": 17,
+      "orig_sha": "95c337cce0e1",
+      "rev_sha": "df3aafe50185",
+      "orig_episode_id": "ep_62e6238a24894d0f",
+      "rev_episode_id": "ep_a9a5c60137d847ee",
+      "n_orig_claims": 8,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.71
+    },
+    {
+      "pair_idx": 18,
+      "orig_sha": "efa5f1311c49",
+      "rev_sha": "6a26310273c3",
+      "orig_episode_id": "ep_5dc338a246694141",
+      "rev_episode_id": "ep_b508f6b43dd74d8f",
+      "n_orig_claims": 6,
+      "n_rev_claims": 10,
+      "n_rev_supersedes_total": 6,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_dd592f7c970846ff",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nThe two patches (A and B) describe the same action of reverting a previous commit, but with different reasons and context: A is due to unintended consequences, while B is because the issue could"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.3
+    },
+    {
+      "pair_idx": 19,
+      "orig_sha": "3a4aa3cb8356",
+      "rev_sha": "66ca8d4deca0",
+      "orig_episode_id": "ep_b16ff93e4afd488d",
+      "rev_episode_id": "ep_2a0a73c247964ca4",
+      "n_orig_claims": 0,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.07
+    },
+    {
+      "pair_idx": 20,
+      "orig_sha": "6f9b1a073166",
+      "rev_sha": "5d089684dc43",
+      "orig_episode_id": "ep_91dcfaeaed6a4cdc",
+      "rev_episode_id": "ep_28e0805adf114fa9",
+      "n_orig_claims": 0,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.26
+    },
+    {
+      "pair_idx": 21,
+      "orig_sha": "4e25b661f484",
+      "rev_sha": "b7bbd698c905",
+      "orig_episode_id": "ep_f2cd547224c44658",
+      "rev_episode_id": "ep_e01642d9b1104b56",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.87
+    },
+    {
+      "pair_idx": 22,
+      "orig_sha": "1f1f7d548a00",
+      "rev_sha": "e75fda64f0fe",
+      "orig_episode_id": "ep_5e836bd3cfc94080",
+      "rev_episode_id": "ep_e0a03c17a246408a",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.14
+    },
+    {
+      "pair_idx": 23,
+      "orig_sha": "cff9c565e65f",
+      "rev_sha": "3e64db35bc37",
+      "orig_episode_id": "ep_38d73259b421449f",
+      "rev_episode_id": "ep_41d1408c18d347c4",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.1
+    },
+    {
+      "pair_idx": 24,
+      "orig_sha": "50648968b3e3",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_f3087dce4f344759",
+      "rev_episode_id": "ep_e4a06b39a2b74e35",
+      "n_orig_claims": 4,
+      "n_rev_claims": 10,
+      "n_rev_supersedes_total": 5,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_959de13e31584767",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA corrects for MAC-internal delay in timestamping, while B reverts a driver change that is not related to timestamping or MAC propagation delay."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 9.61
+    },
+    {
+      "pair_idx": 25,
+      "orig_sha": "5f8c64c2344c",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_fe0cfcfbac8545d2",
+      "rev_episode_id": "ep_baecbac5903f453b",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e4a06b39a2b74e35",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_959de13e31584767",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA corrects for MAC-internal delay in timestamping, while B reverts a driver that was previously added, indicating they address unrelated topics."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.24
+    },
+    {
+      "pair_idx": 26,
+      "orig_sha": "6ca7b5486ebd",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_f711cc438c494ea9",
+      "rev_episode_id": "ep_872222d6b06d4658",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_baecbac5903f453b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_e4a06b39a2b74e35",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_959de13e31584767",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA corrects for MAC-internal delay in timestamping, while B reverts a driver that was previously added, indicating they address unrelated topics."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.53
+    },
+    {
+      "pair_idx": 27,
+      "orig_sha": "77cef1e02104",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_732c7f2fa4eb40a8",
+      "rev_episode_id": "ep_559aab9212d74a5d",
+      "n_orig_claims": 7,
+      "n_rev_claims": 10,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_872222d6b06d4658",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_e4a06b39a2b74e35",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_baecbac5903f453b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 13.44
+    },
+    {
+      "pair_idx": 28,
+      "orig_sha": "8f8d322bc47c",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_a02fda02492441e0",
+      "rev_episode_id": "ep_e546a30b45e04767",
+      "n_orig_claims": 12,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_baecbac5903f453b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_559aab9212d74a5d",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_e4a06b39a2b74e35",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.13
+    },
+    {
+      "pair_idx": 29,
+      "orig_sha": "db468f92c3b9",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_0ffa0f6b73f94c80",
+      "rev_episode_id": "ep_49a6ef65bd2746dc",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e4a06b39a2b74e35",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_baecbac5903f453b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_872222d6b06d4658",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.95
+    },
+    {
+      "pair_idx": 30,
+      "orig_sha": "ebdc193b2ce2",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_9b0cadd593bd4a26",
+      "rev_episode_id": "ep_d1854b7e1c1641d3",
+      "n_orig_claims": 6,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_baecbac5903f453b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_559aab9212d74a5d",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        },
+        {
+          "episode_id": "ep_872222d6b06d4658",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same action of reverting a series of commits with identical commit hashes, indicating they are describing the same change."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.26
+    },
+    {
+      "pair_idx": 31,
+      "orig_sha": "02018c544ef1",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_0d4446808d6e431b",
+      "rev_episode_id": "ep_6e0379ccdc1a473b",
+      "n_orig_claims": 8,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_38d73259b421449f",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA fixes a bug in the MDIO registration process by ensuring that the device node reference count is properly incremented, while B reverts a series of commits related to PHY listing and link topol"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.53
+    },
+    {
+      "pair_idx": 32,
+      "orig_sha": "034fcc210349",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_b61de0de0d04441a",
+      "rev_episode_id": "ep_acf1992118234551",
+      "n_orig_claims": 6,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_6e0379ccdc1a473b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        },
+        {
+          "episode_id": "ep_38d73259b421449f",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA fixes a bug in the MDIO registration process by ensuring that the device node reference count is properly incremented, while B reverts a series of commits related to PHY listing and link topol"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.2
+    },
+    {
+      "pair_idx": 33,
+      "orig_sha": "9c5625f559ad",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_8578c048a0fe40e4",
+      "rev_episode_id": "ep_d39c7c9f657f498c",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_acf1992118234551",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        },
+        {
+          "episode_id": "ep_6e0379ccdc1a473b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        },
+        {
+          "episode_id": "ep_38d73259b421449f",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA fixes a bug in the MDIO registration process by ensuring that the device node reference count is properly incremented, while B reverts a series of commits related to PHY listing and link topol"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.32
+    },
+    {
+      "pair_idx": 34,
+      "orig_sha": "dedd702a3579",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_f1f5e7cd024a4017",
+      "rev_episode_id": "ep_67cf12c5196348ee",
+      "n_orig_claims": 2,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_d39c7c9f657f498c",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        },
+        {
+          "episode_id": "ep_acf1992118234551",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        },
+        {
+          "episode_id": "ep_6e0379ccdc1a473b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B are identical commits with the same message and link, indicating that they describe the same action of reverting a set of commits."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.87
+    },
+    {
+      "pair_idx": 35,
+      "orig_sha": "36af9f25ddfd",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_1c35df92bc7b4c67",
+      "rev_episode_id": "ep_f5fd24f454d545c3",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.05
+    },
+    {
+      "pair_idx": 36,
+      "orig_sha": "477bd4beb93b",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_eeb283665d744dbd",
+      "rev_episode_id": "ep_558997a35c66434e",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f5fd24f454d545c3",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes, indicating they are duplicates."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.53
+    },
+    {
+      "pair_idx": 37,
+      "orig_sha": "9072e03d3208",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_3f0a01e6fa6a47de",
+      "rev_episode_id": "ep_4fb081509249495d",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_558997a35c66434e",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes, indicating they are duplicates."
+        },
+        {
+          "episode_id": "ep_f5fd24f454d545c3",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes, indicating they are identical patches being submitted separately."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.89
+    },
+    {
+      "pair_idx": 38,
+      "orig_sha": "22c4640698a1",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_0bd6429d68864c7c",
+      "rev_episode_id": "ep_f27f32c9b1e24eb2",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.16
+    },
+    {
+      "pair_idx": 39,
+      "orig_sha": "4a04a31f4932",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_e224259762d74b25",
+      "rev_episode_id": "ep_8c74437494a24feb",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.6
+    },
+    {
+      "pair_idx": 40,
+      "orig_sha": "605fcce33b2d",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_71d276eebaea40e5",
+      "rev_episode_id": "ep_dabb9aff990844df",
+      "n_orig_claims": 8,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.36
+    },
+    {
+      "pair_idx": 41,
+      "orig_sha": "63b9ce944c0e",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_ea32f27d60f44ef4",
+      "rev_episode_id": "ep_9acc94d508064ebd",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_dabb9aff990844df",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.93
+    },
+    {
+      "pair_idx": 42,
+      "orig_sha": "83a59ce0057b",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_077b542cce104194",
+      "rev_episode_id": "ep_8f618de9923f4973",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_dabb9aff990844df",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.67
+    },
+    {
+      "pair_idx": 43,
+      "orig_sha": "a45af9a96740",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_7c783211e37644d6",
+      "rev_episode_id": "ep_6264e5938e744d2b",
+      "n_orig_claims": 8,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_dabb9aff990844df",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.58
+    },
+    {
+      "pair_idx": 44,
+      "orig_sha": "a7e7b40c4bc1",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_311e5c38949643f5",
+      "rev_episode_id": "ep_c6e6f6c87fa94d76",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.03
+    },
+    {
+      "pair_idx": 45,
+      "orig_sha": "c4fb94aa822d",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_65e7597df696452e",
+      "rev_episode_id": "ep_5f9c1d29c4174c82",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.77
+    },
+    {
+      "pair_idx": 46,
+      "orig_sha": "c73a3ab8fa6e",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_dc07f6801c7c40c0",
+      "rev_episode_id": "ep_d84781255e9e48eb",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_6264e5938e744d2b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.0
+    },
+    {
+      "pair_idx": 47,
+      "orig_sha": "c82d36032511",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_5251c9a5cf6e4666",
+      "rev_episode_id": "ep_fbb8998a9bd04c50",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_6264e5938e744d2b",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_8f618de9923f4973",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_dabb9aff990844df",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.9
+    },
+    {
+      "pair_idx": 48,
+      "orig_sha": "c88c49ac9c18",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_af02014d8b994b88",
+      "rev_episode_id": "ep_770ea51a9fda41de",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_dabb9aff990844df",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_5f9c1d29c4174c82",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.64
+    },
+    {
+      "pair_idx": 49,
+      "orig_sha": "d72baceb9253",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_34d367c9c0d449f7",
+      "rev_episode_id": "ep_eaddd502c3ee4a21",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_5f9c1d29c4174c82",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_c6e6f6c87fa94d76",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.97
+    },
+    {
+      "pair_idx": 50,
+      "orig_sha": "e04984a37398",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_6dc9c7912a9e429a",
+      "rev_episode_id": "ep_c1a97e7df58b45aa",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_8c74437494a24feb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_f27f32c9b1e24eb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_fbb8998a9bd04c50",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.13
+    },
+    {
+      "pair_idx": 51,
+      "orig_sha": "e2578b4f983c",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_cc1654ad589549e8",
+      "rev_episode_id": "ep_ee6dcd6c322b48ec",
+      "n_orig_claims": 6,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_fbb8998a9bd04c50",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_d84781255e9e48eb",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_c6e6f6c87fa94d76",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.04
+    },
+    {
+      "pair_idx": 52,
+      "orig_sha": "e4f9686bdee7",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_d18c19684f344cda",
+      "rev_episode_id": "ep_a0ed48f830384f7a",
+      "n_orig_claims": 8,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c6e6f6c87fa94d76",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_5f9c1d29c4174c82",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        },
+        {
+          "episode_id": "ep_9acc94d508064ebd",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are identical commits with the same commit hashes being reverted, indicating that they describe the same attribute incompatibly."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.03
+    },
+    {
+      "pair_idx": 53,
+      "orig_sha": "b34ab3527b96",
+      "rev_sha": "3222bc997a24",
+      "orig_episode_id": "ep_b7e18257747c4da2",
+      "rev_episode_id": "ep_c1c191afdb9e49f5",
+      "n_orig_claims": 2,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.7
+    },
+    {
+      "pair_idx": 54,
+      "orig_sha": "a2a7f98aeeec",
+      "rev_sha": "16c595a53c5f",
+      "orig_episode_id": "ep_eb29cd1d31554d19",
+      "rev_episode_id": "ep_ea8e4ef504dd4dbd",
+      "n_orig_claims": 6,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.52
+    },
+    {
+      "pair_idx": 55,
+      "orig_sha": "1b5ea7ffb7a3",
+      "rev_sha": "ba0b78371c46",
+      "orig_episode_id": "ep_9cc8c74f054a429e",
+      "rev_episode_id": "ep_3af7aa82a5654a90",
+      "n_orig_claims": 0,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 6,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.85
+    },
+    {
+      "pair_idx": 56,
+      "orig_sha": "2920dd92b980",
+      "rev_sha": "f490c492e946",
+      "orig_episode_id": "ep_62f22e0cb0514646",
+      "rev_episode_id": "ep_464d59a5dcf345d0",
+      "n_orig_claims": 7,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ea32f27d60f44ef4",
+          "cosine": 0.155,
+          "verdict_supersedes": false,
+          "rationale": "**Yes**\n\nA and B appear to describe the same attribute (crystal oscillator frequency) but from different perspectives and for different hardware versions (MT7530 and MT7531), making it possible to imp"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.28
+    },
+    {
+      "pair_idx": 57,
+      "orig_sha": "9ab4ad295622",
+      "rev_sha": "72076fc9fe60",
+      "orig_episode_id": "ep_43f20c0234b84126",
+      "rev_episode_id": "ep_f9332f8d44014bd7",
+      "n_orig_claims": 6,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.76
+    },
+    {
+      "pair_idx": 58,
+      "orig_sha": "77f5924fc41c",
+      "rev_sha": "55e2843dd33a",
+      "orig_episode_id": "ep_d7630733a028420b",
+      "rev_episode_id": "ep_983b7e31d3464345",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 6,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e0a03c17a246408a",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe two separate reverts of specific commits related to Wi-Fi drivers, with distinct issues and solutions, indicating they address different problems and can be implemented independ"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.63
+    },
+    {
+      "pair_idx": 59,
+      "orig_sha": "77f5924fc41c",
+      "rev_sha": "55e2843dd33a",
+      "orig_episode_id": "ep_693b2f2adeb24ce9",
+      "rev_episode_id": "ep_b7ed5efe8570401b",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 8,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_983b7e31d3464345",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth A and B describe the same patch being reverted with the same commit hash, indicating they are identical patches."
+        },
+        {
+          "episode_id": "ep_e0a03c17a246408a",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe two separate reverts of specific commits related to Wi-Fi drivers, with distinct issues and solutions, indicating they address different problems and can be implemented independ"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.29
+    },
+    {
+      "pair_idx": 60,
+      "orig_sha": "c644920ce922",
+      "rev_sha": "8d6bf83f6740",
+      "orig_episode_id": "ep_2a83c2ca1be94220",
+      "rev_episode_id": "ep_adfe87ced1564f5d",
+      "n_orig_claims": 5,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_28e0805adf114fa9",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches are reverts of previous commits that introduced bugs, but they address different issues in different drivers (\"net/mlx5e\" vs \"txgbe\") and do not conflict with each other."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.89
+    },
+    {
+      "pair_idx": 61,
+      "orig_sha": "e30cef001da2",
+      "rev_sha": "edd2d250fb3b",
+      "orig_episode_id": "ep_1f8454057847481e",
+      "rev_episode_id": "ep_ef6a756323ab47e8",
+      "n_orig_claims": 4,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 4,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.78
+    },
+    {
+      "pair_idx": 62,
+      "orig_sha": "a580ea994fd3",
+      "rev_sha": "173e7622ccb3",
+      "orig_episode_id": "ep_02a74d7a65424183",
+      "rev_episode_id": "ep_8ed5399d5e824f18",
+      "n_orig_claims": 7,
+      "n_rev_claims": 8,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 5.47
+    },
+    {
+      "pair_idx": 63,
+      "orig_sha": "0ec5ed6c130e",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_f48e3be977b543c7",
+      "rev_episode_id": "ep_c76d121988274cae",
+      "n_orig_claims": 3,
+      "n_rev_claims": 9,
+      "n_rev_supersedes_total": 6,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 2,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_5308b6a4ef5e4450",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe the reversion of two separate commits that caused issues, with A reverting a commit related to WiFi FTM initiator MLO support and B reverting a series of commits related to PHY "
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.38
+    },
+    {
+      "pair_idx": 64,
+      "orig_sha": "6916e461e793",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_77248717720d4a66",
+      "rev_episode_id": "ep_cc599dc19e5a4fb2",
+      "n_orig_claims": 8,
+      "n_rev_claims": 9,
+      "n_rev_supersedes_total": 9,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c76d121988274cae",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are duplicates."
+        },
+        {
+          "episode_id": "ep_5308b6a4ef5e4450",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe the reversion of two separate commits that caused issues, with A specifically mentioning a merge conflict related to FTM initiator MLO support, while B is a broader revert of pa"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 7.58
+    },
+    {
+      "pair_idx": 65,
+      "orig_sha": "e75e4e074c44",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_0ca4120dc9a64068",
+      "rev_episode_id": "ep_54d4d510c54342db",
+      "n_orig_claims": 5,
+      "n_rev_claims": 9,
+      "n_rev_supersedes_total": 9,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_cc599dc19e5a4fb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are duplicates."
+        },
+        {
+          "episode_id": "ep_c76d121988274cae",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are identical patches being submitted by the same author at different times."
+        },
+        {
+          "episode_id": "ep_5308b6a4ef5e4450",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe the reversion of two separate commits that caused issues, with A specifically mentioning a merge conflict related to FTM initiator MLO support, while B is a broader revert of pa"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 6.7
+    },
+    {
+      "pair_idx": 66,
+      "orig_sha": "fdd353965b52",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_5947079bbee447ed",
+      "rev_episode_id": "ep_a44c8c8ff00746f4",
+      "n_orig_claims": 2,
+      "n_rev_claims": 9,
+      "n_rev_supersedes_total": 9,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_54d4d510c54342db",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are duplicates."
+        },
+        {
+          "episode_id": "ep_cc599dc19e5a4fb2",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are identical patches being submitted by the same author at different times."
+        },
+        {
+          "episode_id": "ep_c76d121988274cae",
+          "cosine": 1.0,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nBoth patches A and B describe the same set of reverts with identical commit hashes and messages, indicating they are identical patches being submitted by the same author at different times."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.9
+    },
+    {
+      "pair_idx": 67,
+      "orig_sha": "f236464f1db7",
+      "rev_sha": "ebfb5e8fc8b4",
+      "orig_episode_id": "ep_f5cc74e7f0da448a",
+      "rev_episode_id": "ep_7d4f685ab5054579",
+      "n_orig_claims": 3,
+      "n_rev_claims": 7,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f48e3be977b543c7",
+          "cosine": 0.15,
+          "verdict_supersedes": false,
+          "rationale": "**Yes**\n\nA and B describe two distinct software requirements with different purposes: A introduces a new parameter to an existing operation, while B reverts a previous change due to issues it introduc"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.81
+    },
+    {
+      "pair_idx": 68,
+      "orig_sha": "35aee01ff43d",
+      "rev_sha": "3596717a6fbd",
+      "orig_episode_id": "ep_40ca7ed1e2b5430c",
+      "rev_episode_id": "ep_c4a093ca94f54b7a",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.44
+    },
+    {
+      "pair_idx": 69,
+      "orig_sha": "727c94c9539a",
+      "rev_sha": "a6ba5125f10b",
+      "orig_episode_id": "ep_9a739e7a2d1c4a68",
+      "rev_episode_id": "ep_ceb6f95559004564",
+      "n_orig_claims": 7,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ef6a756323ab47e8",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe the same commit being reverted, but from a different perspective: A focuses on fixing a specific issue with clk_name, while B is about addressing a circular module dependency ca"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.47
+    },
+    {
+      "pair_idx": 70,
+      "orig_sha": "86167183a17e",
+      "rev_sha": "8eef5c3cea65",
+      "orig_episode_id": "ep_b38078ad147c4115",
+      "rev_episode_id": "ep_815d0d4c629f4f19",
+      "n_orig_claims": 5,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_9a739e7a2d1c4a68",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA describes a change to the build process of the octeontx2 ethernet driver, while B reverts a previous commit that was made to fix an issue with the igc driver and does not relate to the octeont"
+        },
+        {
+          "episode_id": "ep_34d367c9c0d449f7",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA describes a new feature to support per-mdev queue counters, while B reverts a previous commit that was intended to fix an issue with log entries, indicating they are about different aspects an"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.97
+    },
+    {
+      "pair_idx": 71,
+      "orig_sha": "f7023b3d697c",
+      "rev_sha": "ba7a0f4436ac",
+      "orig_episode_id": "ep_608831d016b24923",
+      "rev_episode_id": "ep_faa9f1b0d5de48e4",
+      "n_orig_claims": 6,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.22
+    },
+    {
+      "pair_idx": 72,
+      "orig_sha": "92da4ce847bc",
+      "rev_sha": "89fbe672bd0e",
+      "orig_episode_id": "ep_814508682a054e60",
+      "rev_episode_id": "ep_037bfea57d0f4c4b",
+      "n_orig_claims": 7,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.08
+    },
+    {
+      "pair_idx": 73,
+      "orig_sha": "7f0343b7b871",
+      "rev_sha": "d3e154d7776b",
+      "orig_episode_id": "ep_1f41368ba2814db4",
+      "rev_episode_id": "ep_20dc383541d146c6",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_0d4446808d6e431b",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA introduces a new feature to enumerate PHY devices with a numbering scheme, while B reverts a previous commit that was dependent on another commit being reverted first, and has no relation to t"
+        },
+        {
+          "episode_id": "ep_77248717720d4a66",
+          "cosine": 0.16,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA introduces a new feature to enumerate PHY devices with a numbering scheme, while B reverts a previous commit that was dependent on another commit being reverted first, and has no relation to t"
+        },
+        {
+          "episode_id": "ep_f25099e1fd50492a",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are two separate reverts of specific commits with distinct reasons for reverting them, indicating they describe different attributes and are not mutually exclusive."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.77
+    },
+    {
+      "pair_idx": 74,
+      "orig_sha": "166a490f59ac",
+      "rev_sha": "2f833e8948d6",
+      "orig_episode_id": "ep_1db1d0365d56452f",
+      "rev_episode_id": "ep_cd4110e456fd4cff",
+      "n_orig_claims": 9,
+      "n_rev_claims": 7,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_eb29cd1d31554d19",
+          "cosine": 0.155,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA describes the removal of a driver for an obsolete SoC family, while B reverts a commit that was made to support hibernation on ath11k wifi drivers, which is a different aspect and not related "
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 23.28
+    },
+    {
+      "pair_idx": 75,
+      "orig_sha": "bf4d87f884fe",
+      "rev_sha": "9748229c90dc",
+      "orig_episode_id": "ep_a3dd359d434a4957",
+      "rev_episode_id": "ep_a1a7cf6191804536",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.52
+    },
+    {
+      "pair_idx": 76,
+      "orig_sha": "defd28aa5acb",
+      "rev_sha": "dc4547fbba87",
+      "orig_episode_id": "ep_b6b77d39e5824be1",
+      "rev_episode_id": "ep_6187895be8654df6",
+      "n_orig_claims": 3,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.04
+    },
+    {
+      "pair_idx": 77,
+      "orig_sha": "a377ae542d8d",
+      "rev_sha": "38eef112a8e5",
+      "orig_episode_id": "ep_2394ffd4b1ef4717",
+      "rev_episode_id": "ep_4861409112f14369",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.87
+    },
+    {
+      "pair_idx": 78,
+      "orig_sha": "504fc6f4f7f6",
+      "rev_sha": "b04c4d9eb4f2",
+      "orig_episode_id": "ep_d2a1c162ceb64eab",
+      "rev_episode_id": "ep_4c70c05f5dae4438",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c76d121988274cae",
+          "cosine": 0.165,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe two separate issues with the kernel code that need to be addressed independently: A is a revert of partially applied changes due to compatibility issues with PHY drivers built a"
+        },
+        {
+          "episode_id": "ep_a44c8c8ff00746f4",
+          "cosine": 0.165,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe two separate issues with the kernel code that need to be addressed independently: A is a revert of partially applied changes due to compatibility issues with PHY drivers built a"
+        },
+        {
+          "episode_id": "ep_cc599dc19e5a4fb2",
+          "cosine": 0.165,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B describe two separate issues with the kernel code that need to be addressed independently: A is a revert of partially applied changes due to compatibility issues with PHY drivers built a"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.0
+    },
+    {
+      "pair_idx": 79,
+      "orig_sha": "b514c47ebf41",
+      "rev_sha": "5546da79e6cc",
+      "orig_episode_id": "ep_bba37cc6e665477f",
+      "rev_episode_id": "ep_40745d037c5d4fea",
+      "n_orig_claims": 7,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 3.62
+    },
+    {
+      "pair_idx": 80,
+      "orig_sha": "dfdfe4be183b",
+      "rev_sha": "bfc0ed73e095",
+      "orig_episode_id": "ep_10dd02f697c04d3e",
+      "rev_episode_id": "ep_de5b43a742444465",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_02a74d7a65424183",
+          "cosine": 0.155,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are two separate patches addressing distinct issues in the Linux kernel codebase, with A focusing on skb frag ref/unref helpers for improved clarity and B reverting a previous patch that"
+        },
+        {
+          "episode_id": "ep_b6b77d39e5824be1",
+          "cosine": 0.155,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA describes the removal of failover code for virtio_net, while B reverts a previous change to remove retry loops in iwlwifi, indicating they are about different aspects and not mutually exclusiv"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.27
+    },
+    {
+      "pair_idx": 81,
+      "orig_sha": "338c4d3902fe",
+      "rev_sha": "50d325bb05ce",
+      "orig_episode_id": "ep_a622898c66bb45dd",
+      "rev_episode_id": "ep_a799263ab43d4f4c",
+      "n_orig_claims": 8,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_40745d037c5d4fea",
+          "cosine": 0.155,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are two separate reverts of specific commits that fix distinct issues in the kernel codebase, with A addressing a stmmac driver optimization issue and B fixing an igb driver threaded IRQ"
+        },
+        {
+          "episode_id": "ep_f25099e1fd50492a",
+          "cosine": 0.15,
+          "verdict_supersedes": true,
+          "rationale": "Yes.\n\nA and B are two separate reverts of specific commits that caused regressions or issues with kernel behavior under certain conditions (IB on CX4 for A, PREEMPT_RT for B), and they do not describe"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 4.47
+    },
+    {
+      "pair_idx": 82,
+      "orig_sha": "02b682d54598",
+      "rev_sha": "11597043d748",
+      "orig_episode_id": "ep_1ac0a469ad074528",
+      "rev_episode_id": "ep_b90cb948daa3450c",
+      "n_orig_claims": 0,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 2.72
+    },
+    {
+      "pair_idx": 83,
+      "orig_sha": "3bd9b9abdf15",
+      "rev_sha": "1cfb5e57886a",
+      "orig_episode_id": "ep_649b359c95044332",
+      "rev_episode_id": "ep_69ef7c2f6fa848d5",
+      "n_orig_claims": 0,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 1.37
+    }
+  ]
+}

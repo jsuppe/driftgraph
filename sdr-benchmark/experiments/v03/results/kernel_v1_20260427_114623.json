@@ -1,0 +1,103 @@
+{
+  "run_id": "20260427_114623",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.7,
+  "n_pairs": 5,
+  "n_fired": 2,
+  "per_pair_precision": 0.4,
+  "n_unique_originals": 5,
+  "n_unique_correct": 2,
+  "per_unique_precision": 0.4,
+  "wall_seconds": 136.73154473304749,
+  "ingest_stats": {
+    "episodes": 10,
+    "claims": 33,
+    "entities_created": 26,
+    "entities_reused": 31,
+    "predicates_created": 22,
+    "predicates_reused": 11,
+    "supersedes_edges": 7,
+    "conflict_checks": 7,
+    "episode_gate_candidates": 13,
+    "episode_gate_judgments": 13,
+    "episode_gate_yeses": 0,
+    "extract_seconds": 35.56089234352112,
+    "embed_seconds": 87.20388197898865,
+    "neo4j_seconds": 13.871061086654663,
+    "judge_seconds": 11.52440333366394
+  },
+  "embedder_stats": {
+    "calls": 77,
+    "cache_hits": 23,
+    "cache_misses": 77,
+    "cache_size": 77
+  },
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_cb8f7db87b004e3f",
+      "rev_episode_id": "ep_905505e3650c4119",
+      "n_orig_claims": 4,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "rev_to_orig_edges": 1,
+      "wall_seconds": 25.37
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_64bf1198b2134c6a",
+      "rev_episode_id": "ep_fbae70e631214e2a",
+      "n_orig_claims": 0,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "rev_to_orig_edges": 0,
+      "wall_seconds": 77.95
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_67a2efdc83e94eb7",
+      "rev_episode_id": "ep_426b43f1e63546ac",
+      "n_orig_claims": 4,
+      "n_rev_claims": 0,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "rev_to_orig_edges": 0,
+      "wall_seconds": 3.05
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "rev_sha": "21608a2cf38e",
+      "orig_episode_id": "ep_7e26dc697c8141e1",
+      "rev_episode_id": "ep_fdb0e121af464ab1",
+      "n_orig_claims": 3,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "rev_to_orig_edges": 1,
+      "wall_seconds": 4.17
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "rev_sha": "f52cc627b832",
+      "orig_episode_id": "ep_9c9e68c1656f49fe",
+      "rev_episode_id": "ep_fbf81347f58f4e75",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "rev_to_orig_edges": 0,
+      "wall_seconds": 26.13
+    }
+  ]
+}

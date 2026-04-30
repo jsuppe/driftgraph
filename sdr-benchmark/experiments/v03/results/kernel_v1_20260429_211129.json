@@ -1,0 +1,630 @@
+{
+  "run_id": "20260429_211129",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.8,
+  "n_pairs": 8,
+  "n_fired": 8,
+  "per_pair_precision": 1.0,
+  "n_unique_originals": 8,
+  "n_unique_correct": 8,
+  "per_unique_precision": 1.0,
+  "wall_seconds": 0.022320985794067383,
+  "ingest_stats": {
+    "episodes": 16,
+    "claims": 69,
+    "entities_created": 55,
+    "entities_reused": 64,
+    "predicates_created": 34,
+    "predicates_reused": 35,
+    "supersedes_edges": 33,
+    "conflict_checks": 25,
+    "episode_gate_candidates": 94,
+    "episode_gate_judgments": 94,
+    "episode_gate_yeses": 12,
+    "trailer_targets_parsed": 0,
+    "trailer_targets_resolved": 0,
+    "trailer_edges_written": 0,
+    "extract_seconds": 24.395972967147827,
+    "embed_seconds": 23.576279163360596,
+    "neo4j_seconds": 18.267876386642456,
+    "judge_seconds": 14.705395221710205
+  },
+  "embedder_stats": {
+    "calls": 140,
+    "cache_hits": 64,
+    "cache_misses": 140,
+    "cache_size": 140
+  },
+  "edge_precision": 0.38235294117647056,
+  "n_tp_edges": 13,
+  "n_fp_edges": 21,
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_8b1c3b682b404cc9",
+      "rev_episode_id": "ep_60714a4c42fa48a6",
+      "n_orig_claims": 4,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_8b1c3b682b404cc9",
+          "cosine": 0.9265589714050293,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (converting at86rf230 driver to use gpio descriptors), but A introduces the change while B reverts it."
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8316411972045898,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.8202414512634277,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.8146696090698242,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.8107666969299316,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_fa6ca29dc16f40dc",
+          "cosine": 0.8106527328491211,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_28e7df3479ec447b",
+          "cosine": 0.8025298118591309,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_11143acca10a4dd9",
+          "cosine": 0.8024182319641113,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9265589714050293,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_fa6ca29dc16f40dc",
+      "rev_episode_id": "ep_da8ae5182d524321",
+      "n_orig_claims": 0,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_fa6ca29dc16f40dc",
+          "cosine": 0.9482073783874512,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'sh_eth: remove open coded netif_running()'"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.8434834480285645,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_8b1c3b682b404cc9",
+          "cosine": 0.8401379585266113,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.834120512008667,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.8319292068481445,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_28e7df3479ec447b",
+          "cosine": 0.8229928016662598,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.8162894248962402,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8130731582641602,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_11143acca10a4dd9",
+          "cosine": 0.8080692291259766,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9482073783874512,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_11143acca10a4dd9",
+      "rev_episode_id": "ep_1023f922a0cc47ad",
+      "n_orig_claims": 4,
+      "n_rev_claims": 7,
+      "n_rev_supersedes_total": 5,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 2,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_11143acca10a4dd9",
+          "cosine": 0.9074802398681641,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (target_title 'net: netcp: MAX_SKB_FRAGS is now 'int'') and A undoes/contradicts B, as A's change_type is 'bug_fix' and B's is 'revert'."
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.854771614074707,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.8488283157348633,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_da8ae5182d524321",
+          "cosine": 0.8461976051330566,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_8b1c3b682b404cc9",
+          "cosine": 0.8321328163146973,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8277525901794434,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_fa6ca29dc16f40dc",
+          "cosine": 0.8231143951416016,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_28e7df3479ec447b",
+          "cosine": 0.823035717010498,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.8204464912414551,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9074802398681641,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "rev_sha": "21608a2cf38e",
+      "orig_episode_id": "ep_28e7df3479ec447b",
+      "rev_episode_id": "ep_24cda81a6f9d43f9",
+      "n_orig_claims": 0,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_28e7df3479ec447b",
+          "cosine": 0.9655556678771973,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (removing 'recovery' arg from mlx5_load_one() function), but A introduces the change while B reverts it."
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.889190673828125,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_1023f922a0cc47ad",
+          "cosine": 0.8447568416595459,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert of a specific commit, but with different titles and functions. They target the same underlying change (the introduction of 'int' for MAX_SKB_FRAGS) and are incompatible."
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.839301586151123,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_da8ae5182d524321",
+          "cosine": 0.8241887092590332,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.819119930267334,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8132271766662598,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_8b1c3b682b404cc9",
+          "cosine": 0.8086771965026855,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_11143acca10a4dd9",
+          "cosine": 0.8064489364624023,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (target_title 'net/mlx5: Remove ...' vs 'Fixes: 3948b05950fd net: introduce a config option to tweak MAX_SKB_FRAGS') but are incompatible because one is a r"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9655556678771973,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "rev_sha": "f52cc627b832",
+      "orig_episode_id": "ep_38b996cd95634933",
+      "rev_episode_id": "ep_213f6c0cdc9e4ba7",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 2,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.924591064453125,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (Enable management PF initialization in net/mlx5) but A introduces it while B reverts it."
+        },
+        {
+          "episode_id": "ep_24cda81a6f9d43f9",
+          "cosine": 0.8850698471069336,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their target_titles and target_shas are distinct."
+        },
+        {
+          "episode_id": "ep_1023f922a0cc47ad",
+          "cosine": 0.8775231838226318,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert of a specific commit, indicating they target the same underlying change."
+        },
+        {
+          "episode_id": "ep_28e7df3479ec447b",
+          "cosine": 0.8704667091369629,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.8531322479248047,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_da8ae5182d524321",
+          "cosine": 0.8376970291137695,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.8368360996246338,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.8343672752380371,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8223662376403809,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.924591064453125,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 5,
+      "orig_sha": "1bcbb1208e9a",
+      "rev_sha": "8b4580ab5612",
+      "orig_episode_id": "ep_6a5d1c1aa2c64e99",
+      "rev_episode_id": "ep_f41cf1a5a78e41ea",
+      "n_orig_claims": 7,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.9481868743896484,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'wifi: iwlwifi: mvm: ftm initiator mlo support'"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8885741233825684,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and SHAs do not match."
+        },
+        {
+          "episode_id": "ep_213f6c0cdc9e4ba7",
+          "cosine": 0.878746509552002,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_1023f922a0cc47ad",
+          "cosine": 0.8706741333007812,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.8564338684082031,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.8533058166503906,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_24cda81a6f9d43f9",
+          "cosine": 0.8389859199523926,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_8b1c3b682b404cc9",
+          "cosine": 0.8382120132446289,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_da8ae5182d524321",
+          "cosine": 0.8331809043884277,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9481868743896484,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 6,
+      "orig_sha": "b70813e4a88f",
+      "rev_sha": "7d528eafc529",
+      "orig_episode_id": "ep_6013b3edd09f4c9a",
+      "rev_episode_id": "ep_5956e017ad7c401c",
+      "n_orig_claims": 11,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f41cf1a5a78e41ea",
+          "cosine": 0.946317195892334,
+          "verdict_supersedes": true,
+          "rationale": "Both A and B describe a revert of a specific commit due to merge conflict, targeting the same subsystem (wifi: iwlwifi), but with different commits (1bcbb1208e9a vs b70813e4a88f)."
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.9364876747131348,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (wifi: iwlwifi: update response for mcc_update command) but A introduces a new feature while B reverts it, making them incompatible."
+        },
+        {
+          "episode_id": "ep_6a5d1c1aa2c64e99",
+          "cosine": 0.8992667198181152,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and SHAs do not match."
+        },
+        {
+          "episode_id": "ep_213f6c0cdc9e4ba7",
+          "cosine": 0.8564786911010742,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_1023f922a0cc47ad",
+          "cosine": 0.8545427322387695,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.8507652282714844,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_24cda81a6f9d43f9",
+          "cosine": 0.8412265777587891,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.8379464149475098,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_38b996cd95634933",
+          "cosine": 0.8348684310913086,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9364876747131348,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 7,
+      "orig_sha": "e1ed3e4d9111",
+      "rev_sha": "e31a9fedc7d8",
+      "orig_episode_id": "ep_a7e18932d560416a",
+      "rev_episode_id": "ep_b96d2a421b014e45",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 3,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_a7e18932d560416a",
+          "cosine": 0.9303135871887207,
+          "verdict_supersedes": true,
+          "rationale": "A and B describe the same underlying change (disable ASPM during NAPI poll) but A introduces it while B reverts a previous commit that introduced this change."
+        },
+        {
+          "episode_id": "ep_213f6c0cdc9e4ba7",
+          "cosine": 0.8773946762084961,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_1023f922a0cc47ad",
+          "cosine": 0.859917402267456,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_5956e017ad7c401c",
+          "cosine": 0.8574104309082031,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_da8ae5182d524321",
+          "cosine": 0.8525238037109375,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_60714a4c42fa48a6",
+          "cosine": 0.852442741394043,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_f41cf1a5a78e41ea",
+          "cosine": 0.8508472442626953,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_6013b3edd09f4c9a",
+          "cosine": 0.8381128311157227,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_24cda81a6f9d43f9",
+          "cosine": 0.8266119956970215,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9303135871887207,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    }
+  ]
+}

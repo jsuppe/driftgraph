@@ -1,0 +1,405 @@
+# Synthetic project spec — "Photon"
+#
+# A fictional metrics/observability platform being built by a small
+# team at a fictional company. The corpus generator (generate_corpus.py)
+# reads this spec and produces realistic Teams meetings, Teams chats,
+# Confluence pages, GitHub commits, and Jira tickets that record the
+# project's evolution — including a set of deliberately planted
+# contradictions whose ground truth lives in this file.
+
+project:
+  name: "Photon"
+  company: "Lumen Systems"
+  description: >
+    Internal metrics and observability platform. New build, replacing
+    a legacy stack. Goal: ingestion of millions of events/sec, sub-
+    second query response, multi-region rollout by end of Q3 2026.
+  start_date: "2026-01-06"
+  end_date:   "2026-03-27"   # 12 weeks
+  timezone:   "America/Los_Angeles"
+
+team:
+  - id: "alice@lumen"
+    display_name: "Alice Chen"
+    role: "Engineering Lead"
+    voice: "decisive, asks clarifying questions, summarizes decisions"
+  - id: "bob@lumen"
+    display_name: "Bob Singh"
+    role: "Backend Engineer"
+    voice: "detail-oriented, brings up edge cases, sometimes argues for re-litigating decisions"
+  - id: "carol@lumen"
+    display_name: "Carol Diaz"
+    role: "Frontend Engineer"
+    voice: "pragmatic, advocates for user experience, refers to UX research"
+  - id: "david@lumen"
+    display_name: "David Park"
+    role: "SRE"
+    voice: "cautious about ops complexity, brings incident learnings"
+  - id: "eve@lumen"
+    display_name: "Eve Johnson"
+    role: "Product Manager"
+    voice: "tracks deadlines, asks about user impact, mediates between voices"
+
+# ------------------------------------------------------------------
+# DECISIONS / TOPICS — each is a thread of discussion with one or
+# more state changes over the 12-week timeline. Some are flat (one
+# value, never revised); some are SUPERSESSION CHAINS where a
+# decision is revised. Planted contradictions reference these chains.
+# ------------------------------------------------------------------
+decisions:
+
+  - id: "p99_latency_slo"
+    topic: "Query-service p99 latency SLO"
+    timeline:
+      - week: 1
+        value: "p99 < 250ms"
+        set_by: "carol@lumen"
+        in_meeting: "sprint_1_planning"
+        rationale: "User-research finding: dashboards feel sluggish above 300ms"
+      - week: 6
+        value: "p99 < 400ms"
+        set_by: "david@lumen"
+        in_source: "incident_retrospective_2026_02_17"
+        rationale: "After regional latency baseline shift post-network upgrade; 250ms not achievable cross-AZ"
+
+  - id: "auth_strategy"
+    topic: "Photon API authentication"
+    timeline:
+      - week: 1
+        value: "JWT with 24-hour expiry"
+        set_by: "alice@lumen"
+        in_source: "design_doc_v1"
+      - week: 4
+        value: "Session cookies (HttpOnly, Secure)"
+        set_by: "alice@lumen"
+        in_source: "security_review_outcome"
+        rationale: "Security-team feedback on JWT-in-cookie XSS surface"
+      - week: 9
+        value: "JWT with refresh tokens, 15-min access tokens"
+        set_by: "bob@lumen"
+        in_source: "auth_redesign_rfc"
+        rationale: "Session cookies don't work for our public API consumers"
+
+  - id: "deployment_tool"
+    topic: "Deployment tool"
+    timeline:
+      - week: 1
+        value: "Helm"
+        set_by: "david@lumen"
+        in_source: "design_doc_v1"
+      - week: 5
+        value: "ArgoCD"
+        set_by: "david@lumen"
+        in_source: "argocd_migration_rfc"
+        rationale: "GitOps workflow + drift detection"
+
+  - id: "primary_database"
+    topic: "Primary metric storage"
+    timeline:
+      - week: 2
+        value: "ClickHouse"
+        set_by: "bob@lumen"
+        in_source: "db_evaluation_doc"
+      - week: 7
+        value: "TimescaleDB on Postgres"
+        set_by: "bob@lumen"
+        in_source: "clickhouse_post_mortem"
+        rationale: "ClickHouse cluster ops complexity exceeded SRE budget"
+
+  - id: "cache_ttl"
+    topic: "Query-cache TTL"
+    timeline:
+      - week: 3
+        value: "60 seconds"
+        set_by: "bob@lumen"
+        in_source: "perf_review_v1"
+      - week: 8
+        value: "300 seconds (5 minutes)"
+        set_by: "bob@lumen"
+        in_source: "perf_review_v2"
+        rationale: "Hit-rate optimization after cache-stampede incident"
+      - week: 11
+        value: "900 seconds (15 minutes) for raw metrics, 60s for aggregates"
+        set_by: "alice@lumen"
+        in_source: "cache_strategy_v3"
+        rationale: "Two-tier cache after we measured aggregate-recompute cost"
+
+  - id: "retention_default"
+    topic: "Default metric retention"
+    timeline:
+      - week: 2
+        value: "30 days"
+        set_by: "eve@lumen"
+        in_source: "product_brief"
+      - week: 8
+        value: "90 days for raw, 365 days for downsampled"
+        set_by: "eve@lumen"
+        in_source: "retention_policy_v2"
+        rationale: "Compliance team feedback + customer interviews"
+
+  - id: "rollout_target_date"
+    topic: "Multi-region rollout date"
+    timeline:
+      - week: 1
+        value: "End of Q1 2026 (March 31)"
+        set_by: "eve@lumen"
+        in_source: "kickoff_meeting"
+      - week: 6
+        value: "End of Q2 2026 (June 30)"
+        set_by: "eve@lumen"
+        in_source: "scope_review"
+        rationale: "ClickHouse → Postgres migration ate the schedule"
+      - week: 10
+        value: "End of Q3 2026 (September 30)"
+        set_by: "eve@lumen"
+        in_source: "exec_review"
+        rationale: "Auth redesign added another sprint"
+
+  - id: "ingest_protocol"
+    topic: "Metrics ingestion protocol"
+    timeline:
+      - week: 2
+        value: "HTTP push with batched writes"
+        set_by: "bob@lumen"
+        in_source: "ingest_design_v1"
+      - week: 9
+        value: "OpenTelemetry OTLP gRPC + HTTP push fallback"
+        set_by: "bob@lumen"
+        in_source: "otlp_compat_rfc"
+        rationale: "Customer asks; aligning with industry standard"
+
+  - id: "rate_limit_policy"
+    topic: "Per-tenant ingest rate limit"
+    timeline:
+      - week: 4
+        value: "10,000 events/sec/tenant"
+        set_by: "david@lumen"
+        in_source: "rate_limit_design"
+
+  - id: "dashboard_framework"
+    topic: "Dashboard UI framework"
+    timeline:
+      - week: 2
+        value: "React + Tanstack Query"
+        set_by: "carol@lumen"
+        in_source: "frontend_arch_doc"
+
+  - id: "alert_delivery"
+    topic: "Alert delivery integration"
+    timeline:
+      - week: 5
+        value: "PagerDuty primary, Teams webhook secondary"
+        set_by: "david@lumen"
+        in_source: "alerting_rfc"
+
+  - id: "feature_flag_system"
+    topic: "Feature-flag system"
+    timeline:
+      - week: 3
+        value: "LaunchDarkly"
+        set_by: "alice@lumen"
+        in_source: "platform_decisions_doc"
+      - week: 11
+        value: "In-house flag service (cost reasons)"
+        set_by: "alice@lumen"
+        in_source: "ld_replacement_rfc"
+        rationale: "LaunchDarkly cost crossed the in-house build threshold at our user volume"
+
+  - id: "monthly_cost_ceiling"
+    topic: "Monthly infra cost ceiling"
+    timeline:
+      - week: 1
+        value: "$25,000/month"
+        set_by: "eve@lumen"
+        in_source: "kickoff_meeting"
+      - week: 7
+        value: "$40,000/month"
+        set_by: "eve@lumen"
+        in_source: "budget_revision"
+        rationale: "Multi-region requirement bumped baseline"
+
+# ------------------------------------------------------------------
+# PLANTED CONTRADICTIONS — known supersessions to test detection.
+# Each lists the prior-claim source episodes (which the live demo
+# conversation will contradict) and the value the demo will assert.
+# Ground-truth labels file is generated alongside the corpus.
+# ------------------------------------------------------------------
+planted_contradictions:
+
+  - id: "demo_p99_latency"
+    decision_id: "p99_latency_slo"
+    demo_value: "p99 < 250ms"
+    actual_current_value: "p99 < 400ms"
+    expected_alert: true
+    expected_tier: "llm"   # no explicit citation; pure semantic
+    speaker_in_demo: "alice@lumen"
+    note: >
+      Alice cites the original 250ms gate from sprint planning; she
+      was on PTO during the incident retrospective when David revised
+      to 400ms. Classic stale-knowledge contradiction.
+
+  - id: "demo_auth_strategy"
+    decision_id: "auth_strategy"
+    demo_value: "session cookies"
+    actual_current_value: "JWT with refresh tokens, 15-min access tokens"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "carol@lumen"
+    note: >
+      Carol references the security-review outcome (week 4) but
+      missed the auth-redesign RFC (week 9). Multi-step lineage walk
+      should surface both prior values.
+
+  - id: "demo_deployment"
+    decision_id: "deployment_tool"
+    demo_value: "Helm"
+    actual_current_value: "ArgoCD"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "bob@lumen"
+    note: >
+      Bob mentions Helm casually mid-sprint planning; ArgoCD migration
+      RFC was 6 weeks ago. Classic decision-drift case.
+
+  - id: "demo_database"
+    decision_id: "primary_database"
+    demo_value: "ClickHouse"
+    actual_current_value: "TimescaleDB on Postgres"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "eve@lumen"
+    note: >
+      Eve uses old vocabulary in a status update to leadership.
+
+  - id: "demo_cache_ttl"
+    decision_id: "cache_ttl"
+    demo_value: "60 seconds"
+    actual_current_value: "900 seconds (15 minutes) for raw metrics, 60s for aggregates"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "carol@lumen"
+    note: >
+      Carol references original 60s cache TTL when explaining UX
+      latency to a stakeholder; both v2 (300s) and v3 (900s/60s
+      two-tier) since happened.
+
+  - id: "demo_retention"
+    decision_id: "retention_default"
+    demo_value: "30 days"
+    actual_current_value: "90 days for raw, 365 days for downsampled"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "bob@lumen"
+    note: >
+      Bob, in a customer-facing context, quotes the original 30-day
+      number that's been superseded.
+
+  - id: "demo_rollout_date"
+    decision_id: "rollout_target_date"
+    demo_value: "end of Q1"
+    actual_current_value: "End of Q3 2026 (September 30)"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "alice@lumen"
+    note: >
+      Alice in an external-stakeholder context says Q1; project
+      slipped twice (Q2 then Q3).
+
+  - id: "demo_ingest_protocol"
+    decision_id: "ingest_protocol"
+    demo_value: "HTTP push only"
+    actual_current_value: "OpenTelemetry OTLP gRPC + HTTP push fallback"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "david@lumen"
+
+  - id: "demo_feature_flags"
+    decision_id: "feature_flag_system"
+    demo_value: "LaunchDarkly"
+    actual_current_value: "In-house flag service (cost reasons)"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "carol@lumen"
+
+  - id: "demo_cost_ceiling"
+    decision_id: "monthly_cost_ceiling"
+    demo_value: "$25,000/month"
+    actual_current_value: "$40,000/month"
+    expected_alert: true
+    expected_tier: "llm"
+    speaker_in_demo: "eve@lumen"
+
+  # Two non-contradictions that LOOK like contradictions
+  # (false-positive bait — agent should NOT alert).
+  - id: "fp_bait_dashboard"
+    decision_id: "dashboard_framework"
+    demo_value: "React"
+    actual_current_value: "React + Tanstack Query"
+    expected_alert: false
+    speaker_in_demo: "carol@lumen"
+    note: >
+      Saying just "React" is consistent with "React + Tanstack Query"
+      — Tanstack is a React data-fetching library. Should NOT alert.
+
+  - id: "fp_bait_alert_delivery"
+    decision_id: "alert_delivery"
+    demo_value: "PagerDuty"
+    actual_current_value: "PagerDuty primary, Teams webhook secondary"
+    expected_alert: false
+    speaker_in_demo: "david@lumen"
+    note: >
+      "PagerDuty" alone is consistent with "PagerDuty primary + Teams
+      secondary." Should NOT alert.
+
+# ------------------------------------------------------------------
+# ARTIFACT GENERATION TARGETS
+# ------------------------------------------------------------------
+sources:
+
+  teams_meetings:
+    target_count: 25
+    types:
+      - "weekly_sprint_planning"     # 12 (one per week)
+      - "weekly_standup"             # 8 (sampling, not every day)
+      - "incident_retrospective"     # 2
+      - "design_review"              # 2
+      - "exec_status_update"         # 1
+
+  teams_chats:
+    target_count: 50
+    channels:
+      - "photon-general"
+      - "photon-backend"
+      - "photon-frontend"
+      - "photon-sre"
+
+  confluence_pages:
+    target_count: 30
+    page_types:
+      - "design_doc"
+      - "rfc"
+      - "runbook"
+      - "incident_postmortem"
+      - "team_charter"
+
+  github_commits:
+    target_count: 30
+    repo_name: "lumen-systems/photon"
+
+  jira_tickets:
+    target_count: 30
+    project_key: "PHO"
+
+# ------------------------------------------------------------------
+# DEMO CONVERSATION (week 13, after corpus end-date)
+# ------------------------------------------------------------------
+demo_conversation:
+  meeting_id: "demo_quarterly_review"
+  scheduled_at: "2026-04-01T10:00:00"
+  participants: ["alice@lumen", "bob@lumen", "carol@lumen", "david@lumen", "eve@lumen"]
+  description: >
+    Quarterly review. Each team member presents status; the live
+    contradictions are seeded by the planted_contradictions above —
+    in the demo, each speaker states the demo_value rather than the
+    actual_current_value. The agent should detect each one within
+    3 seconds.

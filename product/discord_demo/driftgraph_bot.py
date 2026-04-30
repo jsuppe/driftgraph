@@ -1,0 +1,276 @@
+"""
+Driftgraph Discord bot — MVP demo.
+
+Listens to all messages in allow-listed Discord guild(s)/channel(s),
+ingests each message as an Episode in the Driftgraph, and posts an
+alert embed when the claim-level conflict path fires a SUPERSEDES
+edge against a prior live claim.
+
+Borrows the bot-account pattern from OpenClaw (~/.openclaw/openclaw.json)
+but runs as a standalone Python process — does not touch OpenClaw's
+runtime. Reuse OpenClaw's Caspar token via the .env file.
+
+Architecture choice: episode-level structured judge is OFF (its prompts
+are kernel-revert-shaped and refuse meeting/chat content). Detection
+runs through the claim-level path:
+
+  message → ClaimExtractor → entity-resolution + predicate-canon →
+  same-subject + same-predicate prior search (with relaxed cosine
+  fallback for short subjects) → conflict_judge → SUPERSEDES edge.
+
+Then we Cypher-query for any new SUPERSEDES from this episode's claims
+and format each into an embed.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+from typing import Optional
+
+import discord
+from dotenv import load_dotenv
+
+# Make the v0.3 modules importable.
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "sdr-benchmark"))
+
+from experiments.v03.embed import Embedder                       # noqa
+from experiments.v03.extract import ClaimExtractor               # noqa
+from experiments.v03.conflict import StructuralPlusOllama        # noqa
+from experiments.v03.ingest import Ingestor                      # noqa
+from experiments.v03.schema import (                             # noqa
+    DEFAULT_AUTH, DEFAULT_URI, connect, drop_all, init_schema,
+)
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Config
+# ────────────────────────────────────────────────────────────────────
+
+load_dotenv(Path(__file__).parent / ".env")
+
+DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN") or ""
+GUILD_IDS = {int(g) for g in os.environ.get("DISCORD_GUILD_IDS", "").split(",")
+             if g.strip().isdigit()}
+CHANNEL_IDS = {int(c) for c in os.environ.get("DISCORD_CHANNEL_IDS", "").split(",")
+               if c.strip().isdigit()}
+NEO4J_URI = os.environ.get("NEO4J_URI", DEFAULT_URI)
+NEO4J_USER = os.environ.get("NEO4J_USER", DEFAULT_AUTH[0])
+NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", DEFAULT_AUTH[1])
+EXTRACT_MODEL = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "mxbai-embed-large")
+RESET_GRAPH = os.environ.get("RESET_GRAPH_ON_START", "0") == "1"
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Logging
+# ────────────────────────────────────────────────────────────────────
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+)
+log = logging.getLogger("driftgraph")
+# discord.py is chatty at INFO; keep its noise at WARNING.
+logging.getLogger("discord").setLevel(logging.WARNING)
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Bot
+# ────────────────────────────────────────────────────────────────────
+
+class DriftgraphBot(discord.Client):
+    def __init__(self, *, ingestor: Ingestor, drv):
+        intents = discord.Intents.default()
+        intents.message_content = True  # REQUIRES portal toggle
+        intents.guilds = True
+        intents.members = True
+        super().__init__(intents=intents)
+        self.ingestor = ingestor
+        self.drv = drv
+
+    async def on_ready(self):
+        log.info(f"Logged in as {self.user} (id={self.user.id})")
+        if GUILD_IDS:
+            for gid in GUILD_IDS:
+                guild = self.get_guild(gid)
+                if guild:
+                    log.info(f"  monitoring guild: {guild.name} ({gid})")
+                else:
+                    log.warning(f"  guild {gid} not visible — invite the bot?")
+        else:
+            log.warning("DISCORD_GUILD_IDS empty — bot will see ALL guilds it's in")
+        if CHANNEL_IDS:
+            log.info(f"  channel allowlist: {sorted(CHANNEL_IDS)}")
+        else:
+            log.info("  no channel allowlist — listening in all channels of allowed guilds")
+
+    async def on_message(self, msg: discord.Message):
+        # Skip own messages to prevent feedback loops.
+        if msg.author.id == self.user.id:
+            return
+        # Skip other bots (configurable later).
+        if msg.author.bot:
+            return
+        # Guild + channel allow-list.
+        if GUILD_IDS and (not msg.guild or msg.guild.id not in GUILD_IDS):
+            return
+        if CHANNEL_IDS and msg.channel.id not in CHANNEL_IDS:
+            return
+        text = (msg.content or "").strip()
+        if not text:
+            return  # attachments-only / system messages
+
+        speaker = f"{msg.author.name}@discord"
+        episode_text = f"{msg.author.display_name} ({speaker}): {text}"
+        episode_id = f"discord_{msg.id}"
+        observed_at = int(msg.created_at.timestamp() * 1000)
+        metadata = {
+            "guild_id": str(msg.guild.id) if msg.guild else None,
+            "guild_name": msg.guild.name if msg.guild else None,
+            "channel_id": str(msg.channel.id),
+            "channel_name": getattr(msg.channel, "name", None),
+            "message_id": str(msg.id),
+            "speaker": speaker,
+            "speaker_display": msg.author.display_name,
+            "jump_url": msg.jump_url,
+        }
+
+        # Run the synchronous ingest off the event loop.
+        try:
+            await asyncio.to_thread(
+                self.ingestor.ingest_episode,
+                text=episode_text,
+                source="discord_chat",
+                metadata=metadata,
+                observed_at=observed_at,
+                episode_id=episode_id,
+                source_id=str(msg.id),
+            )
+        except Exception:
+            log.exception(f"ingest failed for msg {msg.id}")
+            return
+
+        # Look up any SUPERSEDES this message's claims fired.
+        try:
+            alerts = await asyncio.to_thread(self._fetch_alerts, episode_id)
+        except Exception:
+            log.exception(f"alert query failed for ep {episode_id}")
+            return
+
+        for a in alerts:
+            try:
+                await msg.channel.send(embed=self._build_alert(a, msg))
+            except Exception:
+                log.exception(f"alert send failed for ep {episode_id}")
+
+    def _fetch_alerts(self, episode_id: str) -> list[dict]:
+        """Return all SUPERSEDES that this episode's claims wrote into
+        prior live claims that came from a different episode (skip
+        self-supersession when an episode's own duplicate claims chain)."""
+        with self.drv.session() as s:
+            rows = s.run(
+                """
+                MATCH (ep:Episode {episode_id:$eid})-[:OBSERVED]->(new:Claim)
+                       -[r:SUPERSEDES]->(old:Claim)
+                MATCH (oldep:Episode)-[:OBSERVED]->(old)
+                WHERE oldep.episode_id <> $eid
+                OPTIONAL MATCH (old)-[:ABOUT {role:"subject"}]->(esub:Entity)
+                OPTIONAL MATCH (old)-[:HAS_PREDICATE]->(p:Predicate)
+                RETURN
+                  esub.canonical AS topic,
+                  p.canonical AS predicate,
+                  old.subject_text AS old_subject,
+                  old.object_text AS old_object,
+                  new.subject_text AS new_subject,
+                  new.object_text AS new_object,
+                  oldep.episode_id AS old_episode_id,
+                  oldep.text AS old_text,
+                  oldep.observed_at AS old_observed_at,
+                  oldep.source AS old_source,
+                  oldep.metadata AS old_metadata,
+                  r.contradiction_p AS confidence,
+                  r.rationale AS rationale
+                """,
+                eid=episode_id,
+            ).data()
+        return rows
+
+    def _build_alert(self, a: dict, msg: discord.Message) -> discord.Embed:
+        topic = a.get("topic") or "(unknown topic)"
+        old_obj = (a.get("old_object") or "").strip() or "(no value)"
+        new_obj = (a.get("new_object") or "").strip() or "(no value)"
+        confidence = a.get("confidence") or 0
+        # Try to extract the prior speaker from the old episode's metadata.
+        old_meta_raw = a.get("old_metadata")
+        old_meta: dict = {}
+        if isinstance(old_meta_raw, dict):
+            old_meta = old_meta_raw
+        elif isinstance(old_meta_raw, str):
+            try:
+                old_meta = json.loads(old_meta_raw)
+            except Exception:
+                pass
+        old_speaker = (old_meta.get("speaker_display")
+                       or old_meta.get("speaker")
+                       or a.get("old_source") or "unknown")
+        old_jump = old_meta.get("jump_url")
+
+        e = discord.Embed(
+            title=f"⚠️ Possible contradiction — {topic}",
+            description=(
+                f"**{msg.author.display_name}** just said something that "
+                f"conflicts with a prior statement in this graph."
+            ),
+            color=0xE69A00,
+        )
+        e.add_field(name="Now", value=f"_{new_obj}_", inline=False)
+        prior = f"_{old_obj}_  — by **{old_speaker}**"
+        if old_jump:
+            prior += f"\n[jump to prior message]({old_jump})"
+        e.add_field(name="Prior", value=prior, inline=False)
+        e.set_footer(
+            text=f"confidence={confidence:.0%}  ·  pred={a.get('predicate') or '?'}"
+        )
+        return e
+
+
+# ────────────────────────────────────────────────────────────────────
+#  Wiring + entry point
+# ────────────────────────────────────────────────────────────────────
+
+def build_ingestor(drv) -> Ingestor:
+    embedder = Embedder(model=EMBED_MODEL) if EMBED_MODEL else Embedder()
+    extractor = ClaimExtractor(model=EXTRACT_MODEL)
+    judge = StructuralPlusOllama(model=EXTRACT_MODEL)
+    return Ingestor(
+        drv,
+        embedder=embedder,
+        extractor=extractor,
+        conflict_judge=judge,
+        # Episode-level gate disabled: the structured judge prompt is
+        # kernel-revert-shaped and refuses meeting/chat content. Drift
+        # for chat goes through the claim-level path.
+        episode_judge=None,
+    )
+
+
+def main():
+    if not DISCORD_TOKEN:
+        sys.exit("DISCORD_TOKEN not set in environment / .env")
+    drv = connect(uri=NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+    if RESET_GRAPH:
+        log.info("[reset] dropping all Driftgraph data + re-initializing schema")
+        drop_all(drv)
+    init_schema(drv)
+    ingestor = build_ingestor(drv)
+    bot = DriftgraphBot(ingestor=ingestor, drv=drv)
+    bot.run(DISCORD_TOKEN, log_handler=None)  # we handle logging
+
+
+if __name__ == "__main__":
+    main()

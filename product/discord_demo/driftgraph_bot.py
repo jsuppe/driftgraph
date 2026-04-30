@@ -144,6 +144,19 @@ class DriftgraphBot(discord.Client):
                 log.exception(f"slash command sync failed for guild {gid}")
 
     async def on_ready(self):
+        # Explicitly set online presence + a status hint. Defaults
+        # should be online but make it explicit so the green dot
+        # appears reliably.
+        try:
+            await self.change_presence(
+                status=discord.Status.online,
+                activity=discord.Activity(
+                    type=discord.ActivityType.watching,
+                    name="for contradictions",
+                ),
+            )
+        except Exception:
+            log.exception("change_presence failed (continuing)")
         log.info(f"Logged in as {self.user} (id={self.user.id})  "
                  f"message_content_intent={'on' if USE_MESSAGE_CONTENT else 'off (slash-only mode)'}")
         if GUILD_IDS:

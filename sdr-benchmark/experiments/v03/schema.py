@@ -22,7 +22,9 @@ from __future__ import annotations
 
 from neo4j import Driver
 
-EMB_DIM = 768  # nomic-embed-text
+EMB_DIM = 1024  # mxbai-embed-large (was nomic-embed-text 768; nomic
+                # collapsed all single-token inputs to one vector on
+                # this Ollama build, merging object-side entities)
 
 
 # ────────────────────────────────────────────────────────────────────

@@ -167,6 +167,70 @@ class ClaimExtractor:
 
         return self._parse_or_empty(ans)
 
+    # Predicate canonicalization: a closed map of generic
+    # equivalents to a single canonical form. The cosine
+    # canonicalization at PRED_MERGE_TAU=0.85 doesn't reliably
+    # collapse these even with mxbai (e.g. cos("uses","has")<0.85).
+    # Restricting to truly synonymous verb-phrases keeps the risk
+    # of bad merges low. Add cautiously.
+    _PRED_NORMALIZE = {
+        "has":                          "uses",
+        "have":                         "uses",
+        "had":                          "uses",
+        "is":                           "uses",
+        "are":                          "uses",
+        "was":                          "uses",
+        "is_currently":                 "uses",
+        "currently_uses":               "uses",
+        "is_used_as":                   "uses",
+        "is_used_for":                  "uses",
+        "employs":                      "uses",
+        "leverages":                    "uses",
+        "depends_on":                   "uses",
+        "relies_on":                    "uses",
+        "is_set_to":                    "is_set_to",
+        "is_set_at":                    "is_set_to",
+        "set_to":                       "is_set_to",
+        "set_at":                       "is_set_to",
+        "sets_value_to":                "is_set_to",
+    }
+
+    @classmethod
+    def _normalize_predicate(cls, pred: str) -> str:
+        """Map a small closed set of generic predicates to canonical
+        forms so claim-level supersession can match across sources
+        that phrase the same fact differently. We only collapse
+        predicates whose meaning is unambiguously synonymous.
+
+        Also strips leading temporal/copular prefixes so that
+        compound verbs like ``is_currently_stored_in`` (LLM-extracted
+        from "X is currently stored in Y") collapse to ``stored_in``
+        and then, where applicable, into ``uses``."""
+        if not pred:
+            return pred
+        key = pred.strip().lower().replace(" ", "_")
+        # Direct hit?
+        if key in cls._PRED_NORMALIZE:
+            return cls._PRED_NORMALIZE[key]
+        # Strip throwaway leading prefixes: "is_currently_X" → "X".
+        for prefix in ("is_currently_", "are_currently_", "currently_",
+                       "is_now_", "is_being_"):
+            if key.startswith(prefix):
+                key = key[len(prefix):]
+                break
+        # Recheck the map after the prefix strip.
+        if key in cls._PRED_NORMALIZE:
+            return cls._PRED_NORMALIZE[key]
+        # Any "*stored_in" / "*used_in" / "*used_as" tail collapses
+        # to "uses" — these are the most common rewordings of the same
+        # selected-tool relationship. The endswith covers both bare
+        # ("stored_in" after a prefix-strip) and compound forms
+        # ("explicitly_stored_in").
+        for tail in ("stored_in", "used_in", "used_as", "running_on"):
+            if key == tail or key.endswith("_" + tail):
+                return "uses"
+        return pred
+
     def _parse_or_empty(self, raw: str) -> list[dict]:
         arr_str = _first_json_array(raw)
         if not arr_str:
@@ -184,7 +248,7 @@ class ClaimExtractor:
             if not isinstance(d, dict):
                 continue
             s = _coerce_str(d.get("subject"))
-            p = _coerce_str(d.get("predicate"))
+            p = self._normalize_predicate(_coerce_str(d.get("predicate")))
             o = _coerce_str(d.get("object"))
             if not (s and p):
                 continue

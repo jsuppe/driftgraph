@@ -1,0 +1,231 @@
+{
+  "rows": [
+    {
+      "id": "demo_p99_latency",
+      "decision_id": "p99_latency_slo",
+      "demo_value": "p99 < 250ms",
+      "actual_current_value": "p99 < 400ms",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 4,
+      "hits": [
+        {
+          "old_subj": "Query-service",
+          "new_obj": "< 250ms",
+          "old_pred": "has_p99_latency_slo",
+          "old_obj": "400ms"
+        },
+        {
+          "old_subj": "Query-service",
+          "new_obj": "< 250ms",
+          "old_pred": "has_p99_latency_slo",
+          "old_obj": "<400ms"
+        }
+      ]
+    },
+    {
+      "id": "demo_auth_strategy",
+      "decision_id": "auth_strategy",
+      "demo_value": "session cookies",
+      "actual_current_value": "JWT with refresh tokens, 15-min access tokens",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 4,
+      "hits": [
+        {
+          "old_subj": "Photon API",
+          "new_obj": "session cookies",
+          "old_pred": "uses",
+          "old_obj": "JWT with refresh tokens"
+        },
+        {
+          "old_subj": "Photon API",
+          "new_obj": "session cookies",
+          "old_pred": "uses",
+          "old_obj": "JWT with refresh tokens; access tokens expire every 15 minutes"
+        }
+      ]
+    },
+    {
+      "id": "demo_deployment",
+      "decision_id": "deployment_tool",
+      "demo_value": "Helm",
+      "actual_current_value": "ArgoCD",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 5,
+      "hits": [
+        {
+          "old_subj": "deployment tool",
+          "new_obj": "Helm",
+          "old_pred": "uses",
+          "old_obj": "ArgoCD"
+        }
+      ]
+    },
+    {
+      "id": "demo_database",
+      "decision_id": "primary_database",
+      "demo_value": "ClickHouse",
+      "actual_current_value": "TimescaleDB on Postgres",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 5,
+      "hits": [
+        {
+          "old_subj": "Primary metric storage",
+          "new_obj": "ClickHouse",
+          "old_pred": "uses",
+          "old_obj": "TimescaleDB on Postgres"
+        }
+      ]
+    },
+    {
+      "id": "demo_cache_ttl",
+      "decision_id": "cache_ttl",
+      "demo_value": "60 seconds",
+      "actual_current_value": "900 seconds (15 minutes) for raw metrics, 60s for aggregates",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 1,
+      "hits": [
+        {
+          "old_subj": "query-cache TTL",
+          "new_obj": "60 seconds",
+          "old_pred": "is_set_to",
+          "old_obj": "60s"
+        }
+      ]
+    },
+    {
+      "id": "demo_retention",
+      "decision_id": "retention_default",
+      "demo_value": "30 days",
+      "actual_current_value": "90 days for raw, 365 days for downsampled",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 2,
+      "hits": [
+        {
+          "old_subj": "default metric retention",
+          "new_obj": "30_days",
+          "old_pred": "is_set_to",
+          "old_obj": "90 days for raw metrics, 365 days for downsampled metrics"
+        },
+        {
+          "old_subj": "default metric retention",
+          "new_obj": "30_days",
+          "old_pred": "is_set_to",
+          "old_obj": "90 days"
+        }
+      ]
+    },
+    {
+      "id": "demo_rollout_date",
+      "decision_id": "rollout_target_date",
+      "demo_value": "end of Q1",
+      "actual_current_value": "End of Q3 2026 (September 30)",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 1,
+      "hits": [
+        {
+          "old_subj": "update on the multi-region rollout date",
+          "new_obj": "end of Q1",
+          "old_pred": "is_set_to",
+          "old_obj": "End of Q3 2026 (September 30)"
+        }
+      ]
+    },
+    {
+      "id": "demo_ingest_protocol",
+      "decision_id": "ingest_protocol",
+      "demo_value": "HTTP push only",
+      "actual_current_value": "OpenTelemetry OTLP gRPC + HTTP push fallback",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 1,
+      "hits": [
+        {
+          "old_subj": "metrics ingestion protocol",
+          "new_obj": "http push only",
+          "old_pred": "uses",
+          "old_obj": "OpenTelemetry OTLP gRPC + HTTP push fallback"
+        }
+      ]
+    },
+    {
+      "id": "demo_feature_flags",
+      "decision_id": "feature_flag_system",
+      "demo_value": "LaunchDarkly",
+      "actual_current_value": "In-house flag service (cost reasons)",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 1,
+      "hits": [
+        {
+          "old_subj": "Feature-flag system",
+          "new_obj": "LaunchDarkly",
+          "old_pred": "uses",
+          "old_obj": "In-house flag service (cost reasons)"
+        }
+      ]
+    },
+    {
+      "id": "demo_cost_ceiling",
+      "decision_id": "monthly_cost_ceiling",
+      "demo_value": "$25,000/month",
+      "actual_current_value": "$40,000/month",
+      "expected_alert": true,
+      "detected": true,
+      "new_claims_count": 1,
+      "superseded_count": 5,
+      "hits": [
+        {
+          "old_subj": "infra cost ceiling",
+          "new_obj": "$25,000/month",
+          "old_pred": "is_set_to",
+          "old_obj": "$40,000/month"
+        },
+        {
+          "old_subj": "infra cost ceiling",
+          "new_obj": "$25,000/month",
+          "old_pred": "is_set_to",
+          "old_obj": "$40,000"
+        }
+      ]
+    },
+    {
+      "id": "fp_bait_dashboard",
+      "decision_id": "dashboard_framework",
+      "demo_value": "React",
+      "actual_current_value": "React + Tanstack Query",
+      "expected_alert": false,
+      "detected": false,
+      "new_claims_count": 1,
+      "superseded_count": 0,
+      "hits": []
+    },
+    {
+      "id": "fp_bait_alert_delivery",
+      "decision_id": "alert_delivery",
+      "demo_value": "PagerDuty",
+      "actual_current_value": "PagerDuty primary, Teams webhook secondary",
+      "expected_alert": false,
+      "detected": false,
+      "new_claims_count": 1,
+      "superseded_count": 0,
+      "hits": []
+    }
+  ],
+  "baseline_supersedes": 204
+}

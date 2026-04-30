@@ -104,24 +104,38 @@ class OllamaBackend(LLMBackend):
 
     def complete(self, *, system: str, prompt: str,
                  max_tokens: int = 2000) -> str:
+        # Local Ollama runners occasionally crash mid-stream
+        # ("llama runner process has terminated"). Retry with a
+        # short backoff so the corpus run survives a single restart;
+        # raise RuntimeError on persistent failure so caller's
+        # `except RuntimeError` skip path engages.
+        import time as _time
         self.calls += 1
         full_prompt = f"{system}\n\n{prompt}"
-        r = self._requests.post(
-            f"{self.endpoint}/api/generate",
-            json={
-                "model": self.model,
-                "prompt": full_prompt,
-                "stream": False,
-                "keep_alive": "60m",
-                "options": {
-                    "temperature": 0.7,
-                    "num_predict": max_tokens,
-                },
-            },
-            timeout=self.timeout,
-        )
-        r.raise_for_status()
-        return (r.json().get("response") or "").strip()
+        last_err: Exception | None = None
+        for attempt in range(3):
+            try:
+                r = self._requests.post(
+                    f"{self.endpoint}/api/generate",
+                    json={
+                        "model": self.model,
+                        "prompt": full_prompt,
+                        "stream": False,
+                        "keep_alive": "60m",
+                        "options": {
+                            "temperature": 0.7,
+                            "num_predict": max_tokens,
+                        },
+                    },
+                    timeout=self.timeout,
+                )
+                r.raise_for_status()
+                return (r.json().get("response") or "").strip()
+            except Exception as e:
+                last_err = e
+                if attempt < 2:
+                    _time.sleep(2.0 * (attempt + 1))
+        raise RuntimeError(f"ollama failed after retries: {last_err}")
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -832,10 +846,15 @@ def main(args):
                                             "status_change"])
             parent = None
             dup = None
-            if event_type == "create" and ticket_keys and random.random() < 0.2:
+            # Guard: ticket_keys[:-1] is empty when this is the very
+            # first create; same for the comment dup filter when the
+            # only ticket is the current one.
+            if event_type == "create" and len(ticket_keys) > 1 and random.random() < 0.2:
                 parent = random.choice(ticket_keys[:-1])
-            if event_type == "comment" and ticket_keys and random.random() < 0.15:
-                dup = random.choice([k for k in ticket_keys if k != tkey])
+            if event_type == "comment" and random.random() < 0.15:
+                dup_pool = [k for k in ticket_keys if k != tkey]
+                if dup_pool:
+                    dup = random.choice(dup_pool)
             print(f"  [{i+1}/{target}] jira {event_type} {tkey} week {week} ...",
                   flush=True)
             try:

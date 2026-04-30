@@ -433,6 +433,20 @@ class Ingestor:
                         k=self.prior_lookback_k,
                     ).data()
                     for p in priors:
+                        # Cheap pre-check: if the new object_text is a
+                        # trivial paraphrase of the prior — case-insensitive
+                        # substring match in either direction — skip the
+                        # supersession path entirely. Catches "React" vs
+                        # "React + Tanstack Query" and "pagerduty" vs
+                        # "PagerDuty primary, Teams webhook secondary"
+                        # where the new claim is a less-specific subset of
+                        # the prior, not a contradiction.
+                        new_obj = (c.get("object") or "").strip().lower()
+                        old_obj = (p.get("object_text") or "").strip().lower()
+                        if (new_obj and old_obj and
+                                (new_obj in old_obj or old_obj in new_obj)
+                                and c["polarity"] == p.get("polarity", "positive")):
+                            continue
                         self.stats["conflict_checks"] += 1
                         t_j = time.time()
                         verdict = self.conflict_judge.judge(

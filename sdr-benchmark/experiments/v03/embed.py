@@ -1,9 +1,15 @@
 """
 Ollama-backed embedding wrapper for v0.3.
 
-Uses ``nomic-embed-text`` (768-d) via the local Ollama daemon. In-process
+Uses ``mxbai-embed-large`` (1024-d) via the local Ollama daemon. In-process
 LRU cache so identical strings (canonical entity names, predicates) hit
 once. Batched calls via the /api/embed endpoint when possible.
+
+History: previously nomic-embed-text:latest, but on this Ollama build it
+returns identical 768-d vectors for any single-token input ("Helm",
+"JWT", "PagerDuty" all collapse to one vector), causing object-side
+entities to merge into a mega-entity. mxbai-embed-large produces proper
+distinct embeddings on bare entity names.
 """
 from __future__ import annotations
 
@@ -13,8 +19,8 @@ from typing import Iterable
 import requests
 
 OLLAMA_URL = "http://localhost:11434"
-EMBED_MODEL = "nomic-embed-text:latest"
-EMB_DIM = 768
+EMBED_MODEL = "mxbai-embed-large:latest"
+EMB_DIM = 1024
 
 
 class Embedder:

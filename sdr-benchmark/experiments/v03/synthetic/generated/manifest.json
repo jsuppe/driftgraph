@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-04-30T01:48:18.279039",
+  "backend": "OllamaBackend",
+  "model": "qwen2.5-coder:32b",
+  "backend_calls": 30,
+  "project": {
+    "name": "Photon",
+    "company": "Lumen Systems",
+    "description": "Internal metrics and observability platform. New build, replacing a legacy stack. Goal: ingestion of millions of events/sec, sub- second query response, multi-region rollout by end of Q3 2026.\n",
+    "start_date": "2026-01-06",
+    "end_date": "2026-03-27",
+    "timezone": "America/Los_Angeles"
+  },
+  "team": [
+    "alice@lumen",
+    "bob@lumen",
+    "carol@lumen",
+    "david@lumen",
+    "eve@lumen"
+  ],
+  "decisions_count": 13,
+  "planted_contradictions_count": 12
+}

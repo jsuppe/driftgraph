@@ -61,13 +61,61 @@ sdr-benchmark/Scripts/python.exe product/discord_demo/driftgraph_bot.py
 Expected first-run logs:
 
 ```
-[driftgraph] INFO: Logged in as Caspar (id=...)
+[driftgraph] INFO: slash commands synced to guild <id>
+[driftgraph] INFO: Logged in as Caspar (id=...)  message_content_intent=on
 [driftgraph] INFO:   monitoring guild: <your guild> (...)
 [driftgraph] INFO:   no channel allowlist — listening in all channels of allowed guilds
 ```
 
 Now in any allowed channel, type a few messages that establish a
 fact, then a contradicting one. The bot will reply with an embed.
+
+## Two operating modes
+
+The bot supports two parallel paths into the same Driftgraph
+pipeline:
+
+1. **Ambient (`DISCORD_USE_MESSAGE_CONTENT=1`)** — bot subscribes
+   to the privileged Message Content Intent and runs every
+   non-bot message through `Ingestor.ingest_episode`. This is
+   the product UX. Requires the portal toggle (see step 2 of
+   *Setup*).
+
+2. **Slash-only (`DISCORD_USE_MESSAGE_CONTENT=0`)** — bot does
+   NOT request privileged intents. Users invoke `/log <message>`
+   to manually feed an utterance to the graph. Useful when the
+   intent toggle is stuck, when you need to demo without giving
+   the bot read access to a real conversation, or as a CI-style
+   manual harness.
+
+Both modes share the same `_handle_log` / `on_message`
+implementations — alert format, lineage walk, and provenance
+deep-links are identical.
+
+## Troubleshooting privileged intents
+
+The most common first-run problem is `PrivilegedIntentsRequired`
+on connect. The bot logs an actionable error explaining what to
+toggle, but here's the deeper map:
+
+- **Two privileged intents** matter for chat use: Message Content
+  Intent and Server Members Intent. Discord's
+  `PrivilegedIntentsRequired` exception is generic — it doesn't
+  say which one. Our bot only ever requests Message Content (when
+  `DISCORD_USE_MESSAGE_CONTENT=1`) and never Server Members; if
+  you still get the error, it's Message Content.
+- **The toggle on the page must be Saved.** The slider visually
+  flips before the save. Check the orange "Save Changes" bar at
+  the bottom of the developer-portal Bot page after toggling. If
+  it's not appearing, your account may not own the application —
+  see below.
+- **The owning Discord account matters.** Run `probe_app.py` to
+  print the application's `owner` and the URL to its Bot page;
+  log into the developer portal as THAT account before toggling.
+- **One gateway connection per token.** If `probe_app.py` is
+  running, the main bot will be kicked offline (and vice versa).
+  Don't run probes while the bot is up — the bot's presence
+  indicator will go away the moment the probe connects.
 
 ## How it works
 
@@ -105,7 +153,24 @@ In `.env`:
 
 - `RESET_GRAPH_ON_START=1` — wipe all prior Driftgraph data on bot
   start. Useful when iterating; otherwise prior demos accumulate.
+- `DISCORD_USE_MESSAGE_CONTENT=0` — fall back to slash-command
+  mode. Bot connects without the privileged intent. Use `/log
+  <message>` instead of typing freely. See *Two operating modes*.
 - `EXTRACT_MODEL` / `EMBED_MODEL` — swap the local Ollama models.
+
+## Side-channel inspection
+
+Run from another terminal while the bot is up to see what the
+graph believes (read-only — won't kick the bot offline):
+
+```bash
+sdr-benchmark/Scripts/python.exe product/discord_demo/inspect_graph.py
+sdr-benchmark/Scripts/python.exe product/discord_demo/inspect_graph.py --since-min 30 --source discord_chat
+```
+
+Prints summary counts, recent episodes (newest first, with
+speakers), live claims grouped by topic, and recent SUPERSEDES
+edges with their before/after values.
 
 ## Limitations / known gaps
 

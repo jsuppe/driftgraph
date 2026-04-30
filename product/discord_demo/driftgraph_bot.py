@@ -101,10 +101,17 @@ class _SlashAuthor:
 class DriftgraphBot(discord.Client):
     def __init__(self, *, ingestor: Ingestor, drv):
         intents = discord.Intents.default()
+        # Default intents include guilds + (non-privileged) message events,
+        # which is enough for slash commands. Two privileged intents are
+        # opt-in and require portal toggles:
+        #   * Message Content Intent — required for ambient on_message
+        #     to read msg.content. Toggled by USE_MESSAGE_CONTENT.
+        #   * Server Members Intent — required for member-cache features
+        #     we don't use. msg.author / interaction.user work without it.
+        # Both default to OFF so the bot connects with just the public
+        # intents in slash-only mode.
         if USE_MESSAGE_CONTENT:
-            intents.message_content = True  # REQUIRES portal toggle
-        intents.guilds = True
-        intents.members = True
+            intents.message_content = True
         super().__init__(intents=intents)
         self.ingestor = ingestor
         self.drv = drv
@@ -464,12 +471,15 @@ def main():
         bot.run(DISCORD_TOKEN, log_handler=None)  # we handle logging
     except discord.errors.PrivilegedIntentsRequired:
         log.error(
-            "Discord login succeeded but the Message Content Intent is "
-            "not enabled for this bot. Open https://discord.com/"
-            "developers/applications/, click your bot's app, go to "
-            "'Bot' in the sidebar, scroll to 'Privileged Gateway "
-            "Intents', and toggle 'Message Content Intent' on. Save, "
-            "then re-run this script."
+            "Discord login succeeded but a privileged intent the bot "
+            "requested is not enabled in the developer portal. With "
+            "DISCORD_USE_MESSAGE_CONTENT=1, the Message Content Intent "
+            "must be on. Open https://discord.com/developers/"
+            "applications/<your-app-id>/bot, scroll to 'Privileged "
+            "Gateway Intents', toggle 'Message Content Intent' ON, "
+            "click 'Save Changes' at the bottom, then re-run. As a "
+            "fallback, set DISCORD_USE_MESSAGE_CONTENT=0 in .env to "
+            "run in slash-command-only mode (no privileged intents)."
         )
         sys.exit(2)
     except discord.errors.LoginFailure as exc:

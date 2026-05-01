@@ -215,6 +215,39 @@ class ClaimExtractor:
 
         return self._parse_or_empty(ans)
 
+    def extract_with_context(
+        self, text: str, *, prior: list[str]
+    ) -> list[dict]:
+        """Extract with prior conversation turns visible. Lets the LLM
+        resolve pronouns ("it", "that", "this") and accumulate
+        multi-turn assertions like "let's call it Chippy" → "actually
+        we also said it should support Linux"."""
+        if not text or not text.strip():
+            return []
+        if not prior:
+            return self.extract(text)
+        # Last 6 turns are usually enough; cap to avoid context blowup.
+        recent = prior[-6:]
+        # Prepend a CONTEXT block before the OBSERVATION. The prompt's
+        # CRITICAL rules about chat-style claims still apply.
+        ctx_block = "\n".join(f"  - {p}" for p in recent if p)
+        injected = (
+            "PRIOR TURNS in the same conversation (oldest first; "
+            "use them only to resolve pronouns and references in the "
+            "OBSERVATION below — do NOT extract claims from them):\n"
+            f"{ctx_block}\n\n"
+        )
+        # Insert the context block before the OBSERVATION marker in the
+        # base prompt. The base prompt's "OBSERVATION:" line is the
+        # anchor we splice on.
+        base = EXTRACTION_PROMPT.format(text=(text or "")[:self.max_text])
+        prompt = base.replace("OBSERVATION:", injected + "OBSERVATION:")
+        try:
+            ans = self._call(prompt)
+        except Exception:
+            return []
+        return self._parse_or_empty(ans)
+
     # Predicate canonicalization: a closed map of generic
     # equivalents to a single canonical form. The cosine
     # canonicalization at PRED_MERGE_TAU=0.85 doesn't reliably

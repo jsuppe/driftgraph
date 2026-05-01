@@ -128,6 +128,8 @@ CREATE (e:Episode {
     text: $text,
     text_emb: $text_emb,
     source: $source,
+    kind: $kind,
+    conversation_id: $conversation_id,
     metadata: $metadata,
     observed_at: $observed_at
 })
@@ -209,6 +211,12 @@ WHERE c.invalidated_at IS NULL
   AND c.claim_id <> $exclude_claim_id
 WITH c
 MATCH (c)-[:HAS_PREDICATE]->(p:Predicate {predicate_id: $predicate_id})
+MATCH (ep:Episode)-[:OBSERVED]->(c)
+// Tier isolation: chat-kind only matches prior chat in the same
+// conversation; authoritative-kind only matches prior authoritative
+// (kind null = legacy authoritative path; treat as authoritative).
+WHERE coalesce(ep.kind, 'authoritative') = $kind
+  AND ($kind <> 'chat' OR ep.conversation_id = $conversation_id)
 RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
        c.predicate_text AS predicate_text, c.object_text AS object_text,
        c.observed_at AS observed_at, c.confidence AS confidence,
@@ -234,6 +242,9 @@ WHERE n.entity_id IN eids
   AND c.claim_id <> $exclude_claim_id
 WITH c
 MATCH (c)-[:HAS_PREDICATE]->(p:Predicate {predicate_id: $predicate_id})
+MATCH (ep:Episode)-[:OBSERVED]->(c)
+WHERE coalesce(ep.kind, 'authoritative') = $kind
+  AND ($kind <> 'chat' OR ep.conversation_id = $conversation_id)
 RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
        c.predicate_text AS predicate_text, c.object_text AS object_text,
        c.observed_at AS observed_at, c.confidence AS confidence,
@@ -361,11 +372,40 @@ class Ingestor:
                        metadata: Optional[dict] = None,
                        observed_at: Optional[int] = None,
                        episode_id: Optional[str] = None,
-                       source_id: Optional[str] = None) -> IngestResult:
+                       source_id: Optional[str] = None,
+                       kind: Optional[str] = None,
+                       conversation_id: Optional[str] = None,
+                       conversation_context: Optional[list[str]] = None
+                       ) -> IngestResult:
+        """
+        Ingest a single observation as an Episode.
+
+        Phase-0 additions:
+          ``kind``: "authoritative" (Jira/Confluence/Github commit/spec doc)
+              or "chat" (Discord/Teams ambient conversation). When None,
+              defaults to "authoritative" for back-compat with the
+              kernel + synthetic-photon ingest paths that don't pass it.
+          ``conversation_id``: groups chat episodes that belong to the
+              same thread (channel + idle-window). Authoritative episodes
+              don't have one. Used to scope Tier-1 conflict-search.
+          ``conversation_context``: prior message texts from the same
+              conversation, oldest first, for cross-utterance reference
+              resolution at extraction time. Passed verbatim to the
+              extractor; pronoun resolution happens in the LLM.
+
+        Conflict-search gating:
+          - chat-kind claims only check against other chat claims in
+            the same conversation_id (the conversation graph).
+          - authoritative-kind claims check against other authoritative
+            claims (the global knowledge graph).
+          The two tiers don't auto-merge here; cross-tier classification
+          (Phase 2) is a separate step.
+        """
         t0 = time.time()
         observed_at = observed_at or now_ms()
         episode_id = episode_id or new_id("ep")
         metadata = metadata or {}
+        kind = kind or "authoritative"
         # source_id falls back to metadata.sha (legacy), so existing
         # callers still work without a code change.
         if source_id is None:
@@ -377,9 +417,15 @@ class Ingestor:
         text_emb = self.embedder.embed(text or "")
         self.stats["embed_seconds"] += time.time() - t
 
-        # 1. Extract
+        # 1. Extract. For chat-kind episodes, supply the conversation
+        # context (prior messages in the same thread) so the LLM can
+        # resolve pronouns and accumulate multi-turn claims.
         t = time.time()
-        claims = self.extractor.extract(text)
+        if conversation_context and hasattr(self.extractor, "extract_with_context"):
+            claims = self.extractor.extract_with_context(
+                text, prior=conversation_context)
+        else:
+            claims = self.extractor.extract(text)
         self.stats["extract_seconds"] += time.time() - t
 
         # We DO NOT early-return when claims is empty. The episode-level
@@ -408,6 +454,8 @@ class Ingestor:
                      text=text,
                      text_emb=text_emb,
                      source=source,
+                     kind=kind,
+                     conversation_id=conversation_id,
                      metadata=json.dumps(metadata, default=str),
                      observed_at=observed_at)
             if self.sdr_gate is not None:
@@ -466,6 +514,8 @@ class Ingestor:
                         predicate_id=pred_id,
                         exclude_claim_id=claim_id,
                         k=self.prior_lookback_k,
+                        kind=kind,
+                        conversation_id=conversation_id,
                     ).data()
                     # Relaxed fallback for short subjects: when no
                     # exact-entity priors exist (typical for casual
@@ -486,6 +536,8 @@ class Ingestor:
                             relaxed_tau=self.entity_relaxed_tau,
                             candidate_n=10,
                             k=self.prior_lookback_k,
+                            kind=kind,
+                            conversation_id=conversation_id,
                         ).data()
                     for p in priors:
                         # Cheap pre-check: if the new object_text is a

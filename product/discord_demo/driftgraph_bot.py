@@ -255,6 +255,14 @@ class DriftgraphBot(discord.Client):
         # arrive within ms could ingest concurrently and have their
         # claim-conflict order be non-deterministic.
         self._channel_locks: dict[int, asyncio.Lock] = {}
+        # Per-channel conversation tracking. A "conversation" is a
+        # sliding-window thread: same channel + < 30 min idle = same
+        # conversation_id. New thread on a longer gap. Phase-0 grouping
+        # for tiered conflict-search and contextual extraction.
+        self._channel_conv: dict[int, dict] = {}  # ch_id -> {"id":..., "last_ts":...}
+        # Recent text per conversation, oldest first, capped — feeds
+        # the extractor as cross-utterance context.
+        self._conv_recent: dict[str, deque[str]] = {}
         # In-memory dedupe cache for episode_ids we've already
         # ingested in this process. Cheap O(1) check before talking
         # to Neo4j. Bounded to last N message ids to avoid unbounded
@@ -444,6 +452,15 @@ class DriftgraphBot(discord.Client):
             "jump_url": msg.jump_url,
         }
 
+        # Phase-0 conversation tracking: derive a conversation_id for
+        # this channel + collect the recent conversation context to
+        # pass into the extractor. The Ingestor uses both to keep
+        # chat episodes' conflict-search scoped to the conversation
+        # graph (Tier 1) -- they don't supersede authoritative facts
+        # in the broader knowledge graph.
+        conv_id = self._conversation_id_for(msg.channel.id, observed_at)
+        prior_context = self._conversation_context(conv_id)
+
         # Run the synchronous ingest off the event loop.
         try:
             await asyncio.to_thread(
@@ -454,10 +471,17 @@ class DriftgraphBot(discord.Client):
                 observed_at=observed_at,
                 episode_id=episode_id,
                 source_id=str(msg.id),
+                kind="chat",
+                conversation_id=conv_id,
+                conversation_context=prior_context,
             )
         except Exception:
             log.exception(f"ingest failed for msg {msg.id}")
             return
+
+        # Record this turn into the conversation context ring buffer
+        # so subsequent messages see it as prior context.
+        self._record_conversation_text(conv_id, episode_text)
 
         # Look up any SUPERSEDES this message's claims fired.
         try:
@@ -486,6 +510,38 @@ class DriftgraphBot(discord.Client):
             self._seen_set.discard(old)
         self._seen_msgs.append(episode_id)
         self._seen_set.add(episode_id)
+
+    # ---- conversation grouping (Phase 0) ------------------------------
+
+    CONV_IDLE_GAP_MS = 30 * 60 * 1000   # 30 min idle => new conversation
+    CONV_CONTEXT_TURNS = 6              # how many prior turns to pass
+
+    def _conversation_id_for(
+        self, channel_id: int, observed_at_ms: int
+    ) -> str:
+        """Per-channel sliding-window conversation id. New id when the
+        gap since the last message in this channel exceeds 30 min."""
+        st = self._channel_conv.get(channel_id)
+        if st is not None and (
+            observed_at_ms - st["last_ts"] <= self.CONV_IDLE_GAP_MS
+        ):
+            st["last_ts"] = observed_at_ms
+            return st["id"]
+        new_id_ = f"conv_{channel_id}_{observed_at_ms}"
+        self._channel_conv[channel_id] = {
+            "id": new_id_, "last_ts": observed_at_ms,
+        }
+        return new_id_
+
+    def _conversation_context(self, conv_id: str) -> list[str]:
+        return list(self._conv_recent.get(conv_id, ()))
+
+    def _record_conversation_text(self, conv_id: str, text: str) -> None:
+        buf = self._conv_recent.get(conv_id)
+        if buf is None:
+            buf = deque(maxlen=self.CONV_CONTEXT_TURNS)
+            self._conv_recent[conv_id] = buf
+        buf.append(text)
 
     async def _handle_log(
         self, interaction: discord.Interaction, message: str

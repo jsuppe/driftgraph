@@ -1,0 +1,821 @@
+{
+  "rows": [
+    {
+      "msg_id": "chat_0001",
+      "text": "Yeah, Query-service p99 latency SLO is p99 < 400ms on our side.",
+      "planted": "match",
+      "decision_id": "p99_latency_slo",
+      "predicted": "match",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "< 400ms",
+        "chat_subj": "query-service p99 latency",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "p99 < 400ms"
+      }
+    },
+    {
+      "msg_id": "chat_0002",
+      "text": "Just confirming, Photon API authentication is set to JWT with refresh tokens, 15-min access tokens, right?",
+      "planted": "match",
+      "decision_id": "auth_strategy",
+      "predicted": "unrelated",
+      "n_claims": 3,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "Photon API authentication",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "15-min access tokens"
+      }
+    },
+    {
+      "msg_id": "chat_0003",
+      "text": "Just confirming, Deployment tool is set to ArgoCD, right?",
+      "planted": "match",
+      "decision_id": "deployment_tool",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "deployment tool",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "ArgoCD"
+      }
+    },
+    {
+      "msg_id": "chat_0004",
+      "text": "Just confirming, Primary metric storage is set to TimescaleDB on Postgres, right?",
+      "planted": "match",
+      "decision_id": "primary_database",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "primary metric storage",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "TimescaleDB on Postgres"
+      }
+    },
+    {
+      "msg_id": "chat_0005",
+      "text": "Just confirming, Query-cache TTL is set to 900 seconds (15 minutes) for raw metrics, 60s for aggregates, right?",
+      "planted": "match",
+      "decision_id": "cache_ttl",
+      "predicted": "match",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "900 seconds (15 minutes) for raw metrics, 60s for aggregates",
+        "chat_subj": "query-cache TTL",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "60s"
+      }
+    },
+    {
+      "msg_id": "chat_0006",
+      "text": "Default metric retention: 90 days for raw, 365 days for downsampled. That's still the latest, yes?",
+      "planted": "match",
+      "decision_id": "retention_default",
+      "predicted": "match",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "90 days for raw, 365 days for downsampled",
+        "chat_subj": "default metric retention",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "90 days for raw, 365 days for downsampled"
+      }
+    },
+    {
+      "msg_id": "chat_0007",
+      "text": "Just confirming, Multi-region rollout date is set to End of Q3 2026 (September 30), right?",
+      "planted": "match",
+      "decision_id": "rollout_target_date",
+      "predicted": "match",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "End of Q3 2026 (September 30)",
+        "chat_subj": "multi-region rollout date",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "End of Q3 2026 (September 30)"
+      }
+    },
+    {
+      "msg_id": "chat_0008",
+      "text": "Just confirming, Metrics ingestion protocol is set to OpenTelemetry OTLP gRPC + HTTP push fallback, right?",
+      "planted": "match",
+      "decision_id": "ingest_protocol",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "metrics ingestion protocol",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "OpenTelemetry OTLP gRPC + HTTP push fallback"
+      }
+    },
+    {
+      "msg_id": "chat_0009",
+      "text": "Just confirming, Per-tenant ingest rate limit is set to 10,000 events/sec/tenant, right?",
+      "planted": "match",
+      "decision_id": "rate_limit_policy",
+      "predicted": "match",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "10,000 events/sec/tenant",
+        "chat_subj": "Per-tenant ingest rate limit",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "10,000 events/sec/tenant"
+      }
+    },
+    {
+      "msg_id": "chat_0010",
+      "text": "Yeah, Dashboard UI framework is React + Tanstack Query on our side.",
+      "planted": "match",
+      "decision_id": "dashboard_framework",
+      "predicted": "contradict",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "responsive layout",
+        "chat_obj": "Tanstack Query",
+        "chat_subj": "dashboard UI framework",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0011",
+      "text": "Alert delivery integration: PagerDuty primary, Teams webhook secondary. That's still the latest, yes?",
+      "planted": "match",
+      "decision_id": "alert_delivery",
+      "predicted": "match",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "PagerDuty as primary and Microsoft Teams webhooks as secondary",
+        "chat_subj": "alert delivery system",
+        "chat_pred": "integrates_with",
+        "chat_obj": "Teams webhook"
+      }
+    },
+    {
+      "msg_id": "chat_0012",
+      "text": "Yeah, Feature-flag system is In-house flag service (cost reasons) on our side.",
+      "planted": "match",
+      "decision_id": "feature_flag_system",
+      "predicted": "contradict",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "LaunchDarkly",
+        "chat_obj": "cost reasons",
+        "chat_subj": "Feature-flag system",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0013",
+      "text": "Yeah, Monthly infra cost ceiling is $40,000/month on our side.",
+      "planted": "match",
+      "decision_id": "monthly_cost_ceiling",
+      "predicted": "match",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "values compatible",
+        "auth_obj": "$40,000/month",
+        "chat_subj": "monthly infra cost ceiling",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "$40,000/month"
+      }
+    },
+    {
+      "msg_id": "chat_0014",
+      "text": "Pretty sure we agreed on p99 < 250ms for Query-service p99 latency SLO.",
+      "planted": "contradict",
+      "decision_id": "p99_latency_slo",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "< 400ms",
+        "chat_obj": "p99 < 250ms",
+        "chat_subj": "query-service p99 latency",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0015",
+      "text": "Last I remember, Photon API authentication = JWT with 24-hour expiry.",
+      "planted": "contradict",
+      "decision_id": "auth_strategy",
+      "predicted": "unrelated",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "Photon API authentication",
+        "chat_pred": "have_expiry_of",
+        "chat_obj": "24 hours"
+      }
+    },
+    {
+      "msg_id": "chat_0016",
+      "text": "Wasn't Deployment tool set to Helm?",
+      "planted": "contradict",
+      "decision_id": "deployment_tool",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "deployment tool",
+        "chat_pred": "was_optimized",
+        "chat_obj": "Helm"
+      }
+    },
+    {
+      "msg_id": "chat_0017",
+      "text": "I thought Primary metric storage was ClickHouse?",
+      "planted": "contradict",
+      "decision_id": "primary_database",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "primary metric storage",
+        "chat_pred": "uses",
+        "chat_obj": "ClickHouse"
+      }
+    },
+    {
+      "msg_id": "chat_0018",
+      "text": "Pretty sure we agreed on 300 seconds (5 minutes) for Query-cache TTL.",
+      "planted": "contradict",
+      "decision_id": "cache_ttl",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "900 seconds (15 minutes) for raw metrics, 60s for aggregates",
+        "chat_obj": "300 seconds (5 minutes)",
+        "chat_subj": "query-cache TTL",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0019",
+      "text": "Pretty sure we agreed on 30 days for Default metric retention.",
+      "planted": "contradict",
+      "decision_id": "retention_default",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "90 days for raw, 365 days for downsampled",
+        "chat_obj": "30 days",
+        "chat_subj": "default metric retention",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0020",
+      "text": "Last I remember, Multi-region rollout date = End of Q1 2026 (March 31).",
+      "planted": "contradict",
+      "decision_id": "rollout_target_date",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "End of Q3 2026 (September 30)",
+        "chat_obj": "End of Q1 2026 (March 31)",
+        "chat_subj": "multi-region rollout date",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0021",
+      "text": "Wasn't Metrics ingestion protocol set to HTTP push with batched writes?",
+      "planted": "contradict",
+      "decision_id": "ingest_protocol",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "metrics ingestion protocol",
+        "chat_pred": "was_optimized",
+        "chat_obj": "HTTP push with batched writes"
+      }
+    },
+    {
+      "msg_id": "chat_0022",
+      "text": "Pretty sure we agreed on 100 events/sec/tenant for Per-tenant ingest rate limit.",
+      "planted": "contradict",
+      "decision_id": "rate_limit_policy",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "10,000 events/sec/tenant",
+        "chat_obj": "100 events/sec/tenant",
+        "chat_subj": "Per-tenant ingest rate limit",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0023",
+      "text": "Pretty sure we agreed on Vue + Pinia for Dashboard UI framework.",
+      "planted": "contradict",
+      "decision_id": "dashboard_framework",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "responsive layout",
+        "chat_obj": "Vue + Pinia",
+        "chat_subj": "dashboard UI framework",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0024",
+      "text": "I thought Alert delivery integration was Slack webhook?",
+      "planted": "contradict",
+      "decision_id": "alert_delivery",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "PagerDuty primary, Teams webhook secondary",
+        "chat_obj": "Slack webhook",
+        "chat_subj": "alert delivery system",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0025",
+      "text": "Pretty sure we agreed on LaunchDarkly for Feature-flag system.",
+      "planted": "contradict",
+      "decision_id": "feature_flag_system",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0026",
+      "text": "Wasn't Monthly infra cost ceiling set to $25,000/month?",
+      "planted": "contradict",
+      "decision_id": "monthly_cost_ceiling",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "$40,000/month",
+        "chat_obj": "$25,000/month",
+        "chat_subj": "monthly infra cost ceiling",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0027",
+      "text": "Actually, I want to revisit Multi-region rollout date \u2014 let's switch to End of Q4 2026.",
+      "planted": "change",
+      "decision_id": "rollout_target_date",
+      "predicted": "change",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "change-phrasing on different value",
+        "auth_obj": "End of Q3 2026 (September 30)",
+        "chat_obj": "End of Q4 2026",
+        "chat_subj": "multi-region rollout date",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0028",
+      "text": "Let's change Query-service p99 latency SLO to p99 < 300ms.",
+      "planted": "change",
+      "decision_id": "p99_latency_slo",
+      "predicted": "change",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "change-phrasing on different value",
+        "auth_obj": "< 400ms",
+        "chat_obj": "p99 < 300ms",
+        "chat_subj": "query-service p99 latency",
+        "chat_pred": "should_not_be_set_to"
+      }
+    },
+    {
+      "msg_id": "chat_0029",
+      "text": "Should we bump Alert delivery integration to PagerDuty + on-call rotation in Linear?",
+      "planted": "change",
+      "decision_id": "alert_delivery",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0030",
+      "text": "Let's change Photon API authentication to mutual TLS with rotating certs.",
+      "planted": "change",
+      "decision_id": "auth_strategy",
+      "predicted": "change",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "change-phrasing on different value",
+        "auth_obj": "Opaque token stored in a secure database",
+        "chat_obj": "mutual TLS with rotating certs",
+        "chat_subj": "Photon API authentication",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0031",
+      "text": "Should we bump Per-tenant ingest rate limit to 20,000 events/sec/tenant?",
+      "planted": "change",
+      "decision_id": "rate_limit_policy",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "Per-tenant ingest rate limit",
+        "chat_pred": "should_be_increased",
+        "chat_obj": "20,000 events/sec/tenant"
+      }
+    },
+    {
+      "msg_id": "chat_0032",
+      "text": "Should we bump Default metric retention to 180 days for raw, 730 days for downsampled?",
+      "planted": "change",
+      "decision_id": "retention_default",
+      "predicted": "unrelated",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "default metric retention",
+        "chat_pred": "should_be_increased",
+        "chat_obj": "730 days for downsampled"
+      }
+    },
+    {
+      "msg_id": "chat_0033",
+      "text": "Should we bump Deployment tool to Flux?",
+      "planted": "change",
+      "decision_id": "deployment_tool",
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "deployment tool",
+        "chat_pred": "should be",
+        "chat_obj": "Flux"
+      }
+    },
+    {
+      "msg_id": "chat_0034",
+      "text": "Actually, I want to revisit Metrics ingestion protocol \u2014 let's switch to Kafka with Avro.",
+      "planted": "change",
+      "decision_id": "ingest_protocol",
+      "predicted": "change",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "change-phrasing on different value",
+        "auth_obj": "OpenTelemetry OTLP gRPC and HTTP push fallback",
+        "chat_obj": "Avro",
+        "chat_subj": "metrics ingestion protocol",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0035",
+      "text": "What's our latest on default metric retention?",
+      "planted": "unrelated",
+      "decision_id": "retention_default",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0036",
+      "text": "I think it's 30 days.",
+      "planted": "contradict",
+      "decision_id": "retention_default",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0037",
+      "text": "What's our latest on deployment tool?",
+      "planted": "unrelated",
+      "decision_id": "deployment_tool",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0038",
+      "text": "I think it's Helm.",
+      "planted": "contradict",
+      "decision_id": "deployment_tool",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "ArgoCD",
+        "chat_obj": "Helm",
+        "chat_subj": "deployment tool",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0039",
+      "text": "What's our latest on dashboard ui framework?",
+      "planted": "unrelated",
+      "decision_id": "dashboard_framework",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0040",
+      "text": "I think it's Vue + Pinia.",
+      "planted": "contradict",
+      "decision_id": "dashboard_framework",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "responsive layout",
+        "chat_obj": "Vue + Pinia",
+        "chat_subj": "dashboard UI framework",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0041",
+      "text": "What's our latest on photon api authentication?",
+      "planted": "unrelated",
+      "decision_id": "auth_strategy",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0042",
+      "text": "I think it's JWT with 24-hour expiry.",
+      "planted": "contradict",
+      "decision_id": "auth_strategy",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "Opaque token stored in a secure database",
+        "chat_obj": "JWT with 24-hour expiry",
+        "chat_subj": "Photon API authentication",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0043",
+      "text": "What's our latest on metrics ingestion protocol?",
+      "planted": "unrelated",
+      "decision_id": "ingest_protocol",
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0044",
+      "text": "I think it's HTTP push with batched writes.",
+      "planted": "contradict",
+      "decision_id": "ingest_protocol",
+      "predicted": "contradict",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "different value, no change-phrasing",
+        "auth_obj": "OpenTelemetry OTLP gRPC and HTTP push fallback",
+        "chat_obj": "HTTP push with batched writes",
+        "chat_subj": "metrics ingestion protocol",
+        "chat_pred": "uses"
+      }
+    },
+    {
+      "msg_id": "chat_0045",
+      "text": "Anyone else watch the game last night? Wild ending.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0046",
+      "text": "Fixing the espresso machine, brb. Pour-over stand-in.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0047",
+      "text": "My cat just walked across the keyboard, sorry for the mess.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0048",
+      "text": "Ordered too much pizza for the team lunch, surplus in the kitchen.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0049",
+      "text": "Anybody know a good barber near the Mission?",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0050",
+      "text": "Pretty windy today, our internet's been flaky.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0051",
+      "text": "lol",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0052",
+      "text": "brb",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0053",
+      "text": "yo",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0054",
+      "text": "thx",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0055",
+      "text": "ok",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0056",
+      "text": "haha",
+      "planted": "noise",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0057",
+      "text": "Quick aside on project Voltage \u2014 they're using Vault for secrets.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "project Voltage",
+        "chat_pred": "uses",
+        "chat_obj": "Vault"
+      }
+    },
+    {
+      "msg_id": "chat_0058",
+      "text": "For Voltage, the rollout target was end of Q1, not Q3.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 2,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "rollout target for Voltage",
+        "chat_pred": "should_not_be_set_to",
+        "chat_obj": "Q3"
+      }
+    },
+    {
+      "msg_id": "chat_0059",
+      "text": "Voltage went with InfluxDB instead. Different team, different call.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "project Voltage",
+        "chat_pred": "uses",
+        "chat_obj": "InfluxDB"
+      }
+    },
+    {
+      "msg_id": "chat_0060",
+      "text": "What about Photon 2.0 \u2014 does it use the same auth strategy?",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 0,
+      "evidence": {
+        "reason": "no claim extracted"
+      }
+    },
+    {
+      "msg_id": "chat_0061",
+      "text": "Heard Photon 2.0 is going to skip ArgoCD entirely.",
+      "planted": "unrelated",
+      "decision_id": null,
+      "predicted": "unrelated",
+      "n_claims": 1,
+      "evidence": {
+        "reason": "no authoritative claim about same subject+predicate",
+        "chat_subj": "Photon project",
+        "chat_pred": "uses",
+        "chat_obj": "ArgoCD"
+      }
+    }
+  ],
+  "n_total": 61
+}

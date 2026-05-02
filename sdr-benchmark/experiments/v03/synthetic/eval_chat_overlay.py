@@ -203,6 +203,12 @@ def main():
     base_ts = int(time.time() * 1000)
     conv_id = f"chat_overlay_eval_{base_ts}"
     rows: list[dict] = []
+    # Conversation context buffer so multi-turn pairs (utterances
+    # like "I think it's X" that need the prior turn for pronoun
+    # resolution) get evaluated under the same conditions as the
+    # live bot.
+    from collections import deque
+    ctx: deque[str] = deque(maxlen=6)
     for u in overlay:
         eid = f"chat_overlay_{u['msg_id']}"
         observed_at = base_ts + u["ts_offset_s"] * 1000
@@ -211,7 +217,8 @@ def main():
             s.run("""MATCH (e:Episode {episode_id:$eid})
                      OPTIONAL MATCH (e)-[:OBSERVED]->(c:Claim)
                      DETACH DELETE e, c""", eid=eid)
-        # Ingest as chat.
+        # Ingest as chat with conversation context for pronoun resolution.
+        prior_context = list(ctx)
         ingestor.ingest_episode(
             text=u["text"], source="chat_overlay",
             metadata={"speaker": u["speaker_id"],
@@ -219,7 +226,9 @@ def main():
             observed_at=observed_at,
             episode_id=eid, source_id=u["msg_id"],
             kind="chat", conversation_id=conv_id,
+            conversation_context=prior_context,
         )
+        ctx.append(u["text"])
         # Pull the chat claim(s) and run the naive classifier.
         with drv.session() as s:
             cs = s.run("""

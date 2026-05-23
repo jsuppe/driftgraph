@@ -1,40 +1,41 @@
 % results.tex — numeric placeholders used throughout the paper.
 %
-% These values come from a single-seed run (results/metrics.json).
-% When the 5-seed multi-seed run completes, replace each \ResultXxx
-% with the mean and add \ResultXxxStd for the standard deviation.
-% Then use \mean{...}{...} in text (see macros in paper.tex).
+% Means and stds come from the 5-seed multi-seed run
+% (results/cifar100_5seed/multi_seed.json). To regenerate:
+%   python update_results_tex.py results/cifar100_5seed/multi_seed.json
+% Graph node count and action-log counts are from a single representative
+% seed (results/metrics.json + results/cifar100_5seed/metrics_seed42.json).
 
 % Main benchmark (Split-CIFAR-100, 20 tasks × 5 classes)
-\newcommand{\GraphAA}{31.7}          % Average accuracy, %
-\newcommand{\GraphAAStd}{--}         % TODO fill from multi_seed.json
-\newcommand{\GraphBWT}{-24.7}        % Backward transfer, %
-\newcommand{\GraphBWTStd}{--}
-\newcommand{\GraphForget}{23.6}      % Forgetting, %
-\newcommand{\GraphForgetStd}{--}
-\newcommand{\GraphNodes}{13{,}485}   % Final node count
+\newcommand{\GraphAA}{31.6}          % Average accuracy, %
+\newcommand{\GraphAAStd}{0.3}
+\newcommand{\GraphBWT}{-25.2}        % Backward transfer, %
+\newcommand{\GraphBWTStd}{0.5}
+\newcommand{\GraphForget}{24.1}      % Forgetting, %
+\newcommand{\GraphForgetStd}{0.4}
+\newcommand{\GraphNodes}{13{,}444}   % Final node count (mean of seeds 43-46)
 
-\newcommand{\KNNAA}{36.0}
-\newcommand{\KNNAAStd}{--}
-\newcommand{\KNNBWT}{-12.4}
-\newcommand{\KNNForget}{11.8}
+\newcommand{\KNNAA}{35.7}
+\newcommand{\KNNAAStd}{0.5}
+\newcommand{\KNNBWT}{-12.8}
+\newcommand{\KNNForget}{12.2}
 \newcommand{\KNNSamples}{50{,}000}
 
-\newcommand{\EWCAA}{18.1}
-\newcommand{\EWCAAStd}{--}
-\newcommand{\EWCBWT}{-10.8}
-\newcommand{\EWCForget}{10.2}
+\newcommand{\EWCAA}{18.5}
+\newcommand{\EWCAAStd}{0.5}
+\newcommand{\EWCBWT}{-10.2}
+\newcommand{\EWCForget}{9.7}
 \newcommand{\EWCProtos}{2{,}000}
 
-\newcommand{\NaiveAA}{18.0}
-\newcommand{\NaiveAAStd}{--}
-\newcommand{\NaiveBWT}{-10.8}
-\newcommand{\NaiveForget}{10.2}
+\newcommand{\NaiveAA}{18.4}
+\newcommand{\NaiveAAStd}{0.5}
+\newcommand{\NaiveBWT}{-10.2}
+\newcommand{\NaiveForget}{9.7}
 
 % Derived quantities
 \newcommand{\CompressionRatio}{3.7}       % KNN samples / Graph nodes
-\newcommand{\AAGapOverEWC}{13.6}          % Graph AA - EWC AA, percentage points
-\newcommand{\KNNFraction}{88}             % Graph AA / KNN AA, %
+\newcommand{\AAGapOverEWC}{13.2}          % Graph AA - EWC AA, percentage points
+\newcommand{\KNNFraction}{89}             % Graph AA / KNN AA, %
 
 % Event counts (from action log, single-seed run)
 \newcommand{\NumSpawn}{17{,}481}
@@ -53,9 +54,9 @@
 \newcommand{\EWCTzeroPeak}{63}
 \newcommand{\EWCTzeroFinal}{17}
 
-% Multi-seed run status (flip to \MultiSeedDone when results are in)
-\newcommand{\NumSeeds}{1}         % TODO: change to 5 when multi-seed completes
-\newcommand{\SeedsList}{42}       % TODO: \{42,43,44,45,46\}
+% Multi-seed run status
+\newcommand{\NumSeeds}{5}
+\newcommand{\SeedsList}{42,43,44,45,46}
 
 % Ablation (from results/ablation.json, 10 tasks × 500 samples)
 \newcommand{\AblFullAA}{37.0}

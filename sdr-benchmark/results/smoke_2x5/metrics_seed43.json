@@ -1,0 +1,78 @@
+{
+  "SDR Graph Memory": {
+    "average_accuracy": 0.4795999999999999,
+    "backward_transfer": -0.124,
+    "average_forgetting": 0.0992,
+    "per_task_forgetting": [
+      0.276,
+      0.15999999999999998,
+      0.02799999999999997,
+      0.03200000000000003,
+      0.0
+    ],
+    "per_task_final": [
+      0.506,
+      0.448,
+      0.468,
+      0.482,
+      0.494
+    ]
+  },
+  "KNN (store-all)": {
+    "average_accuracy": 0.4808,
+    "backward_transfer": -0.12200000000000003,
+    "average_forgetting": 0.09760000000000002,
+    "per_task_forgetting": [
+      0.242,
+      0.14200000000000007,
+      0.057999999999999996,
+      0.04600000000000004,
+      0.0
+    ],
+    "per_task_final": [
+      0.522,
+      0.418,
+      0.44,
+      0.514,
+      0.51
+    ]
+  },
+  "EWC prototypes": {
+    "average_accuracy": 0.3416,
+    "backward_transfer": -0.1155,
+    "average_forgetting": 0.09240000000000001,
+    "per_task_forgetting": [
+      0.22799999999999998,
+      0.136,
+      0.064,
+      0.03400000000000003,
+      0.0
+    ],
+    "per_task_final": [
+      0.392,
+      0.256,
+      0.288,
+      0.37,
+      0.402
+    ]
+  },
+  "Naive (no protect)": {
+    "average_accuracy": 0.3428,
+    "backward_transfer": -0.11599999999999999,
+    "average_forgetting": 0.0928,
+    "per_task_forgetting": [
+      0.22999999999999998,
+      0.136,
+      0.064,
+      0.033999999999999975,
+      0.0
+    ],
+    "per_task_final": [
+      0.39,
+      0.258,
+      0.29,
+      0.374,
+      0.402
+    ]
+  }
+}

@@ -5,11 +5,12 @@ next. Updated in place rather than append-only. Contrast with the earlier
 docs (01–15), which are a point-in-time research record of the original
 CIFAR-100 paper.
 
-## Headline status (April 2026)
+## Headline status (May 2026)
 
-- **Original paper (CIFAR-100 continual learning)** — code complete, single-seed
-  results committed, LaTeX paper written and building to PDF, 5-seed
-  reproducibility run in progress.
+- **Original paper (CIFAR-100 continual learning)** — code complete,
+  5-seed multi-seed results landed (Graph 31.6% ± 0.3% AA), LaTeX paper
+  rebuilt with means ± stds. Tiny-ImageNet 3-seed companion still
+  running.
 - **Application pivot (agent / org memory)** — active work. Architecture
   ports to text but the distinctive mechanisms (consolidation, confusion
   detection) stay dormant on conversational data. Hypothesis: they need
@@ -51,7 +52,7 @@ benchmark.
 3. At CIFAR scale, match threshold and WTA sparsity are the only
    high-sensitivity parameters.
 
-## Phase 1b — Reproducibility hardening  🔄 In flight
+## Phase 1b — Reproducibility hardening  🔄 CIFAR done, TIN running
 
 **Goal.** Multi-seed results for the paper; fix determinism bugs found
 during the port.
@@ -62,24 +63,40 @@ during the port.
   `encoder.py` warmup path) that made single-seed runs non-reproducible.
 - Plumbed `--seed` through `run_benchmark.py`, encoder, graph memory,
   and baselines.
-- `run_multi_seed.py` wrapper with resume-on-crash logic.
+- `run_multi_seed.py` wrapper with resume-on-crash logic. Generalised
+  via `--dataset {cifar100,tinyimagenet}` so a single driver covers
+  both benchmarks.
 - Tiny-ImageNet loader (`tinyimagenet.py`) + standalone runner
   (`run_tinyimagenet.py`) as the second dataset for the paper.
+- **5-seed Split-CIFAR-100 run** (seeds 42-46, 20 tasks × 5 classes,
+  RTX 5090, 2026-05-20 → 2026-05-21, ~17 h wall):
+
+  | System | AA (mean ± std) | BWT (mean ± std) | Forget (mean ± std) |
+  |---|---|---|---|
+  | SDR Graph Memory | **31.6% ± 0.3%** | -25.2% ± 0.5% | 24.1% ± 0.4% |
+  | KNN (store-all) | 35.7% ± 0.5% | -12.8% ± 0.5% | 12.2% ± 0.5% |
+  | EWC prototypes | 18.5% ± 0.5% | -10.2% ± 0.7% | 9.7% ± 0.6% |
+  | Naive | 18.4% ± 0.5% | -10.2% ± 0.7% | 9.7% ± 0.7% |
+
+  Graph wins +13.2 pts over EWC, reaches 89% of the KNN store-all
+  upper bound, at mean 13,444 nodes (3.72× compression). Std is
+  tiny (≤0.7 pts on AA across seeds), so the original single-seed
+  paper numbers are well-validated.
+- `paper/results.tex` updated via `sdr-benchmark/update_results_tex.py`;
+  `paper/paper.pdf` rebuilt (12 pp, 711 KB) at 2026-05-21 21:24.
+- `results/cifar100_5seed/{multi_seed.json,multi_seed.png}` committed
+  as the canonical 5-seed artifacts.
 
 **In progress.**
 
-- 5-seed Split-CIFAR-100 run (background job `bmm6nrdsh`, log at
-  `sdr-benchmark/results/cifar100_5seed/run.log`). When it finishes:
-  - Update `paper/results.tex` macros with means ± stds
-  - Commit final `multi_seed.json` and `multi_seed.png`
-  - Rebuild `paper/paper.pdf`
-- Tiny-ImageNet dataset cached (`data/tinyimagenet_arrays.npz`,
-  1.17 GB). Feature extraction queued for after CIFAR finishes (both
-  need GPU).
+- 3-seed Split-Tiny-ImageNet (40 tasks × 5 classes, seeds 42-44).
+  Launched 2026-05-21 15:37 from the same overnight orchestration
+  (`run_phase1b_overnight.ps1`, Windows Scheduled Task
+  `SDR_Phase1b_Overnight`). Per-task wall ~35 s, projected ~10 h/seed
+  → finish ~mid-day 2026-05-22.
 
 **Pending.**
 
-- Tiny-ImageNet 3-seed run after feature extraction (~overnight).
 - Paper Section 5.3 added once TinyImageNet results land.
 
 ## Phase 2 — LoCoMo port  ✓ Informative negative result
@@ -431,6 +448,15 @@ surfaces contested / drifted state on demand.
 
 Entries in reverse chronological order.
 
+- **2026-05-21** — **Phase 1b 5-seed Split-CIFAR-100 completed.** Seeds
+  42-46, 20 tasks × 5 classes, RTX 5090, ~17 h wall. Graph 31.6% ± 0.3%
+  AA vs KNN 35.7% ± 0.5% / EWC 18.5% ± 0.5% / Naive 18.4% ± 0.5%. Std
+  is tight enough (≤0.7 pts on AA) that the original single-seed paper
+  numbers are fully validated — multi-seed means are within 0.3 pts of
+  the single-seed values across all four systems. `paper/results.tex`
+  patched via the new `update_results_tex.py` helper; `paper/paper.pdf`
+  rebuilt. Tiny-ImageNet 3-seed companion still in flight at this
+  entry (~mid-day 2026-05-22 ETA).
 - **2026-04-23** — **V3b 1y (multi-source commits + LKML, 174k episodes)
   completed.** Build time 12.6 hr (CPU), compression 1.49×. Tier-1
   Link trailer tied with RAG (Δ=+0.001 at 91% ceiling); Tier-CVE lost

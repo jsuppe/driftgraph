@@ -1,0 +1,59 @@
+name: Driftgraph auto-sync
+
+# Phase 6 of the Driftgraph chat-overlay prototype. When a markdown
+# file changes on main, this workflow runs the prototype's ingest
+# script (`ingest_sparkeye_repo.py`) on a self-hosted runner so the
+# project's Neo4j graph stays current with HEAD without manual
+# `/sync` from Discord.
+#
+# Setup is documented in the prototype repo at:
+#   product/discord_demo/docs/auto-sync.md
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.md"
+
+# Cancel an in-flight run if a new push lands first — the new run
+# will idempotently skip already-current sections, so re-running is
+# cheap and we avoid serializing pushes.
+concurrency:
+  group: driftgraph-ingest
+  cancel-in-progress: true
+
+jobs:
+  ingest:
+    name: Ingest into Driftgraph
+    runs-on: [self-hosted, windows, x64]
+    timeout-minutes: 30
+    steps:
+      - name: Run Driftgraph ingest
+        shell: pwsh
+        env:
+          DRIFTGRAPH_DISCORD_WEBHOOK: ${{ secrets.DRIFTGRAPH_DISCORD_WEBHOOK }}
+          GITHUB_SHA: ${{ github.sha }}
+        # The runner has the prototype repo cloned at a stable path.
+        # The ingest script is idempotent — already-current sections
+        # skip in milliseconds via episode_id. We don't compute a diff
+        # in the workflow because the script's idempotency makes
+        # full-runs cheap (most runs ingest 0–3 sections).
+        run: |
+          $repo = "<win-home>\Downloads\grag"
+          if (-not (Test-Path $repo)) {
+            Write-Error "Prototype repo not found at $repo. Re-clone or update workflow path."
+            exit 1
+          }
+          Set-Location $repo
+          $py = ".\sdr-benchmark\Scripts\python.exe"
+          if (-not (Test-Path $py)) {
+            Write-Error "Prototype venv python not found at $py. Did the venv move?"
+            exit 1
+          }
+          & $py product\discord_demo\ingest_sparkeye_repo.py `
+              --quiet `
+              --commit "$env:GITHUB_SHA" `
+              --summary-webhook "$env:DRIFTGRAPH_DISCORD_WEBHOOK"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }

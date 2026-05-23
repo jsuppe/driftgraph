@@ -116,12 +116,39 @@ VECTOR_INDEXES = [
             `vector.dimensions`: {EMB_DIM},
             `vector.similarity_function`: 'cosine'
         }} }}""",
+
+    # Phase 14 — edge rationale embeddings. Each :SUPERSEDES,
+    # :BECAUSE_OF, and :CONSIDERED edge can carry a `rationale_emb`
+    # vector property; these indexes power /rationale-search and
+    # the chain-of-thought enrichment in alert embeds.
+    f"""CREATE VECTOR INDEX supersedes_rationale_vec IF NOT EXISTS
+        FOR ()-[r:SUPERSEDES]-() ON r.rationale_emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+
+    f"""CREATE VECTOR INDEX because_of_rationale_vec IF NOT EXISTS
+        FOR ()-[r:BECAUSE_OF]-() ON r.rationale_emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
+
+    f"""CREATE VECTOR INDEX considered_rationale_vec IF NOT EXISTS
+        FOR ()-[r:CONSIDERED]-() ON r.rationale_emb
+        OPTIONS {{ indexConfig: {{
+            `vector.dimensions`: {EMB_DIM},
+            `vector.similarity_function`: 'cosine'
+        }} }}""",
 ]
 
 
-def init_schema(drv: Driver) -> None:
-    """Apply all DDL idempotently."""
-    with drv.session() as s:
+def init_schema(drv: Driver, database: str | None = None) -> None:
+    """Apply all DDL idempotently. ``database`` selects which Neo4j
+    database (Enterprise multi-DB) to apply DDL into; None uses the
+    driver's home database (Community-compatible)."""
+    with drv.session(database=database) as s:
         for stmt in CONSTRAINTS + INDEXES + VECTOR_INDEXES:
             s.run(stmt)
 
@@ -173,18 +200,18 @@ MERGE (ep)-[:IN_MEETING]->(m)
 """
 
 
-def reset_schema(drv: Driver) -> None:
+def reset_schema(drv: Driver, database: str | None = None) -> None:
     """Wipe ALL data (nodes + relationships) but keep DDL.
 
     For eval harness use only — never call in prod."""
-    with drv.session() as s:
+    with drv.session(database=database) as s:
         s.run("MATCH (n) DETACH DELETE n")
 
 
-def drop_all(drv: Driver) -> None:
+def drop_all(drv: Driver, database: str | None = None) -> None:
     """Wipe data AND drop all indexes/constraints. Used at start of a
     fresh eval run."""
-    with drv.session() as s:
+    with drv.session(database=database) as s:
         s.run("MATCH (n) DETACH DELETE n")
         for row in s.run("SHOW INDEXES YIELD name").data():
             try:

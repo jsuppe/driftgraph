@@ -1,0 +1,63 @@
+# Multi-project routing for the Driftgraph Discord bot.
+#
+# How this file is used: the bot resolves each Discord message to a
+# project by matching (guild_id, channel_id) against the entries
+# below. The matched project's `neo4j_database` is the database the
+# bot opens sessions against for that message. Unmatched messages
+# are dropped (logged as `unrouted`).
+#
+# Constraints (enforced at bot startup):
+#   * Every (guild, channel) pair maps to at most one project.
+#   * Every `neo4j_database` must already exist in Neo4j. Create
+#     with `CREATE DATABASE <name>` in cypher-shell against the
+#     `system` database. See `docs/neo4j-setup.md`.
+#
+# All IDs are strings because Discord IDs are 64-bit ints that
+# JavaScript-ish parsers truncate. Keep them quoted.
+#
+# See `docs/projects.md` for the full schema and rationale.
+
+projects:
+
+  # The original generic Driftgraph demo channel (kept for
+  # backward-compat with prior chat sessions). Only enabled if you
+  # set its guild + channel IDs below.
+  driftgraph_demo:
+    neo4j_database: driftgraph
+    guilds: []
+    channels: []
+    repo_manifest: null
+    notes: |
+      Generic catch-all for ad-hoc Driftgraph demos that don't belong
+      to a specific product. Empty guilds/channels = disabled until
+      filled in.
+
+  # SparkEye — voice-first wearable AI assistant for electricians.
+  # Repo: https://github.com/jsuppe/sparkeye
+  # Demo channel: #sparkeye-demo on the Magi server.
+  sparkeye:
+    neo4j_database: sparkeye
+    guilds:
+      - "1469443982424543446"      # Magi
+    channels:
+      - "1500016121586122915"      # #sparkeye-demo
+    repo_manifest: ../../sparkeye/ingest/manifest.yaml
+    github_repo: jsuppe/sparkeye   # Used by /decide to open ADR PRs.
+    decide_authors:
+      - klathzazt                  # Discord username (lowercase). Add more here as the team grows.
+    # Phase 13 — opt into the Loom warrants HTTP endpoint. Default
+    # for new projects is false. With this true AND a valid HMAC,
+    # Loom can POST validated warrants that ingest as kind="warrant".
+    loom_enabled: true
+    # Phase 13.5b — outbound webhook URL the bot fires drift / claim
+    # events to so Loom can keep a near-real-time local cache.
+    # Empty / commented = events not fired. Loom fills in its own
+    # handler URL when ready to consume.
+    # loom_drift_webhook: "http://127.0.0.1:<loom-port>/drift-events"
+    notes: |
+      Source of truth: jsuppe/sparkeye on GitHub. The repo's
+      `ingest/manifest.yaml` (to be added under that repo, not this
+      one) lists which markdown sections the GitHub Action ingests
+      into the `sparkeye` Neo4j database with `source="sparkeye_repo"`.
+      Chat in #sparkeye-demo ingests with `source="discord_chat"` and
+      drifts against repo claims.

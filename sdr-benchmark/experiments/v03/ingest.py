@@ -260,11 +260,16 @@ MATCH (oldc:Claim {claim_id: $old_claim_id})
 SET oldc.invalidated_at = $observed_at,
     oldc.valid_to = $observed_at,
     newc.supersedes_count = newc.supersedes_count + 1
-CREATE (newc)-[:SUPERSEDES {
+CREATE (newc)-[r:SUPERSEDES {
     contradiction_p: $contradiction_p,
     rationale: $rationale,
     detected_at: $observed_at
 }]->(oldc)
+// Phase 14 — embed the rationale so it's findable via vector
+// search. NULL when embedding wasn't computed (Ollama down or
+// empty rationale); back-fill recovers later.
+FOREACH (_ IN CASE WHEN $rationale_emb IS NULL THEN [] ELSE [1] END |
+    SET r.rationale_emb = $rationale_emb)
 RETURN newc.claim_id AS claim_id
 """
 
@@ -301,8 +306,14 @@ class Ingestor:
                  prior_lookback_k: int = 5,
                  episode_gate_min_score: float = 0.70,
                  episode_gate_topk: int = 3,
-                 episode_gate_winner_takes_all: bool = True):
+                 episode_gate_winner_takes_all: bool = True,
+                 database: str | None = None):
         self.driver = driver
+        # Per-instance Neo4j database for Enterprise multi-DB. None = use
+        # the driver's home database (Community-compatible default). The
+        # discord bot creates one Ingestor per project, each with its own
+        # database, so claims/episodes never cross project boundaries.
+        self.database = database
         self.embedder = embedder
         self.extractor = extractor
         self.conflict_judge = conflict_judge
@@ -343,6 +354,317 @@ class Ingestor:
             "judge_seconds": 0.0,
         }
 
+    def session(self):
+        """Open a session against this Ingestor's configured database.
+        Wraps ``driver.session(database=...)`` so callers (including
+        the Discord bot's alert query) don't need to know whether
+        we're on Enterprise multi-DB or Community."""
+        return self.driver.session(database=self.database)
+
+    def _embed_rationale(self, text: str) -> Optional[list[float]]:
+        """Phase 14 — embed an edge rationale string for vector
+        search. Returns None when the text is empty or embedding
+        fails (Ollama down, etc.); the back-fill script picks up
+        edges with NULL rationale_emb later. Best-effort by design
+        — we never block an edge write on a successful embedding."""
+        text = (text or "").strip()
+        if not text:
+            return None
+        try:
+            return self.embedder.embed(text)
+        except Exception:
+            import logging as _logging
+            _logging.getLogger("driftgraph").exception(
+                "rationale embed failed; storing NULL — back-fill "
+                "will recover"
+            )
+            return None
+
+    def preview_conflicts(
+        self,
+        *,
+        text: str,
+        kind: str = "authoritative",
+        conversation_id: Optional[str] = None,
+    ) -> list[dict]:
+        """Read-only conflict preview. Extracts claims from ``text``,
+        resolves them against EXISTING canonicalized entities and
+        predicates (creating none), runs ``FIND_PRIOR_CLAIMS`` for
+        each, and asks the conflict judge whether each prior is
+        superseded — but writes NOTHING. Used by ``/decide`` to gate
+        a chat-driven authoritative write before we open a PR.
+
+        Returns a list of conflict records, each shaped:
+            {"new_claim":   {subject, predicate, object, polarity},
+             "old_claim":   {subject_text, predicate_text,
+                             object_text, polarity, observed_at,
+                             claim_id, source, metadata, episode_id},
+             "verdict":     {supersedes, contradiction_p, rationale}}
+
+        If the new claim's subject entity OR canonicalized predicate
+        doesn't already exist in the graph, no prior CAN match — we
+        skip that claim. (A brand-new topic by definition can't
+        contradict prior state.)
+
+        If ``self.conflict_judge`` is None, returns []."""
+        if self.conflict_judge is None:
+            return []
+        text = (text or "").strip()
+        if not text:
+            return []
+        claims = self.extractor.extract(text)
+        if not claims:
+            return []
+
+        # Embed each claim's S/P/O. We need these to call the entity
+        # and predicate vector indexes (read-only).
+        for c in claims:
+            c["subject_emb"] = self.embedder.embed(c["subject"])
+            c["predicate_emb"] = self.embedder.embed(c["predicate"])
+            c["object_emb"] = (self.embedder.embed(c["object"])
+                               if c.get("object") else None)
+
+        conflicts: list[dict] = []
+        with self.session() as sess:
+            for c in claims:
+                # Read-only entity + predicate resolution. Returns None
+                # if no existing node matches above tau, in which case
+                # there's nothing prior to conflict with.
+                entity_rec = sess.run(
+                    RESOLVE_ENTITY,
+                    emb=c["subject_emb"],
+                    tau=self.entity_tau,
+                ).single()
+                pred_rec = sess.run(
+                    RESOLVE_PRED,
+                    emb=c["predicate_emb"],
+                    tau=self.pred_tau,
+                ).single()
+                if entity_rec is None or pred_rec is None:
+                    continue
+                subj_id = entity_rec["entity_id"]
+                pred_id = pred_rec["predicate_id"]
+
+                priors = sess.run(
+                    FIND_PRIOR_CLAIMS,
+                    subject_entity_id=subj_id,
+                    predicate_id=pred_id,
+                    # No claim_id to exclude — we haven't written one.
+                    exclude_claim_id="__preview__",
+                    k=self.prior_lookback_k,
+                    kind=kind,
+                    conversation_id=conversation_id,
+                ).data()
+                # Decorate each prior with its episode's source +
+                # metadata so the caller (the bot's /decide handler)
+                # can cite the origin in the conflict-block message.
+                if priors:
+                    decorated = sess.run(
+                        """
+                        UNWIND $cids AS cid
+                        MATCH (ep:Episode)-[:OBSERVED]->(c:Claim {claim_id: cid})
+                        RETURN c.claim_id AS claim_id,
+                               ep.episode_id AS episode_id,
+                               ep.source AS source,
+                               ep.metadata AS metadata
+                        """,
+                        cids=[p["claim_id"] for p in priors],
+                    ).data()
+                    by_cid = {d["claim_id"]: d for d in decorated}
+                    for p in priors:
+                        d = by_cid.get(p["claim_id"], {})
+                        p["_episode_id"] = d.get("episode_id")
+                        p["_source"] = d.get("source")
+                        p["_metadata"] = d.get("metadata")
+
+                for p in priors:
+                    # Same trivial-paraphrase pre-check that
+                    # ingest_episode does: if the new object is a
+                    # case-insensitive substring of the prior (or
+                    # vice versa) AND polarity matches, it's a
+                    # restatement, not a conflict.
+                    new_obj = (c.get("object") or "").strip().lower()
+                    old_obj = (p.get("object_text") or "").strip().lower()
+                    if (new_obj and old_obj
+                            and (new_obj in old_obj or old_obj in new_obj)
+                            and c["polarity"] == p.get("polarity",
+                                                       "positive")):
+                        continue
+                    verdict = self.conflict_judge.judge(
+                        premise_subject=p["subject_text"],
+                        premise_predicate=p["predicate_text"],
+                        premise_object=p["object_text"],
+                        premise_polarity=p.get("polarity", "positive"),
+                        hypothesis_subject=c["subject"],
+                        hypothesis_predicate=c["predicate"],
+                        hypothesis_object=c.get("object", ""),
+                        hypothesis_polarity=c["polarity"],
+                        premise_text=None,
+                        hypothesis_text=text,
+                    )
+                    if verdict.get("supersedes"):
+                        conflicts.append({
+                            "new_claim": {
+                                "subject": c["subject"],
+                                "predicate": c["predicate"],
+                                "object": c.get("object", ""),
+                                "polarity": c["polarity"],
+                            },
+                            "old_claim": {
+                                "subject_text": p["subject_text"],
+                                "predicate_text": p["predicate_text"],
+                                "object_text": p["object_text"],
+                                "polarity": p.get("polarity"),
+                                "observed_at": p.get("observed_at"),
+                                "claim_id": p.get("claim_id"),
+                                "episode_id": p.get("_episode_id"),
+                                "source": p.get("_source"),
+                                "metadata": p.get("_metadata"),
+                            },
+                            "verdict": {
+                                "supersedes": True,
+                                "contradiction_p": verdict.get(
+                                    "contradiction_p", 1.0),
+                                "rationale": verdict.get("rationale", ""),
+                            },
+                        })
+        return conflicts
+
+    # ────────────────────────────────────────────────────────────
+    #  Phase 9 — write justification edges (BECAUSE_OF / CONSIDERED)
+    # ────────────────────────────────────────────────────────────
+
+    def write_justifications(
+        self,
+        *,
+        claims_with_ids: list[tuple[str, dict]],
+        justifications: list[dict],
+        source_episode_id: str,
+        observed_at: int,
+        kind: str = "authoritative",
+    ) -> dict:
+        """For each justification (extracted from the source text),
+        resolve its target Claim in the existing graph and MERGE a
+        BECAUSE_OF or CONSIDERED edge from the source claim to the
+        target. Read-only resolution (creates no entities/predicates).
+        Skips justifications whose target can't be resolved against
+        existing canonicalized state — those are dropped (with a log
+        line) since a brand-new dependency target by definition can't
+        be a prior fact yet.
+
+        ``claims_with_ids`` is the per-source-claim mapping
+        ``[(claim_id, claim_dict), ...]``. The justification's
+        ``from_claim_idx`` is an index into this list.
+
+        Returns counts: ``{"resolved": N, "dropped_unresolved": M,
+                           "edges_written": K}``."""
+        if not justifications:
+            return {"resolved": 0, "dropped_unresolved": 0,
+                    "edges_written": 0}
+        # Embed the targets up front so the in-session loop is mostly
+        # cheap reads.
+        for j in justifications:
+            j["_target_subj_emb"] = self.embedder.embed(
+                j["target_subject"]
+            )
+            j["_target_pred_emb"] = self.embedder.embed(
+                j["target_predicate"]
+            )
+        n_resolved = 0
+        n_dropped = 0
+        n_edges = 0
+        with self.session() as sess:
+            for j in justifications:
+                idx = j["from_claim_idx"]
+                if not (0 <= idx < len(claims_with_ids)):
+                    n_dropped += 1
+                    continue
+                source_claim_id, _src = claims_with_ids[idx]
+
+                # Resolve the target's entity + predicate (read-only).
+                ent_rec = sess.run(
+                    RESOLVE_ENTITY,
+                    emb=j["_target_subj_emb"],
+                    tau=self.entity_tau,
+                ).single()
+                pred_rec = sess.run(
+                    RESOLVE_PRED,
+                    emb=j["_target_pred_emb"],
+                    tau=self.pred_tau,
+                ).single()
+                if ent_rec is None or pred_rec is None:
+                    n_dropped += 1
+                    continue
+                tgt_subj_id = ent_rec["entity_id"]
+                tgt_pred_id = pred_rec["predicate_id"]
+
+                # Find the matching live Claim. We use the existing
+                # FIND_PRIOR_CLAIMS query; it filters by entity_id +
+                # predicate_id + kind, which matches our needs.
+                priors = sess.run(
+                    FIND_PRIOR_CLAIMS,
+                    subject_entity_id=tgt_subj_id,
+                    predicate_id=tgt_pred_id,
+                    exclude_claim_id=source_claim_id,
+                    k=3,
+                    kind=kind,
+                    conversation_id=None,
+                ).data()
+                if not priors:
+                    n_dropped += 1
+                    continue
+                # Pick the prior whose object_text most closely matches
+                # the target_object the LLM emitted. Falls back to the
+                # most recent prior if no clear match.
+                tgt_obj = (j["target_object"] or "").strip().lower()
+                target_claim = priors[0]
+                if tgt_obj:
+                    for p in priors:
+                        if (p.get("object_text") or "").strip().lower() == tgt_obj:
+                            target_claim = p
+                            break
+                target_claim_id = target_claim["claim_id"]
+                # Skip self-supersession-like cases (justification of
+                # a claim by itself — shouldn't happen but defensive).
+                if target_claim_id == source_claim_id:
+                    n_dropped += 1
+                    continue
+                n_resolved += 1
+
+                # MERGE so re-ingest of the same source episode is
+                # idempotent (back-fill safety).
+                rel_type = ("BECAUSE_OF" if j["kind"] == "because_of"
+                            else "CONSIDERED")
+                _rj = j["rationale"][:500]
+                sess.run(
+                    f"""
+                    MATCH (src:Claim {{claim_id: $src_id}})
+                    MATCH (tgt:Claim {{claim_id: $tgt_id}})
+                    MERGE (src)-[r:{rel_type}]->(tgt)
+                    ON CREATE SET r.rationale = $rationale,
+                                  r.confidence = $confidence,
+                                  r.extracted_from_episode_id = $episode_id,
+                                  r.detected_at = $observed_at
+                    // Phase 14 — embed rationale for vector search.
+                    FOREACH (_ IN CASE WHEN $rationale_emb IS NULL
+                                       THEN [] ELSE [1] END |
+                        SET r.rationale_emb = $rationale_emb)
+                    """,
+                    src_id=source_claim_id,
+                    tgt_id=target_claim_id,
+                    rationale=_rj,
+                    rationale_emb=self._embed_rationale(_rj),
+                    confidence=j["confidence"],
+                    episode_id=source_episode_id,
+                    observed_at=observed_at,
+                )
+                n_edges += 1
+        return {
+            "resolved": n_resolved,
+            "dropped_unresolved": n_dropped,
+            "edges_written": n_edges,
+        }
+
     def _resolve_or_create_entity(self, sess, *, text: str, emb: list[float],
                                   observed_at: int) -> tuple[str, bool]:
         """Returns (entity_id, was_reused). Strict cosine match
@@ -375,7 +697,8 @@ class Ingestor:
                        source_id: Optional[str] = None,
                        kind: Optional[str] = None,
                        conversation_id: Optional[str] = None,
-                       conversation_context: Optional[list[str]] = None
+                       conversation_context: Optional[list[str]] = None,
+                       validator_metadata: Optional[dict] = None,
                        ) -> IngestResult:
         """
         Ingest a single observation as an Episode.
@@ -417,11 +740,17 @@ class Ingestor:
         text_emb = self.embedder.embed(text or "")
         self.stats["embed_seconds"] += time.time() - t
 
-        # 1. Extract. For chat-kind episodes, supply the conversation
-        # context (prior messages in the same thread) so the LLM can
-        # resolve pronouns and accumulate multi-turn claims.
+        # 1. Extract. Phase 9: prefer the grounding-aware extractor
+        # which returns (claims, justifications) in one LLM call. Falls
+        # back to the legacy single-output extractor for older
+        # extractor implementations.
         t = time.time()
-        if conversation_context and hasattr(self.extractor, "extract_with_context"):
+        justifications: list[dict] = []
+        if hasattr(self.extractor, "extract_with_grounding"):
+            claims, justifications = self.extractor.extract_with_grounding(
+                text, prior=(conversation_context or None),
+            )
+        elif conversation_context and hasattr(self.extractor, "extract_with_context"):
             claims = self.extractor.extract_with_context(
                 text, prior=conversation_context)
         else:
@@ -448,7 +777,7 @@ class Ingestor:
         # 3. Resolve / create entities + predicates, write episode + claim
         # nodes. Done in a single session (one tx per claim for clarity).
         t_neo = time.time()
-        with self.driver.session() as sess:
+        with self.session() as sess:
             sess.run(CREATE_EPISODE, episode_id=episode_id,
                      source_id=source_id,
                      text=text,
@@ -503,6 +832,31 @@ class Ingestor:
 
                 claim_ids.append(claim_id)
                 self.stats["claims"] += 1
+
+                # Phase 13 — Loom validator metadata. When provided,
+                # tag each newly-created Claim with validator_id and
+                # validator_score so /quality (logically_complete
+                # dimension), /why (renders "via Toulmin@v1, 0.84"),
+                # and /warrants (filters to validator-tagged Claims)
+                # can surface the audit trail.
+                if validator_metadata:
+                    sess.run(
+                        """
+                        MATCH (c:Claim {claim_id: $cid})
+                        SET c.validator_id = $vid,
+                            c.validator_score = $vscore,
+                            c.validation_metadata = $vmeta
+                        """,
+                        cid=claim_id,
+                        vid=validator_metadata.get("validator_id", ""),
+                        vscore=float(validator_metadata.get(
+                            "validator_score", 0.0)),
+                        vmeta=json.dumps(
+                            validator_metadata.get(
+                                "validator_metadata", {}),
+                            default=str,
+                        ),
+                    )
 
                 # 4. Conflict detection: find prior live claims about the
                 # same entity with same canonical predicate; if judge
@@ -570,16 +924,59 @@ class Ingestor:
                         )
                         self.stats["judge_seconds"] += time.time() - t_j
                         if verdict.get("supersedes"):
+                            _r = verdict.get("rationale", "")[:500]
                             sess.run(SUPERSEDE,
                                      new_claim_id=claim_id,
                                      old_claim_id=p["claim_id"],
                                      contradiction_p=verdict.get(
                                          "contradiction_p", 1.0),
-                                     rationale=verdict.get(
-                                         "rationale", "")[:500],
+                                     rationale=_r,
+                                     rationale_emb=self._embed_rationale(_r),
                                      observed_at=observed_at)
                             superseded.append((claim_id, p["claim_id"]))
                             self.stats["supersedes_edges"] += 1
+
+        # 4.4 Phase 9 — write justification edges (BECAUSE_OF /
+        # CONSIDERED) for any grounding the extractor surfaced. Read-
+        # only target resolution; nothing is created. Targets that
+        # don't already exist in the graph are dropped silently
+        # (logged in stats).
+        if justifications:
+            try:
+                # claim_ids and the input `claims` list are 1:1 — every
+                # successfully-extracted claim got a claim_id in the
+                # write loop above. Pair them for the writer.
+                pairs = list(zip(claim_ids, claims))
+                jstats = self.write_justifications(
+                    claims_with_ids=pairs,
+                    justifications=justifications,
+                    source_episode_id=episode_id,
+                    observed_at=observed_at,
+                    kind=kind,
+                )
+                self.stats.setdefault(
+                    "justifications_extracted", 0
+                )
+                self.stats.setdefault(
+                    "justifications_resolved", 0
+                )
+                self.stats.setdefault(
+                    "justifications_dropped", 0
+                )
+                self.stats.setdefault(
+                    "justification_edges_written", 0
+                )
+                self.stats["justifications_extracted"] += len(justifications)
+                self.stats["justifications_resolved"] += jstats["resolved"]
+                self.stats["justifications_dropped"] += jstats["dropped_unresolved"]
+                self.stats["justification_edges_written"] += jstats["edges_written"]
+            except Exception:
+                # Justifications are best-effort — never block the
+                # primary ingest path on them.
+                import logging as _logging
+                _logging.getLogger("driftgraph").exception(
+                    "write_justifications failed; skipping"
+                )
 
         # 4.5 Domain adapter (optional). Parse explicit revert
         # references from the episode text and resolve them to existing
@@ -604,7 +1001,7 @@ class Ingestor:
                 prefixes = self.domain_adapter.parse_revert_targets(text or "")
             self.stats["trailer_targets_parsed"] += len(prefixes)
             if prefixes:
-                with self.driver.session() as sess:
+                with self.session() as sess:
                     for prefix in prefixes:
                         rows = sess.run(
                             LOOKUP_BY_SOURCE_ID_PREFIX,
@@ -651,7 +1048,7 @@ class Ingestor:
         # don't double-write or waste LLM calls on them.
         gate_candidates_log: list[dict] = []
         if self.episode_judge is not None:
-            with self.driver.session() as sess:
+            with self.session() as sess:
                 if self.sdr_gate is not None:
                     # SDR-overlap path. Returns (episode_id, overlap)
                     # tuples; we re-fetch the text from Neo4j by id
@@ -773,14 +1170,15 @@ class Ingestor:
                             # We need this new claim's id; claim_ids
                             # is parallel to new_subject_ids by index.
                             new_cid = claim_ids[new_idx]
+                            _r2 = ("episode_gate: " + verdict.get(
+                                "rationale", ""))[:500]
                             sess.run(SUPERSEDE,
                                      new_claim_id=new_cid,
                                      old_claim_id=pc["claim_id"],
                                      contradiction_p=verdict.get(
                                          "contradiction_p", 1.0),
-                                     rationale=("episode_gate: "
-                                                + verdict.get(
-                                                    "rationale", ""))[:500],
+                                     rationale=_r2,
+                                     rationale_emb=self._embed_rationale(_r2),
                                      observed_at=observed_at)
                             superseded.append((new_cid, pc["claim_id"]))
                             self.stats["supersedes_edges"] += 1

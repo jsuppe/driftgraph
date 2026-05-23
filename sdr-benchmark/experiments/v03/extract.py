@@ -111,6 +111,89 @@ OBSERVATION:
 JSON:"""
 
 
+EXTRACTION_GROUNDING_PROMPT = """You are a careful information-extraction system. Read the OBSERVATION below and produce a JSON object describing both the (subject, predicate, object) claims AND the foundational dependencies between those claims and any prior facts they rest on.
+
+Output shape (return ONLY this JSON object, no prose):
+
+{{
+  "claims": [
+    {{"subject": "...", "predicate": "...", "object": "...",
+      "polarity": "positive" | "negative",
+      "confidence": 0.0-1.0}}
+  ],
+  "justifications": [
+    {{"from_claim_idx": <int — index into the claims array above>,
+      "kind": "because_of" | "considered",
+      "target_subject": "...", "target_predicate": "...",
+      "target_object": "...",
+      "rationale": "<one short sentence on why this grounding>",
+      "confidence": 0.0-1.0}}
+  ]
+}}
+
+Rules for `claims`:
+
+- Same as before: each claim is one specific attribute, state, action, or relationship. Subject is the topic, object is the value.
+- Use short snake_case predicates: "uses", "depends_on", "is_set_to", "introduces", "removes".
+- Set polarity="negative" only when the observation explicitly says NOT.
+- Skip vague boilerplate, signoffs, dates.
+
+Rules for `justifications`:
+
+- A justification expresses "this CLAIM was decided because of THIS PRIOR FACT" or "we picked CLAIM and considered THIS REJECTED ALTERNATIVE."
+- Use kind="because_of" for foundational dependencies — when the claim is grounded in a prior fact and would change if the prior fact changed. Triggers: "given that", "since X", "because X is", "follows from", "in light of", "X is non-negotiable so we picked Y", "we rely on X being".
+- Use kind="considered" for explicit alternatives that were weighed and rejected. Triggers: "considered X but went with Y", "rejected X because", "X was ruled out".
+- Skip causal-but-NOT-foundational language: "we waited because we were tired" is causal, but tiredness isn't a project fact — DO NOT emit a justification.
+- Skip shallow restatements: if the rationale just rephrases the claim itself, don't emit a justification.
+- target_subject / target_predicate / target_object describe the prior fact being depended on. Be specific — use the same names a separate (S, P, O) extraction would have produced for that prior fact.
+- from_claim_idx is the 0-based index into the claims array of the claim that depends on this prior fact.
+- rationale is a one-sentence gloss of WHY this grounding holds — captured for human review on graph queries.
+
+Examples:
+
+OBSERVATION: "Given that the safety watchdog is deferred to v2, our POC v1 only needs the ask-anything path. Considered adding always-on hazard detection but ruled it out because false-positive risk would erode trust."
+
+OUTPUT:
+{{
+  "claims": [
+    {{"subject": "POC v1 scope", "predicate": "uses", "object": "ask-anything path only", "polarity": "positive", "confidence": 0.9}},
+    {{"subject": "always-on hazard detection", "predicate": "is_in_scope_for", "object": "POC v1", "polarity": "negative", "confidence": 0.9}}
+  ],
+  "justifications": [
+    {{"from_claim_idx": 0, "kind": "because_of",
+      "target_subject": "safety watchdog", "target_predicate": "is_set_to", "target_object": "deferred to v2",
+      "rationale": "POC v1 scope follows from the watchdog being deferred",
+      "confidence": 0.9}},
+    {{"from_claim_idx": 1, "kind": "considered",
+      "target_subject": "always-on hazard detection", "target_predicate": "is_set_to", "target_object": "active",
+      "rationale": "ruled out due to false-positive risk eroding trust",
+      "confidence": 0.85}}
+  ]
+}}
+
+OBSERVATION: "Our deployment tool is Helm."
+
+OUTPUT:
+{{
+  "claims": [
+    {{"subject": "deployment tool", "predicate": "uses", "object": "Helm", "polarity": "positive", "confidence": 0.95}}
+  ],
+  "justifications": []
+}}
+
+OBSERVATION: "Just hanging out, lol."
+
+OUTPUT:
+{{ "claims": [], "justifications": [] }}
+
+{context}OBSERVATION:
+\"\"\"
+{text}
+\"\"\"
+
+JSON OBJECT:"""
+
+
 _JSON_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 
 
@@ -163,6 +246,37 @@ def _first_json_array(s: str) -> Optional[str]:
         elif ch == "[":
             depth += 1
         elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return s[start:i + 1]
+    return None
+
+
+def _first_json_object(s: str) -> Optional[str]:
+    """Return the first balanced JSON object substring of `s`. Used by
+    the grounding-aware extractor whose output is a dict, not an array."""
+    s = _strip_fences(s)
+    start = s.find("{")
+    if start < 0:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(s)):
+        ch = s[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
             depth -= 1
             if depth == 0:
                 return s[start:i + 1]
@@ -343,5 +457,172 @@ class ClaimExtractor:
                 "subject": s, "predicate": p, "object": o,
                 "confidence": max(0.0, min(1.0, conf)),
                 "polarity": polarity,
+            })
+        return out
+
+    # ────────────────────────────────────────────────────────────
+    #  Phase 9 — grounding-aware extraction
+    # ────────────────────────────────────────────────────────────
+    #
+    # ``extract_with_grounding`` returns BOTH claims and justification
+    # triples in a single LLM call. The justifications populate
+    # BECAUSE_OF and CONSIDERED edges between Claim nodes when the
+    # ingest path resolves them.
+    #
+    # The output JSON object shape:
+    #   {
+    #     "claims": [{subject, predicate, object, polarity, confidence}, ...],
+    #     "justifications": [
+    #       {
+    #         "from_claim_idx": <int — index into claims list>,
+    #         "kind": "because_of" | "considered",
+    #         "target_subject": <str>,
+    #         "target_predicate": <str>,
+    #         "target_object": <str>,
+    #         "rationale": <str — short explanation>,
+    #         "confidence": <float 0-1>
+    #       },
+    #       ...
+    #     ]
+    #   }
+    #
+    # We emit only foundational grounding ("X follows from Y") and
+    # explicit alternative-rejection ("considered Z, picked X
+    # because…"). Causal-but-not-foundational language ("we waited
+    # because we were tired") is excluded by the prompt rules.
+
+    def extract_with_grounding(
+        self, text: str,
+        prior: Optional[list[str]] = None,
+    ) -> tuple[list[dict], list[dict]]:
+        """Single LLM call returning (claims, justifications).
+
+        ``prior`` is optional conversation context for pronoun
+        resolution (same role as in ``extract_with_context``).
+
+        Both lists are validated: only justifications whose
+        ``from_claim_idx`` is in range AND whose target has all three
+        of (subject, predicate, object) survive."""
+        if not text or not text.strip():
+            return [], []
+        # Build the prompt with optional prior-turns context.
+        if prior:
+            ctx_block = "\n".join(f"  - {p}" for p in prior[-6:] if p)
+            ctx_str = (
+                "PRIOR TURNS in the same conversation (oldest first; "
+                "use only to resolve pronouns and references in the "
+                "OBSERVATION below — do NOT extract claims from them):\n"
+                f"{ctx_block}\n\n"
+            )
+        else:
+            ctx_str = ""
+        prompt = EXTRACTION_GROUNDING_PROMPT.format(
+            context=ctx_str,
+            text=(text or "")[:self.max_text],
+        )
+        try:
+            raw = self._call(prompt)
+        except Exception:
+            return [], []
+        return self._parse_grounding_or_empty(raw)
+
+    def _parse_grounding_or_empty(
+        self, raw: str
+    ) -> tuple[list[dict], list[dict]]:
+        """Parse the dict-shaped grounding output. On parse failure,
+        fall back to attempting array-only parsing (in case the model
+        ignored the grounding format and returned a bare claims
+        array). Returns (claims, justifications)."""
+        # First try the dict shape.
+        obj_str = _first_json_object(raw)
+        data = None
+        if obj_str:
+            try:
+                data = json.loads(obj_str)
+            except json.JSONDecodeError:
+                data = None
+        if isinstance(data, dict) and "claims" in data:
+            claims_raw = data.get("claims") or []
+            justs_raw = data.get("justifications") or []
+            if isinstance(claims_raw, list):
+                claims = self._sanitize_claims(claims_raw)
+            else:
+                claims = []
+            if isinstance(justs_raw, list):
+                justifications = self._sanitize_justifications(
+                    justs_raw, n_claims=len(claims),
+                )
+            else:
+                justifications = []
+            return claims, justifications
+        # Fallback: model emitted a bare array. Treat as claims-only.
+        self.parse_failures += 1
+        return self._parse_or_empty(raw), []
+
+    def _sanitize_claims(self, raw_list: list) -> list[dict]:
+        """Same shape-validation as _parse_or_empty's inner loop."""
+        out: list[dict] = []
+        for d in raw_list:
+            if not isinstance(d, dict):
+                continue
+            s = _coerce_str(d.get("subject"))
+            p = self._normalize_predicate(
+                _coerce_str(d.get("predicate"))
+            )
+            o = _coerce_str(d.get("object"))
+            if not (s and p):
+                continue
+            try:
+                conf = float(d.get("confidence", 0.5))
+            except (TypeError, ValueError):
+                conf = 0.5
+            polarity = (d.get("polarity") or "positive").lower()
+            polarity = "negative" if polarity == "negative" else "positive"
+            out.append({
+                "subject": s, "predicate": p, "object": o,
+                "confidence": max(0.0, min(1.0, conf)),
+                "polarity": polarity,
+            })
+        return out
+
+    def _sanitize_justifications(
+        self, raw_list: list, *, n_claims: int,
+    ) -> list[dict]:
+        """Validate each justification dict. Drop entries with
+        out-of-range from_claim_idx, missing target fields, or
+        unknown kind. Confidence defaults to 0.5; rationale to ''."""
+        out: list[dict] = []
+        for d in raw_list:
+            if not isinstance(d, dict):
+                continue
+            try:
+                idx = int(d.get("from_claim_idx", -1))
+            except (TypeError, ValueError):
+                continue
+            if not (0 <= idx < n_claims):
+                continue
+            kind = (d.get("kind") or "").strip().lower()
+            if kind not in ("because_of", "considered"):
+                continue
+            tsubj = _coerce_str(d.get("target_subject"))
+            tpred = self._normalize_predicate(
+                _coerce_str(d.get("target_predicate"))
+            )
+            tobj = _coerce_str(d.get("target_object"))
+            if not (tsubj and tpred):
+                continue
+            try:
+                conf = float(d.get("confidence", 0.5))
+            except (TypeError, ValueError):
+                conf = 0.5
+            rationale = _coerce_str(d.get("rationale"))[:300]
+            out.append({
+                "from_claim_idx": idx,
+                "kind": kind,
+                "target_subject": tsubj,
+                "target_predicate": tpred,
+                "target_object": tobj,
+                "rationale": rationale,
+                "confidence": max(0.0, min(1.0, conf)),
             })
         return out

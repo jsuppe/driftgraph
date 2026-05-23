@@ -8,10 +8,25 @@ This is the v0.3 MVP scaffold for option 1 of the Discord integration
 plan: bot account is borrowed from OpenClaw (`caspar`), but the
 runtime is a separate Python process that does NOT touch OpenClaw.
 
+## Multi-project mode (current)
+
+The bot watches multiple project graphs from a single process. Each
+Discord channel is mapped to a project, and each project gets its
+own Neo4j database so claims don't cross-pollute. The mapping lives
+in `projects.yaml`; the per-database design is in
+`docs/projects.md`; how to install / start Neo4j Enterprise and
+create the per-project databases is in `docs/neo4j-setup.md`.
+
+Read those two `docs/` files first if you're setting up a new
+machine — the rest of this README assumes Neo4j is up and the
+project databases exist.
+
 ## Prerequisites
 
-- Neo4j 5 running at `bolt://localhost:7687` with the v0.3 schema
-  bootstrapped (see `sdr-benchmark/experiments/v03/`).
+- Neo4j **Enterprise** 5.26 running at `bolt://localhost:7687` with
+  one database per project created (see `docs/neo4j-setup.md`).
+  The v0.3 schema is bootstrapped lazily on first ingest by
+  `init_schema(drv)` — no manual DDL beyond `CREATE DATABASE`.
 - Ollama running locally with `llama3.1:8b` and `mxbai-embed-large`
   pulled.
 - Python venv at `sdr-benchmark/` with the v0.3 modules installed,

@@ -27,7 +27,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-from run_benchmark import run_benchmark
 from metrics import compute_metrics
 
 
@@ -105,9 +104,14 @@ def plot_aggregated(agg: dict, out_path: Path):
 
 
 def main(args):
+    if args.dataset == "tinyimagenet":
+        from run_tinyimagenet import run_benchmark
+    else:
+        from run_benchmark import run_benchmark
+
     seeds = args.seeds if args.seeds else list(range(42, 42 + args.n_seeds))
     print(f"\n{'#'*78}")
-    print(f"# Multi-seed run: {len(seeds)} seeds = {seeds}")
+    print(f"# Multi-seed run ({args.dataset}): {len(seeds)} seeds = {seeds}")
     print(f"# tasks={args.tasks or 'all'}  samples={args.samples or 'all'}  "
           f"contrastive={args.contrastive}")
     print(f"{'#'*78}\n")
@@ -149,7 +153,7 @@ def main(args):
                 tag_seed=True,
                 no_plot=True,
             )
-            acc_matrices = run_benchmark(run_args)
+            acc_matrices = run_benchmark(run_args)  # noqa: F821
             wall_times[seed] = time.time() - t0
 
         for sys_name, mat in acc_matrices.items():
@@ -179,7 +183,10 @@ def main(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Multi-seed CIFAR-100 benchmark")
+    parser = argparse.ArgumentParser(description="Multi-seed CL benchmark (CIFAR-100 or Tiny-ImageNet)")
+    parser.add_argument("--dataset", choices=["cifar100", "tinyimagenet"],
+                        default="cifar100",
+                        help="Which dataset to run (default: cifar100)")
     parser.add_argument("--seeds", type=int, nargs="+", default=None,
                         help="Explicit seed list, e.g. --seeds 42 43 44")
     parser.add_argument("--n-seeds", type=int, default=3,

@@ -33,7 +33,10 @@ sdr-benchmark/data/
 #  Per-seed result dumps (aggregated results are kept)
 # ─────────────────────────────────────────────────────────────────
 sdr-benchmark/results/cifar100_5seed/
+sdr-benchmark/results/cifar100_repro/
 sdr-benchmark/results/tinyimagenet/
+sdr-benchmark/results/tinyimagenet_3seed/
+sdr-benchmark/results/smoke_*/
 # log files anywhere
 *.log
 

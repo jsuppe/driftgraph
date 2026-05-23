@@ -1,51 +1,55 @@
 % results.tex — numeric placeholders used throughout the paper.
 %
-% All values are committed runs; standard deviations come from 3 seeds
-% ({42,43,44}) on the main CIFAR-100 benchmark. Kernel-corpus figures
-% are single-run (the corpora are themselves huge, so seed variation
-% is dominated by random SDR projection + data-order effects; we
-% report one representative run per configuration).
+% All values are committed runs; standard deviations come from 5 seeds
+% ({42,43,44,45,46}) on the main CIFAR-100 benchmark. Kernel-corpus
+% figures are single-run (the corpora are themselves huge, so seed
+% variation is dominated by random SDR projection + data-order effects;
+% we report one representative run per configuration).
+%
+% To regenerate after adding or removing seeds:
+%   python sdr-benchmark/aggregate_metrics.py sdr-benchmark/results/cifar100_5seed
+%   python sdr-benchmark/update_results_tex.py sdr-benchmark/results/cifar100_5seed/multi_seed.json
 
 % ─────────────────────────────────────────────────────────────────
-% Main benchmark — Split-CIFAR-100, 20 tasks × 5 classes, 3 seeds
+% Main benchmark — Split-CIFAR-100, 20 tasks × 5 classes, 5 seeds
 % ─────────────────────────────────────────────────────────────────
-\newcommand{\NumSeeds}{3}
-\newcommand{\SeedsList}{42,\,43,\,44}
+\newcommand{\NumSeeds}{5}
+\newcommand{\SeedsList}{42,43,44,45,46}
 
-\newcommand{\GraphAA}{31.7}
-\newcommand{\GraphAAStd}{0.2}
-\newcommand{\GraphBWT}{-24.5}
+\newcommand{\GraphAA}{31.6}
+\newcommand{\GraphAAStd}{0.3}
+\newcommand{\GraphBWT}{-25.2}
 \newcommand{\GraphBWTStd}{0.5}
-\newcommand{\GraphForget}{23.5}
+\newcommand{\GraphForget}{24.1}
 \newcommand{\GraphForgetStd}{0.4}
 \newcommand{\GraphNodes}{13{,}485}
 
 \newcommand{\KNNAA}{35.7}
-\newcommand{\KNNAAStd}{0.3}
+\newcommand{\KNNAAStd}{0.5}
 \newcommand{\KNNBWT}{-12.8}
-\newcommand{\KNNBWTStd}{0.3}
+\newcommand{\KNNBWTStd}{0.5}
 \newcommand{\KNNForget}{12.2}
-\newcommand{\KNNForgetStd}{0.3}
+\newcommand{\KNNForgetStd}{0.5}
 \newcommand{\KNNSamples}{50{,}000}
 
-\newcommand{\EWCAA}{18.6}
-\newcommand{\EWCAAStd}{0.2}
-\newcommand{\EWCBWT}{-10.1}
-\newcommand{\EWCBWTStd}{0.5}
-\newcommand{\EWCForget}{9.6}
-\newcommand{\EWCForgetStd}{0.5}
+\newcommand{\EWCAA}{18.5}
+\newcommand{\EWCAAStd}{0.5}
+\newcommand{\EWCBWT}{-10.2}
+\newcommand{\EWCBWTStd}{0.7}
+\newcommand{\EWCForget}{9.7}
+\newcommand{\EWCForgetStd}{0.6}
 \newcommand{\EWCProtos}{2{,}000}
 
-\newcommand{\NaiveAA}{18.6}
-\newcommand{\NaiveAAStd}{0.2}
-\newcommand{\NaiveBWT}{-10.1}
-\newcommand{\NaiveBWTStd}{0.4}
-\newcommand{\NaiveForget}{9.6}
-\newcommand{\NaiveForgetStd}{0.4}
+\newcommand{\NaiveAA}{18.4}
+\newcommand{\NaiveAAStd}{0.5}
+\newcommand{\NaiveBWT}{-10.2}
+\newcommand{\NaiveBWTStd}{0.7}
+\newcommand{\NaiveForget}{9.7}
+\newcommand{\NaiveForgetStd}{0.7}
 
 % Derived quantities
 \newcommand{\CompressionRatio}{3.7}       % KNN samples / Graph nodes
-\newcommand{\AAGapOverEWC}{13.1}          % Graph AA - EWC AA, percentage points
+\newcommand{\AAGapOverEWC}{13.2}          % Graph AA - EWC AA, percentage points
 \newcommand{\KNNFraction}{89}             % Graph AA / KNN AA, %
 
 % Event counts (representative seed=42 run)

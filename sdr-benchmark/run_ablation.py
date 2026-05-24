@@ -48,6 +48,10 @@ def make_tasks(seed=42):
     return [cls[i:i+5] for i in range(0, 100, 5)]
 
 
+def _seeded_choice(n, k, seed):
+    return np.random.default_rng(seed).choice(n, k, replace=False)
+
+
 ABLATION_CONFIGS = {
     "A. Full system": dict(
         contrastive=False, confusion=True, refine=True,
@@ -75,7 +79,7 @@ ABLATION_CONFIGS = {
 
 def run_single_config(
     config_name, config, train_feats, y_train, test_feats, y_test,
-    tasks, num_tasks, samples_per_task,
+    tasks, num_tasks, samples_per_task, seed=42,
 ):
     """Run one ablation configuration, return accuracy matrix."""
 
@@ -83,8 +87,9 @@ def run_single_config(
         input_dim=512, sdr_dim=2048, num_active=80,
         whiten_components=256,
         contrastive_lr=0.0005 if config["contrastive"] else 0.0,
+        seed=seed,
     )
-    fit_idx = np.random.default_rng(42).choice(len(train_feats), 2000, replace=False)
+    fit_idx = _seeded_choice(len(train_feats), 2000, seed)
     encoder.fit(train_feats[fit_idx])
 
     graph = SDRGraphMemory(
@@ -97,6 +102,7 @@ def run_single_config(
         confusion_penalty=0.03 if config["confusion"] else 0.0,
         prune_after=50000 if config["lifecycle"] else 999999,
         prune_min_hits=1,
+        seed=seed,
     )
 
     acc_mat = np.zeros((num_tasks, num_tasks))
@@ -108,11 +114,11 @@ def run_single_config(
         labels = y_train[mask]
 
         if samples_per_task and samples_per_task < len(feats):
-            idx = np.random.default_rng(task_idx).choice(
+            idx = np.random.default_rng(seed * 1000 + task_idx).choice(
                 len(feats), samples_per_task, replace=False)
             feats, labels = feats[idx], labels[idx]
 
-        order = np.random.default_rng(task_idx).permutation(len(feats))
+        order = np.random.default_rng(seed * 1000 + task_idx).permutation(len(feats))
         feats, labels = feats[order], labels[order]
 
         for i in range(len(feats)):
@@ -164,7 +170,7 @@ def run_ablation(args):
         t0 = time.time()
         mat, graph = run_single_config(
             name, config, train_feats, y_train, test_feats, y_test,
-            tasks, num_tasks, args.samples)
+            tasks, num_tasks, args.samples, seed=args.seed)
         elapsed = time.time() - t0
         metrics = compute_metrics(mat)
         results[name] = {
@@ -190,9 +196,10 @@ def run_ablation(args):
               f"{r['nodes']:>7}")
 
     # Save
-    out = Path("results")
-    out.mkdir(exist_ok=True)
-    with open(out / "ablation.json", "w") as f:
+    out = Path(args.out_dir) if args.out_dir else Path("results")
+    out.mkdir(parents=True, exist_ok=True)
+    suffix = f"_seed{args.seed}" if args.tag_seed else ""
+    with open(out / f"ablation{suffix}.json", "w") as f:
         json.dump(results, f, indent=2, default=str)
 
     # Plot
@@ -222,8 +229,9 @@ def run_ablation(args):
     ax2.grid(True, alpha=0.3, axis='x')
 
     plt.tight_layout()
-    plt.savefig(out / "ablation_results.png", dpi=150, bbox_inches='tight')
-    print(f"\n  Saved to {out}/ablation_results.png")
+    plt.savefig(out / f"ablation_results{suffix}.png", dpi=150, bbox_inches='tight')
+    print(f"\n  Saved to {out}/ablation_results{suffix}.png")
+    return results
 
 
 if __name__ == "__main__":
@@ -231,4 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--tasks", type=int, default=10)
     parser.add_argument("--samples", type=int, default=500)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--out-dir", type=str, default=None)
+    parser.add_argument("--tag-seed", action="store_true")
     run_ablation(parser.parse_args())

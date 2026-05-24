@@ -69,14 +69,70 @@
 \newcommand{\EWCTzeroPeak}{63}
 \newcommand{\EWCTzeroFinal}{17}
 
-% Ablation (from results/ablation.json, 10 tasks × 500 samples)
-\newcommand{\AblFullAA}{37.0}
-\newcommand{\AblContrastiveAA}{37.3}
-\newcommand{\AblNoConfusionAA}{37.0}
-\newcommand{\AblNoRefineAA}{35.8}
-\newcommand{\AblNoRippleAA}{37.0}
-\newcommand{\AblNoImportanceAA}{37.0}
-\newcommand{\AblNoLifecycleAA}{37.1}
+% Ablation (3-seed × 10 tasks × 500 samples, results/ablation_3seed/)
+% Original paper values were single-seed; these are 3-seed means.
+% Relative deltas reproduce within 0.3 pt; the only meaningful drop is
+% "No refinement spawning" (-1.5 pt). All others are zero within std.
+\newcommand{\AblFullAA}{37.7}
+\newcommand{\AblFullAAStd}{0.2}
+\newcommand{\AblContrastiveAA}{38.0}
+\newcommand{\AblContrastiveAAStd}{0.9}
+\newcommand{\AblNoConfusionAA}{37.5}
+\newcommand{\AblNoConfusionAAStd}{0.2}
+\newcommand{\AblNoRefineAA}{36.2}
+\newcommand{\AblNoRefineAAStd}{0.3}
+\newcommand{\AblNoRippleAA}{37.7}
+\newcommand{\AblNoRippleAAStd}{0.2}
+\newcommand{\AblNoImportanceAA}{37.7}
+\newcommand{\AblNoImportanceAAStd}{0.2}
+\newcommand{\AblNoLifecycleAA}{37.7}
+\newcommand{\AblNoLifecycleAAStd}{0.2}
+\newcommand{\AblRefineDelta}{1.5}   % AblFullAA - AblNoRefineAA
+\newcommand{\AblRefineNodeDelta}{797}  % AblFullNodes - AblNoRefineNodes
+\newcommand{\AblNumSeeds}{3}
+
+% ─────────────────────────────────────────────────────────────────
+% Second benchmark — Split-Tiny-ImageNet, 40 tasks × 5 classes, 3 seeds
+% Source: results/tinyimagenet_3seed/multi_seed.json (seeds 42,43,44)
+% ─────────────────────────────────────────────────────────────────
+\newcommand{\TINNumSeeds}{3}
+\newcommand{\TINSeedsList}{42,43,44}
+\newcommand{\TINNumTasks}{40}
+\newcommand{\TINNumClasses}{200}
+
+\newcommand{\TINGraphAA}{28.9}
+\newcommand{\TINGraphAAStd}{0.3}
+\newcommand{\TINGraphBWT}{-23.7}
+\newcommand{\TINGraphBWTStd}{0.6}
+\newcommand{\TINGraphForget}{23.4}
+\newcommand{\TINGraphForgetStd}{0.5}
+\newcommand{\TINGraphNodes}{20{,}416}   % mean of final node counts across 3 seeds
+
+\newcommand{\TINKNNAA}{30.9}
+\newcommand{\TINKNNAAStd}{0.2}
+\newcommand{\TINKNNBWT}{-12.3}
+\newcommand{\TINKNNBWTStd}{0.8}
+\newcommand{\TINKNNForget}{12.1}
+\newcommand{\TINKNNForgetStd}{0.7}
+\newcommand{\TINKNNSamples}{100{,}000}
+
+\newcommand{\TINEWCAA}{16.1}
+\newcommand{\TINEWCAAStd}{0.1}
+\newcommand{\TINEWCBWT}{-9.3}
+\newcommand{\TINEWCBWTStd}{0.3}
+\newcommand{\TINEWCForget}{9.1}
+\newcommand{\TINEWCForgetStd}{0.2}
+
+\newcommand{\TINNaiveAA}{16.1}
+\newcommand{\TINNaiveAAStd}{0.1}
+\newcommand{\TINNaiveBWT}{-9.3}
+\newcommand{\TINNaiveBWTStd}{0.3}
+\newcommand{\TINNaiveForget}{9.1}
+\newcommand{\TINNaiveForgetStd}{0.2}
+
+\newcommand{\TINCompressionRatio}{4.9}  % KNN samples / Graph nodes
+\newcommand{\TINAAGapOverEWC}{12.8}     % Graph AA - EWC AA, percentage points
+\newcommand{\TINKNNFraction}{94}        % Graph AA / KNN AA, %
 
 % ─────────────────────────────────────────────────────────────────
 % Kernel corpus — Phase 4 experiments

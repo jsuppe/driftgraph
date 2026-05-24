@@ -8,9 +8,10 @@ CIFAR-100 paper.
 ## Headline status (May 2026)
 
 - **Original paper (CIFAR-100 continual learning)** — code complete,
-  5-seed reproducibility landed (Graph 31.6% ± 0.3% AA), LaTeX paper
-  builds to PDF with means ± stds. Tiny-ImageNet 3-seed companion
-  still running.
+  5-seed CIFAR (Graph 31.6% ± 0.3% AA) + 3-seed Tiny-ImageNet
+  (Graph 28.9% ± 0.3% AA) + 3-seed ablation re-eval all landed; LaTeX
+  paper builds to PDF with means ± stds. Phase 1b reproducibility
+  complete.
 - **Application pivot (agent / org memory)** — active work. Architecture
   ports to text but the distinctive mechanisms (consolidation, confusion
   detection) stay dormant on conversational data. Hypothesis: they need
@@ -52,7 +53,7 @@ benchmark.
 3. At CIFAR scale, match threshold and WTA sparsity are the only
    high-sensitivity parameters.
 
-## Phase 1b — Reproducibility hardening  ✓ CIFAR done, TIN in flight
+## Phase 1b — Reproducibility hardening  ✓ Complete
 
 **Goal.** Multi-seed results for the paper; fix determinism bugs found
 during the port.
@@ -85,16 +86,45 @@ during the port.
   Per-seed artifacts live in `sdr-benchmark/results/cifar100_5seed/`
   (gitignored); aggregated `multi_seed.json` is the canonical source.
 
-**In progress.**
+- **3-seed Split-Tiny-ImageNet** (seeds 42-44, 40 tasks × 5 classes,
+  2026-05-21 → 2026-05-23, ~50 h total wall, ~16.7 h/seed):
 
-- 3-seed Split-Tiny-ImageNet (seeds 42-44, 40 tasks × 5 classes).
-  Launched via the new `run_phase1b_overnight.ps1` orchestrator
-  (Windows Scheduled Task). Per-task wall ~50 s, projected ~10-12 h
-  per seed; seed 43 currently in last-task evaluation.
+  | System | AA (mean ± std) | BWT (mean ± std) | Forget (mean ± std) |
+  |---|---|---|---|
+  | SDR Graph Memory | **28.9% ± 0.3%** | -23.7% ± 0.6% | 23.4% ± 0.5% |
+  | KNN (store-all) | 30.9% ± 0.2% | -12.3% ± 0.8% | 12.1% ± 0.7% |
+  | EWC prototypes | 16.1% ± 0.1% | -9.3% ± 0.3% | 9.1% ± 0.2% |
+  | Naive | 16.1% ± 0.1% | -9.3% ± 0.3% | 9.1% ± 0.2% |
 
-**Pending.**
+  Same encoder/graph configuration as CIFAR. Graph reaches 94% of the
+  KNN store-all ceiling (vs 89% on CIFAR), beats EWC by +12.8 pts.
+  Final node-count mean 20,416 → **4.9× compression vs the 100,000
+  stored KNN samples**. EWC and Naive identical to 0.1 pt — confirms
+  EWC's regularizer is doing nothing under this prototype-based
+  implementation across both datasets. Paper Section 5.3 added with
+  Table~\ref{tab:tin}.
 
-- Paper Section 5.3 added once TinyImageNet results land.
+- **3-seed ablation re-eval** (seeds 42-44, 10 tasks × 500 samples,
+  2026-05-23, ~25 min wall) against the current code (lazy
+  `bit_importance` + bit-packed `sdr_index`). Validates the paper's
+  original mechanism-attribution under the modified implementation:
+
+  | Config | AA (mean ± std) | Δ vs Full | Paper Δ |
+  |---|---|---|---|
+  | A. Full system | 37.7% ± 0.2 | — | — |
+  | B. With contrastive | 38.0% ± 0.9 | +0.3 | +0.3 |
+  | C. No confusion detect | 37.5% ± 0.2 | −0.2 | 0.0 |
+  | D. No refinement | 36.2% ± 0.3 | **−1.5** | **−1.2** |
+  | E. No ripple | 37.7% ± 0.2 | 0.0 | 0.0 |
+  | F. No importance | 37.7% ± 0.2 | 0.0 | 0.0 |
+  | G. No lifecycle | 37.7% ± 0.2 | 0.0 | 0.0 |
+
+  Refinement spawning remains the only ablation cell with measurable
+  effect; bit_importance still ~0 at CIFAR scale (consistent with the
+  paper's Phase 1 conclusion, confirms the lazy restoration didn't
+  change semantics). Absolute AA shifted up ~0.7 pt across all configs
+  due to the new per-task RNG seeding in the multi-seed driver; the
+  relative deltas (the actual ablation signal) reproduce within 0.3 pt.
 
 ## Phase 2 — LoCoMo port  ✓ Informative negative result
 
@@ -729,6 +759,20 @@ When Phase 6 is active:
 
 Entries in reverse chronological order.
 
+- **2026-05-24** — **Phase 1b closed out.** Three multi-seed
+  experiments now committed: 5-seed CIFAR (already in 2026-05-22
+  entry), **3-seed Tiny-ImageNet** (Graph 28.9% ± 0.3, 50 h wall),
+  and a **3-seed ablation re-eval** against the current code (with
+  the post-Phase-1 lazy `bit_importance` restoration and bit-packed
+  `sdr_index`). The ablation re-eval is the load-bearing result:
+  Refinement spawning remains the only ablation cell with measurable
+  effect (-1.5 pt, vs paper's -1.2 pt); `bit_importance` is still
+  effectively zero at CIFAR scale (config F = Full to 0.0 pt), which
+  confirms the lazy restoration didn't change semantics. The paper's
+  central mechanism-attribution claim (anti-forgetting is structural,
+  not weight-based) is validated under both the modified code and at
+  multi-seed precision. Paper section 5.3 (Tiny-ImageNet) added with
+  Table 5.3; ablation table now shows AA ± std per row.
 - **2026-05-22** — **Phase 1b 5-seed Split-CIFAR-100 completed and
   paper macros updated.** Seeds 42-46, ~17 h wall on RTX 5090 + cu128.
   Graph 31.6% ± 0.3% AA, KNN 35.7% ± 0.5%, EWC 18.5% ± 0.5%, Naive

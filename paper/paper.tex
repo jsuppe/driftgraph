@@ -589,21 +589,23 @@ existing nodes rather than triggering spawns.
 
 \begin{table}[t]
 \centering
-\caption{Ablation study (10 tasks, 500 samples/task,
-Split-CIFAR-100). Each row disables one architectural component.}
+\caption{Ablation study (\AblNumSeeds{} seeds, 10 tasks,
+500 samples/task, Split-CIFAR-100). Each row disables one
+architectural component. AA values are means $\pm$ std across seeds;
+BWT, Forgetting, and Nodes are means.}
 \label{tab:ablation}
 \small
 \begin{tabular}{lrrrr}
 \toprule
 Configuration & AA (\%) $\uparrow$ & BWT (\%) $\uparrow$ & Forgetting (\%) $\downarrow$ & Nodes \\
 \midrule
-A. Full system               & \AblFullAA           & $-12.4$ & $11.1$ & $4906$ \\
-B. With contrastive encoder  & \AblContrastiveAA    & $-12.6$ & $11.3$ & $4880$ \\
-C. No confusion detection    & \AblNoConfusionAA    & $-12.3$ & $11.1$ & $4906$ \\
-D. No refinement spawning    & \AblNoRefineAA       & $-13.5$ & $12.1$ & $4131$ \\
-E. No ripple updates         & \AblNoRippleAA       & $-12.4$ & $11.2$ & $4902$ \\
-F. No importance weighting   & \AblNoImportanceAA   & $-12.4$ & $11.1$ & $4901$ \\
-G. No pruning/consolidation  & \AblNoLifecycleAA    & $-12.2$ & $10.9$ & $4903$ \\
+A. Full system               & \AblFullAA{} $\pm$ \AblFullAAStd                  & $-10.9$ & $9.9$  & $4898$ \\
+B. With contrastive encoder  & \AblContrastiveAA{} $\pm$ \AblContrastiveAAStd    & $-10.4$ & $9.4$  & $4864$ \\
+C. No confusion detection    & \AblNoConfusionAA{} $\pm$ \AblNoConfusionAAStd    & $-11.3$ & $10.2$ & $4893$ \\
+D. No refinement spawning    & \AblNoRefineAA{} $\pm$ \AblNoRefineAAStd          & $-12.3$ & $11.1$ & $4101$ \\
+E. No ripple updates         & \AblNoRippleAA{} $\pm$ \AblNoRippleAAStd          & $-10.9$ & $9.9$  & $4898$ \\
+F. No importance weighting   & \AblNoImportanceAA{} $\pm$ \AblNoImportanceAAStd  & $-10.9$ & $9.9$  & $4898$ \\
+G. No pruning/consolidation  & \AblNoLifecycleAA{} $\pm$ \AblNoLifecycleAAStd    & $-10.9$ & $9.9$  & $4898$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -618,9 +620,10 @@ G. No pruning/consolidation  & \AblNoLifecycleAA    & $-12.2$ & $10.9$ & $4903$ 
 
 Table~\ref{tab:ablation} reports the ablation study. Only refinement
 spawning (configuration D) shows a measurable contribution, losing
-$1.2$ points of accuracy and $775$ nodes when removed. Confusion
-detection, ripple updates, importance weighting, and lifecycle
-management all contribute effectively zero at this scale.
+\AblRefineDelta{} points of accuracy and \AblRefineNodeDelta{} nodes
+when removed. Confusion detection, ripple updates, importance
+weighting, and lifecycle management all contribute effectively zero
+at this scale (within multi-seed std).
 
 This is consistent with our theoretical analysis: at the chosen
 learning rate and importance decay, per-bit protection is negligible
@@ -659,6 +662,54 @@ density, only \texttt{match\_threshold} shows high sensitivity
 Sensitivity is scale- and density-dependent: at low density, the
 graph degrades gracefully to near-$k$-NN behavior (store everything)
 regardless of parameter settings.
+
+\subsection{Second Dataset: Split-Tiny-ImageNet}
+\label{sec:tinyimagenet}
+
+To rule out the possibility that the CIFAR-100 numbers are specific
+to CIFAR's class structure or image statistics, we run the same
+pipeline on Split-Tiny-ImageNet (\TINNumTasks{} tasks $\times$ 5
+classes from \TINNumClasses{} total). The same frozen ResNet-18
+backbone, the same encoder hyperparameters, the same graph
+configuration; only the dataset, task count, and seeded class
+ordering differ. \TINNumSeeds{} seeds ($\{\TINSeedsList\}$).
+
+\begin{table}[t]
+\centering
+\caption{Split-Tiny-ImageNet, \TINNumTasks{} tasks $\times$ 5 classes,
+\TINNumSeeds{} seeds. Same encoder/graph configuration as
+Split-CIFAR-100.}
+\label{tab:tin}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+System & AA (\%) $\uparrow$ & BWT (\%) $\uparrow$ & Forgetting (\%) $\downarrow$ & Storage \\
+\midrule
+SDR Graph Memory (ours)   & \textbf{\TINGraphAA{} $\pm$ \TINGraphAAStd}  & $\TINGraphBWT$ & $\TINGraphForget$ & \TINGraphNodes{} nodes \\
+$k$-NN (store-all)        & \TINKNNAA{} $\pm$ \TINKNNAAStd               & $\TINKNNBWT$   & $\TINKNNForget$   & \TINKNNSamples{} samples \\
+EWC prototypes            & \TINEWCAA{} $\pm$ \TINEWCAAStd               & $\TINEWCBWT$   & $\TINEWCForget$   & 4{,}000 protos \\
+Naive (no protect)        & \TINNaiveAA{} $\pm$ \TINNaiveAAStd           & $\TINNaiveBWT$ & $\TINNaiveForget$ & 4{,}000 protos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Tiny-ImageNet numbers (Table~\ref{tab:tin}) reproduce the
+qualitative story from Split-CIFAR-100. SDR Graph Memory sits
+between the $k$-NN store-all upper bound and the EWC/Naive
+prototype-based baselines, beating EWC by \TINAAGapOverEWC{}
+percentage points while operating at \TINCompressionRatio{}$\times$
+compression versus store-all. The Graph$-k$NN gap narrows from
+${\sim}4$ pts on CIFAR-100 to ${\sim}2$ pts here (graph reaches
+\TINKNNFraction{}\% of the upper bound on Tiny-ImageNet vs
+\KNNFraction{}\% on CIFAR-100), consistent with the larger candidate
+pool: with 200 classes and twice the task count, the structural
+information embedded in graph topology helps slightly more relative
+to flat neighbour lookup. EWC and Naive prototypes are again
+statistically indistinguishable (16.1\% each), confirming that
+EWC's Fisher-weighted regularization contributes effectively zero
+under our prototype-based implementation. The reproducibility is
+also tight: per-seed AA range for the graph is
+$[28.6\%, 29.2\%]$, std \TINGraphAAStd{} pts.
 
 % =====================================================================
 \section{Beyond Image Classification}

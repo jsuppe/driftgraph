@@ -621,25 +621,43 @@ class Ingestor:
                 )
                 _rj = j["rationale"][:500]
                 rationale_emb = self._embed_rationale(_rj)
-                rec = sess.run(
+                # AGE doesn't support MERGE ... ON CREATE SET, so we
+                # do existence check + conditional CREATE in Python.
+                # (Idempotency matters because the back-fill script
+                # may replay the same justifications.)
+                existing = sess.run(
                     f"""
                     MATCH (src:Claim {{claim_id: $src_id}})
-                    MATCH (tgt:Claim {{claim_id: $tgt_id}})
-                    MERGE (src)-[r:{rel_type}]->(tgt)
-                    ON CREATE SET r.rationale = $rationale,
-                                  r.confidence = $confidence,
-                                  r.extracted_from_episode_id = $episode_id,
-                                  r.detected_at = $observed_at
-                    MERGE (src)-[:CHAIN_LINK]->(tgt)
+                          -[r:{rel_type}]->
+                          (tgt:Claim {{claim_id: $tgt_id}})
                     RETURN r AS rel
                     """,
                     src_id=source_claim_id,
                     tgt_id=target_claim_id,
-                    rationale=_rj,
-                    confidence=j["confidence"],
-                    episode_id=source_episode_id,
-                    observed_at=observed_at,
                 ).single()
+                if existing:
+                    rec = existing
+                else:
+                    rec = sess.run(
+                        f"""
+                        MATCH (src:Claim {{claim_id: $src_id}})
+                        MATCH (tgt:Claim {{claim_id: $tgt_id}})
+                        CREATE (src)-[r:{rel_type} {{
+                            rationale: $rationale,
+                            confidence: $confidence,
+                            extracted_from_episode_id: $episode_id,
+                            detected_at: $observed_at
+                        }}]->(tgt)
+                        CREATE (src)-[:CHAIN_LINK]->(tgt)
+                        RETURN r AS rel
+                        """,
+                        src_id=source_claim_id,
+                        tgt_id=target_claim_id,
+                        rationale=_rj,
+                        confidence=j["confidence"],
+                        episode_id=source_episode_id,
+                        observed_at=observed_at,
+                    ).single()
                 if rec and rationale_emb is not None:
                     sess.upsert_edge_emb(
                         rationale_table, rec["rel"].id, rationale_emb

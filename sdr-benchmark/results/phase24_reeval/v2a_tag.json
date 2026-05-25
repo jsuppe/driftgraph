@@ -1,0 +1,34 @@
+{
+  "corpus": "drivers_net_2020-01-01_2025-01-01.json",
+  "n_commits": 40489,
+  "k": 10,
+  "tuned_config": {
+    "num_active": 200,
+    "match_threshold": 0.05,
+    "novelty_threshold": 0.3
+  },
+  "tier1_crossref": {
+    "total": 5772,
+    "graph_recall_at_k": 0.4235966735966736,
+    "rag_recall_at_k": 0.39067914067914067,
+    "graph_hits": 2445,
+    "rag_hits": 2255,
+    "both_missed": 3001
+  },
+  "tier2_revert": {
+    "total_resolved": 206,
+    "confusion_fired": 186,
+    "confusion_not_fired": 20,
+    "precision_of_revert_on_confusion": 0.9029126213592233,
+    "supersedes_correct_target": 60,
+    "supersedes_wrong_target": 126,
+    "precision_of_correct_supersession": 0.2912621359223301,
+    "unresolvable_target": 49
+  },
+  "graph": {
+    "num_nodes": 24658,
+    "compression": 1.6420228729012896,
+    "total_confusion_events": 14738
+  },
+  "wall_seconds": 744.8605899810791
+}

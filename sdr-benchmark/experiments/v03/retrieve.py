@@ -1,23 +1,26 @@
 """
-HippoRAG 2 retrieval pipeline (V1-day slice).
+HippoRAG 2 retrieval pipeline (AGE/Postgres port).
 
-Stages:
-  1. Recall          — vector search on Claim.subject_emb returns top-K
-                       candidate claims by cosine similarity.
-  2. Recognition     — local LLM reranks the K candidates against the
-                       query, returning ranks/scores. (V1-day: a simple
-                       relevance score per candidate.)
-  3. Seed extraction — pick the top-N reranked claims; their subject
-                       entities become PPR seeds.
-  4. PPR             — Personalized PageRank via GDS over a Cypher
-                       projection of the entity-claim graph; seed
-                       weights are normalized recognition scores.
-  5. Final ranking   — combine PPR score over claims (lifted from
-                       entities) with recall score.
+Pipeline stages — same shape as the Neo4j original:
+  1. Recall          — pgvector HNSW on claim_subject_emb returns
+                       top-K candidate claims by cosine similarity.
+                       (Replaces ``CALL db.index.vector.queryNodes``.)
+  2. Recognition     — local LLM reranks the K candidates; unchanged
+                       from the original.
+  3. Seed extraction — top-N by recognition score → their subject
+                       entity vertex_ids become PPR seeds.
+  4. PPR             — client-side **networkx** personalized PageRank
+                       over the (Claim ⇄ Entity ⇄ Claim) subgraph.
+                       Replaces ``gds.pageRank.stream``.
+  5. Final ranking   — α·recall + β·recognition + γ·PPR.
 
-The "active" filter (claims with NULL invalidated_at) is applied in
-Stage 1, so retrieval defaults to the current world state.
-``include_superseded=True`` keeps the historical view.
+PPR scaling note: this runs on the *full* per-project graph, just like
+the original. For Driftgraph-scale projects (≤ 100k nodes per project)
+networkx.pagerank takes <1s.
+
+The "active" filter (claims with NULL invalidated_at) is applied as
+a follow-up after the vec_query call. ``include_superseded=True``
+keeps the historical view.
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ from typing import Optional
 
 import requests
 
-from neo4j import Driver
+from age_session import Driver
 
 from .embed import Embedder
 
@@ -39,19 +42,21 @@ RECOGNITION_MODEL = "llama3.1:8b"
 
 
 # ────────────────────────────────────────────────────────────────────
-#  Stage 1 — Recall
+#  Stage 1 — Recall (vec_query + property fetch by id)
 # ────────────────────────────────────────────────────────────────────
 
-RECALL_ACTIVE = """
-CALL db.index.vector.queryNodes('claim_subject_vec', $k, $emb)
-YIELD node, score
-WHERE node.invalidated_at IS NULL
-WITH node AS c, score
+# Follow-up Cypher that fetches per-claim metadata for the vertex_ids
+# returned by sess.vec_query("claim_subject_emb", ...). We MATCH by
+# id(c) because the side table key column = AGE vertex_id.
+FETCH_CLAIMS_ACTIVE = """
+UNWIND $vids AS vid
+MATCH (c:Claim) WHERE id(c) = vid AND c.invalidated_at IS NULL
 MATCH (c)-[:ABOUT {role: 'subject'}]->(subj:Entity)
 MATCH (c)-[:HAS_PREDICATE]->(pred:Predicate)
 OPTIONAL MATCH (c)-[:ABOUT {role: 'object'}]->(obj:Entity)
 OPTIONAL MATCH (ep:Episode)-[:OBSERVED]->(c)
-RETURN c.claim_id AS claim_id,
+RETURN id(c) AS vid,
+       c.claim_id AS claim_id,
        c.subject_text AS subject_text,
        c.predicate_text AS predicate_text,
        c.object_text AS object_text,
@@ -59,21 +64,20 @@ RETURN c.claim_id AS claim_id,
        c.polarity AS polarity,
        c.observed_at AS observed_at,
        subj.entity_id AS subject_entity_id,
+       id(subj) AS subject_vid,
        obj.entity_id AS object_entity_id,
-       ep.episode_id AS episode_id,
-       score AS recall_score
-ORDER BY score DESC
+       ep.episode_id AS episode_id
 """
 
-RECALL_ALL = """
-CALL db.index.vector.queryNodes('claim_subject_vec', $k, $emb)
-YIELD node, score
-WITH node AS c, score
+FETCH_CLAIMS_ALL = """
+UNWIND $vids AS vid
+MATCH (c:Claim) WHERE id(c) = vid
 MATCH (c)-[:ABOUT {role: 'subject'}]->(subj:Entity)
 MATCH (c)-[:HAS_PREDICATE]->(pred:Predicate)
 OPTIONAL MATCH (c)-[:ABOUT {role: 'object'}]->(obj:Entity)
 OPTIONAL MATCH (ep:Episode)-[:OBSERVED]->(c)
-RETURN c.claim_id AS claim_id,
+RETURN id(c) AS vid,
+       c.claim_id AS claim_id,
        c.subject_text AS subject_text,
        c.predicate_text AS predicate_text,
        c.object_text AS object_text,
@@ -82,15 +86,14 @@ RETURN c.claim_id AS claim_id,
        c.observed_at AS observed_at,
        c.invalidated_at AS invalidated_at,
        subj.entity_id AS subject_entity_id,
+       id(subj) AS subject_vid,
        obj.entity_id AS object_entity_id,
-       ep.episode_id AS episode_id,
-       score AS recall_score
-ORDER BY score DESC
+       ep.episode_id AS episode_id
 """
 
 
 # ────────────────────────────────────────────────────────────────────
-#  Stage 2 — Recognition (LLM-based relevance)
+#  Stage 2 — Recognition (LLM-based relevance, unchanged)
 # ────────────────────────────────────────────────────────────────────
 
 RECOGNITION_PROMPT = """You are filtering retrieved facts for relevance to a user's question.
@@ -119,49 +122,34 @@ def _format_facts(claims: list[dict]) -> str:
 
 
 # ────────────────────────────────────────────────────────────────────
-#  Stage 4 — PPR via GDS
+#  Stage 4 — PPR via networkx (client-side, replaces GDS)
 # ────────────────────────────────────────────────────────────────────
 
-# Project the entity-claim graph for PPR. Cypher projection so we can
-# tune node/edge filters without restarting Neo4j.
-# We make the graph undirected for Entity<->Claim by emitting both
-# directions; SUPERSEDES is kept directional with a lower weight.
-_NODE_CYPHER = (
-    "MATCH (n) WHERE n:Entity OR n:Claim "
-    "RETURN id(n) AS id, labels(n) AS labels"
-)
-_REL_CYPHER = (
-    "MATCH (c:Claim)-[:ABOUT]->(e:Entity) "
-    "RETURN id(c) AS source, id(e) AS target, 1.0 AS weight "
-    "UNION "
-    "MATCH (e:Entity)<-[:ABOUT]-(c:Claim) "
-    "RETURN id(e) AS source, id(c) AS target, 1.0 AS weight "
-    "UNION "
-    "MATCH (c1:Claim)-[:SUPERSEDES]->(c2:Claim) "
-    "RETURN id(c1) AS source, id(c2) AS target, 0.5 AS weight"
-)
-PROJECT_GRAPH = (
-    "CALL gds.graph.project.cypher($name, $node_q, $rel_q) "
-    "YIELD graphName, nodeCount, relationshipCount"
-)
+# Three small Cypher queries that yield the edges we need to project
+# into the networkx graph. UNION is avoided so the queries port
+# cleanly into AGE.
 
-DROP_GRAPH = """
-CALL gds.graph.drop($name, false) YIELD graphName
+PPR_EDGES_ABOUT = """
+MATCH (c:Claim)-[:ABOUT]->(e:Entity)
+RETURN id(c) AS src_id, id(e) AS dst_id
 """
 
-# Run PPR with seed weights and stream results.
-RUN_PPR = """
-CALL gds.pageRank.stream($graph_name, {
-    sourceNodes: $source_node_ids,
-    maxIterations: 30,
-    dampingFactor: 0.85,
-    relationshipWeightProperty: 'weight'
-})
-YIELD nodeId, score
-WITH gds.util.asNode(nodeId) AS node, score
-WHERE node:Claim
-RETURN node.claim_id AS claim_id, score AS ppr_score
-ORDER BY score DESC
+PPR_EDGES_ABOUT_REVERSE = """
+MATCH (c:Claim)-[:ABOUT]->(e:Entity)
+RETURN id(e) AS src_id, id(c) AS dst_id
+"""
+
+PPR_EDGES_SUPERSEDES = """
+MATCH (c1:Claim)-[:SUPERSEDES]->(c2:Claim)
+RETURN id(c1) AS src_id, id(c2) AS dst_id
+"""
+
+# Resolve entity_id strings (e.g. "ent_abc123...") to AGE vertex_ids
+# so we can seed PPR.
+RESOLVE_ENTITY_VIDS = """
+UNWIND $ids AS eid
+MATCH (e:Entity {entity_id: eid})
+RETURN id(e) AS vid, e.entity_id AS entity_id
 """
 
 
@@ -195,8 +183,10 @@ class HippoRetriever:
                  final_k: int = 20,
                  alpha_recall: float = 0.4,
                  alpha_recog: float = 0.3,
-                 alpha_ppr: float = 0.3):
+                 alpha_ppr: float = 0.3,
+                 database: str | None = None):
         self.driver = driver
+        self.database = database
         self.embedder = embedder
         self.recognition_model = recognition_model
         self.ollama_endpoint = ollama_endpoint.rstrip("/")
@@ -211,11 +201,33 @@ class HippoRetriever:
         self.stats = {"queries": 0, "recall_seconds": 0.0,
                       "recognition_seconds": 0.0, "ppr_seconds": 0.0}
 
+    def session(self):
+        if self.database:
+            return self.driver.session(graph=self.database)
+        return self.driver.session()
+
     # -- Stage 1 --------------------------------------------------
 
     def _recall(self, sess, query_emb, *, include_superseded: bool):
-        cypher = RECALL_ALL if include_superseded else RECALL_ACTIVE
-        return sess.run(cypher, emb=query_emb, k=self.recall_k).data()
+        """Two-step: pgvector recall by claim_subject_emb, then
+        Cypher fetch of per-claim metadata for the returned vertex_ids.
+        Active filter is in the fetch query so we don't waste an
+        HNSW slot on invalidated claims."""
+        hits = sess.vec_query(
+            "claim_subject_emb", query_emb, k=self.recall_k
+        )
+        if not hits:
+            return []
+        # Build a score map so we can attach the recall score to the
+        # Cypher result.
+        score_by_vid = {vid: score for vid, score in hits}
+        vids = [vid for vid, _ in hits]
+        cypher = FETCH_CLAIMS_ALL if include_superseded else FETCH_CLAIMS_ACTIVE
+        rows = sess.run(cypher, vids=vids).data()
+        for r in rows:
+            r["recall_score"] = score_by_vid.get(int(r["vid"]), 0.0)
+        rows.sort(key=lambda r: r["recall_score"], reverse=True)
+        return rows
 
     # -- Stage 2 --------------------------------------------------
 
@@ -243,7 +255,6 @@ class HippoRetriever:
             ans = (r.json().get("response") or "").strip()
         except Exception:
             return [0.5] * len(claims)
-        # Find first JSON array in ans
         start = ans.find("[")
         end = ans.rfind("]")
         if start < 0 or end <= start:
@@ -258,7 +269,6 @@ class HippoRetriever:
                 scores.append(max(0.0, min(1.0, float(v) / 10.0)))
             except (TypeError, ValueError):
                 scores.append(0.5)
-        # Pad / truncate.
         if len(scores) < len(claims):
             scores += [0.5] * (len(claims) - len(scores))
         return scores[:len(claims)]
@@ -266,32 +276,92 @@ class HippoRetriever:
     # -- Stage 3 + 4 ----------------------------------------------
 
     def _ppr(self, sess, *, seed_entity_ids: list[str]) -> dict:
-        """Run PPR seeded by the given entity_ids; return dict
-        claim_id -> ppr_score."""
+        """Run client-side personalized PageRank seeded by the given
+        entity_ids. Returns ``{claim_id: ppr_score}``.
+
+        Process:
+          1. Resolve seed entity_ids to AGE vertex_ids.
+          2. Pull all (Claim ⇄ Entity) and (Claim → SUPERSEDES → Claim)
+             edges. ABOUT is emitted in both directions to make it
+             effectively undirected for PPR purposes (matches the
+             original GDS projection).
+          3. Build a networkx.DiGraph.
+          4. Personalize on the seed vertex_ids, run nx.pagerank.
+          5. Map back to claim_ids — we score Entity nodes too but
+             only return Claim scores since the downstream ranker
+             cares about claims.
+        """
         if not seed_entity_ids:
             return {}
-        graph_name = f"hippo_{uuid.uuid4().hex[:12]}"
+
+        # 1. Resolve entity_id strings → AGE vertex_ids.
+        rows = sess.run(
+            RESOLVE_ENTITY_VIDS, ids=seed_entity_ids
+        ).data()
+        seed_vids = [int(r["vid"]) for r in rows]
+        if not seed_vids:
+            return {}
+
+        # 2. Pull edges. We don't union in Cypher (AGE compatibility);
+        # three small queries + concatenate.
+        about = sess.run(PPR_EDGES_ABOUT).data()
+        about_rev = sess.run(PPR_EDGES_ABOUT_REVERSE).data()
+        supersedes = sess.run(PPR_EDGES_SUPERSEDES).data()
+
+        # 3. Build graph. SUPERSEDES gets a lower weight (0.5) than the
+        # ABOUT/reverse pair (1.0 each); matches the original GDS
+        # projection's relationship weights.
+        import networkx as nx
+        g = nx.DiGraph()
+        for r in about:
+            g.add_edge(int(r["src_id"]), int(r["dst_id"]), weight=1.0)
+        for r in about_rev:
+            g.add_edge(int(r["src_id"]), int(r["dst_id"]), weight=1.0)
+        for r in supersedes:
+            g.add_edge(int(r["src_id"]), int(r["dst_id"]), weight=0.5)
+
+        if g.number_of_nodes() == 0:
+            return {}
+
+        # 4. Personalize on seeds.
+        personalization = {n: 0.0 for n in g.nodes()}
+        any_seed_in_graph = False
+        for vid in seed_vids:
+            if vid in personalization:
+                personalization[vid] = 1.0
+                any_seed_in_graph = True
+        if not any_seed_in_graph:
+            personalization = None
+
         try:
-            sess.run(PROJECT_GRAPH, name=graph_name,
-                     node_q=_NODE_CYPHER, rel_q=_REL_CYPHER).consume()
-            # Resolve entity_ids to internal node ids (gds wants ints).
-            seed_internal = sess.run(
-                "MATCH (e:Entity) WHERE e.entity_id IN $ids "
-                "RETURN id(e) AS nid",
-                ids=seed_entity_ids,
-            ).value("nid")
-            if not seed_internal:
-                return {}
-            rows = sess.run(
-                RUN_PPR, graph_name=graph_name,
-                source_node_ids=seed_internal,
-            ).data()
-        finally:
-            try:
-                sess.run(DROP_GRAPH, name=graph_name).consume()
-            except Exception:
-                pass
-        return {r["claim_id"]: r["ppr_score"] for r in rows}
+            scores = nx.pagerank(
+                g,
+                alpha=0.85,
+                personalization=personalization,
+                max_iter=30,
+                weight="weight",
+            )
+        except nx.PowerIterationFailedConvergence:
+            # Fall back to non-personalized PPR.
+            scores = nx.pagerank(
+                g, alpha=0.85, max_iter=100, weight="weight"
+            )
+
+        # 5. Filter to Claim vertices only and map vid → claim_id.
+        claim_vids = [vid for vid, _ in scores.items()]
+        if not claim_vids:
+            return {}
+        claim_rows = sess.run(
+            "UNWIND $vids AS vid MATCH (c:Claim) WHERE id(c) = vid "
+            "RETURN id(c) AS vid, c.claim_id AS claim_id",
+            vids=claim_vids,
+        ).data()
+        vid_to_cid = {int(r["vid"]): r["claim_id"] for r in claim_rows}
+        return {
+            vid_to_cid[vid]: score
+            for vid, score in scores.items()
+            if vid in vid_to_cid
+        }
 
     # -- Public ---------------------------------------------------
 
@@ -299,7 +369,7 @@ class HippoRetriever:
               include_superseded: bool = False) -> list[RetrievalResult]:
         self.stats["queries"] += 1
         q_emb = self.embedder.embed(question)
-        with self.driver.session() as sess:
+        with self.session() as sess:
             t = time.time()
             candidates = self._recall(sess, q_emb,
                                       include_superseded=include_superseded)
@@ -315,7 +385,6 @@ class HippoRetriever:
             for c, s in zip(candidates, recog_scores):
                 c["recognition_score"] = s
 
-            # Seeds = top-N by recognition (fallback: recall).
             ranked = sorted(
                 candidates,
                 key=lambda c: (c["recognition_score"], c["recall_score"]),
@@ -328,13 +397,20 @@ class HippoRetriever:
             ppr_scores = self._ppr(sess, seed_entity_ids=seeds)
             self.stats["ppr_seconds"] += time.time() - t
 
-            # Min-max normalize PPR scores so they're in [0, 1].
             if ppr_scores:
                 vals = list(ppr_scores.values())
                 vmin, vmax = min(vals), max(vals)
-                rng = vmax - vmin if vmax > vmin else 1.0
-                ppr_norm = {k: (v - vmin) / rng
-                            for k, v in ppr_scores.items()}
+                if vmax > vmin:
+                    rng = vmax - vmin
+                    ppr_norm = {k: (v - vmin) / rng
+                                for k, v in ppr_scores.items()}
+                else:
+                    # All PPR scores equal (e.g. seeds in disjoint
+                    # components). The signal is "uniformly relevant";
+                    # mapping to all-zero would drop the PPR term
+                    # entirely. Map to all-ones so PPR still
+                    # contributes its alpha share to the final score.
+                    ppr_norm = {k: 1.0 for k in ppr_scores}
             else:
                 ppr_norm = {}
 

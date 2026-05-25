@@ -333,8 +333,14 @@ class Session:
 
         # Strip trailing ORDER BY / SKIP / LIMIT off the Cypher — AGE
         # doesn't accept them inside cypher() and we reattach them as
-        # outer SQL clauses on the wrapper SELECT.
+        # outer SQL clauses on the wrapper SELECT. The moved tail may
+        # reference Cypher parameters like ``LIMIT $k``; we resolve
+        # those against the params dict and inline as literals (safe
+        # because the params dict was already serialized to JSONB
+        # and AGE will substitute the inner references the same way).
         cypher_body, outer_tail = _extract_outer_tail(cypher)
+        if outer_tail and "$" in outer_tail:
+            outer_tail = _resolve_cypher_params(outer_tail, params)
 
         # AGE Cypher params go in as a single JSONB literal cast to
         # agtype. psycopg uses %s for parameter binding; AGE uses
@@ -358,23 +364,32 @@ class Session:
         rows = [{c: parse_agtype(r[c]) for c in cols} for r in raw]
         return Result(rows, cols)
 
+    def _resolve_schema(self) -> str:
+        """Return the schema we route pgvector reads/writes into."""
+        return (
+            self._schema
+            or self._driver._default_schema
+            or self._graph_name
+        )
+
     # ── Vector-index replacement ──────────────────────────────────
     def vec_query(
         self,
-        label: str,
+        table: str,
         emb: Sequence[float],
         k: int,
         *,
         min_score: Optional[float] = None,
     ) -> list[tuple[int, float]]:
-        """Return [(vertex_id, similarity_score)] for the top-k closest
-        rows in the ``<schema>.<label>_emb`` pgvector side table.
-        ``score`` is cosine similarity (1 - cosine_distance)."""
+        """Return ``[(vertex_id, similarity_score)]`` for the top-k
+        closest rows in the named pgvector side table (e.g.
+        ``'entity_canon_emb'``). ``score`` is cosine similarity
+        (``1 - cosine_distance``)."""
         emb_lit = "[" + ",".join(f"{x:.7f}" for x in emb) + "]"
-        schema = self._schema or self._driver._default_schema
+        schema = self._resolve_schema()
         sql = (
             f"SELECT vertex_id, 1 - (emb <=> %s::vector) AS score "
-            f"FROM {schema}.{label}_emb "
+            f'FROM "{schema}".{table} '
             f"ORDER BY emb <=> %s::vector LIMIT %s"
         )
         with self._conn.cursor() as cur:
@@ -387,18 +402,20 @@ class Session:
 
     def vec_query_edges(
         self,
-        rel_type: str,
+        table: str,
         emb: Sequence[float],
         k: int,
         *,
         min_score: Optional[float] = None,
     ) -> list[tuple[int, float]]:
-        """Same as ``vec_query`` but for edge-property indexes."""
+        """Same as ``vec_query`` but for edge-property side tables
+        (e.g. ``'supersedes_rationale_emb'``). Key column is
+        ``edge_id``."""
         emb_lit = "[" + ",".join(f"{x:.7f}" for x in emb) + "]"
-        schema = self._schema or self._driver._default_schema
+        schema = self._resolve_schema()
         sql = (
             f"SELECT edge_id, 1 - (emb <=> %s::vector) AS score "
-            f"FROM {schema}.{rel_type}_rationale_emb "
+            f'FROM "{schema}".{table} '
             f"ORDER BY emb <=> %s::vector LIMIT %s"
         )
         with self._conn.cursor() as cur:
@@ -408,6 +425,43 @@ class Session:
         if min_score is not None:
             out = [r for r in out if r[1] >= min_score]
         return out
+
+    # ── Embedding side-table writes ─────────────────────────────────
+    def upsert_vertex_emb(
+        self, table: str, vertex_id: int, emb: Sequence[float]
+    ) -> None:
+        """Insert or update an embedding for a vertex in the named
+        pgvector side table (e.g. 'entity_canon_emb'). Idempotent."""
+        if emb is None:
+            return
+        emb_lit = "[" + ",".join(f"{x:.7f}" for x in emb) + "]"
+        schema = self._resolve_schema()
+        with self._conn.cursor() as cur:
+            cur.execute(
+                f'INSERT INTO "{schema}".{table} (vertex_id, emb) '
+                f'VALUES (%s, %s::vector) '
+                f'ON CONFLICT (vertex_id) DO UPDATE SET emb = EXCLUDED.emb',
+                (vertex_id, emb_lit),
+            )
+        self._conn.commit()
+
+    def upsert_edge_emb(
+        self, table: str, edge_id: int, emb: Sequence[float]
+    ) -> None:
+        """Same as ``upsert_vertex_emb`` for edge-property side tables
+        (Phase 14 rationale embeddings)."""
+        if emb is None:
+            return
+        emb_lit = "[" + ",".join(f"{x:.7f}" for x in emb) + "]"
+        schema = self._resolve_schema()
+        with self._conn.cursor() as cur:
+            cur.execute(
+                f'INSERT INTO "{schema}".{table} (edge_id, emb) '
+                f'VALUES (%s, %s::vector) '
+                f'ON CONFLICT (edge_id) DO UPDATE SET emb = EXCLUDED.emb',
+                (edge_id, emb_lit),
+            )
+        self._conn.commit()
 
     # ── Personalized PageRank (client-side networkx) ──────────────
     def pagerank(
@@ -467,6 +521,25 @@ def _json_default(o: Any) -> Any:
     if hasattr(o, "tolist"):
         return o.tolist()
     raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
+def _resolve_cypher_params(tail: str, params: Mapping[str, Any]) -> str:
+    """Replace ``$param_name`` references in the moved-tail with their
+    resolved literal values. Used because the outer SELECT can't see
+    AGE's Cypher parameter scope."""
+    def _sub(m: re.Match) -> str:
+        name = m.group(1)
+        if name not in params:
+            return m.group(0)  # leave unresolved; will error later
+        v = params[name]
+        if isinstance(v, (int, float)):
+            return str(v)
+        if isinstance(v, str):
+            return "'" + v.replace("'", "''") + "'"
+        # lists / dicts not supported here — they don't make sense in
+        # ORDER BY / LIMIT / SKIP context
+        return m.group(0)
+    return re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", _sub, tail)
 
 
 def _extract_outer_tail(cypher: str) -> tuple[str, str]:

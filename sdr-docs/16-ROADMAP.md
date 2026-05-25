@@ -759,6 +759,45 @@ When Phase 6 is active:
 
 Entries in reverse chronological order.
 
+- **2026-05-25** — **Phase 2-4 re-eval under current code completed
+  (25 min total wall on the 5090).** Validates or corrects every
+  paper macro that's downstream of the lazy `bit_importance`
+  restoration + bit-packed `sdr_index`. Headline findings:
+  - **The "tag 94.0% post-bisect" claim doesn't reproduce.** V1 tag
+    fire rate is 92.86% (78/84), matching the original paper number.
+    The "post-bisect bit_importance restoration" footnote in
+    `results.tex` cited a 79-fires run that isn't reproducible.
+    Corrected: `\RevertTagFired{78}`, `\RevertTagPrec{92.9}`,
+    `\KernelVOneRevertPrecision{92.9}`.
+  - **V1 author-label fire rate moved +6pp (30 → 35).** The lazy
+    `bit_importance` restoration measurably affects the author
+    scheme, opposite to what the previous footnote claimed.
+    Corrected: `\RevertAuthorFired{35}`, `\RevertAuthorPrec{41.7}`.
+  - **LongMemEval -10.1pp loss is robust under implementation change.**
+    Re-eval Δ = -0.105 (was -0.101); knowledge-update Δ = -0.095
+    (was -0.102); label-ablation drop -3.8pp (was -3.7pp). The
+    hypothesis that bit_importance restoration would recover some of
+    the LongMemEval loss (as it did on kernel revert detection) is
+    **falsified**. LongMemEval is not in the regime where
+    `bit_importance` helps.
+  - **V2a numbers drift within noise.** Tier-1 Δ +0.031 → +0.033
+    (favorable); revert precision 91.3% → 90.3% (186/206). Macro
+    `\KernelVTwoRevertPrecision{90.3}`.
+  - **LoCoMo multi-hop edge reproduces.** Tuned config gives
+    +0.086 on multi-hop (work-log claimed +0.087); overall Δ is
+    -0.003 (architecture dormant on conversational text — robust).
+  - **V3b not re-run** (already validated via
+    `phase1_v3b_1y_bitpack_results.json` — Tier-1 0.913, Tier-CVE
+    0.953, both within 0.001 of paper).
+  - **Sensitivity not re-run** (hardcoded output path; paper's own
+    finding is ≤1.6% effect across all parameters at this scale).
+
+  Net effect on the paper: tag scheme is what the original paper
+  reported (92.9%, not the "improved" 94.0% claimed in the
+  bit_importance restoration footnote); the actual measurable effect
+  of bit_importance restoration is on the author scheme (not the tag
+  scheme); all other downstream numbers are stable within
+  multi-seed/run-to-run noise. Paper rebuilt with corrected macros.
 - **2026-05-24** — **Phase 1b closed out.** Three multi-seed
   experiments now committed: 5-seed CIFAR (already in 2026-05-22
   entry), **3-seed Tiny-ImageNet** (Graph 28.9% ± 0.3, 50 h wall),

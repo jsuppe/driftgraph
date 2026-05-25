@@ -144,7 +144,7 @@
 \newcommand{\KernelVOneGraphRecall}{0.546}
 \newcommand{\KernelVOneRAGRecall}{0.479}
 \newcommand{\KernelVOneDelta}{+0.067}
-\newcommand{\KernelVOneRevertPrecision}{94.0}  % tag-label scheme (post-bisect bit_importance restoration)
+\newcommand{\KernelVOneRevertPrecision}{92.9}  % tag-label scheme (re-eval 2026-05-25; 78/84)
 \newcommand{\KernelVOneFixes}{1{,}297}
 \newcommand{\KernelVOneReverts}{84}
 
@@ -155,7 +155,7 @@
 \newcommand{\KernelVTwoGraphRecall}{0.422}
 \newcommand{\KernelVTwoRAGRecall}{0.391}
 \newcommand{\KernelVTwoDelta}{+0.031}
-\newcommand{\KernelVTwoRevertPrecision}{91.3}
+\newcommand{\KernelVTwoRevertPrecision}{90.3}  % re-eval 2026-05-25; 186/206
 \newcommand{\KernelVTwoFixes}{5{,}772}
 \newcommand{\KernelVTwoReverts}{206}
 
@@ -194,25 +194,25 @@
 
 % ─────────────────────────────────────────────────────────────────
 % Revert-label ablation (V1 corpus, 84 resolved revert pairs).
-% Bisect against the v1 paper numbers (92.9% tag / 35.7% author)
-% identified that bit_importance removal in commit 513cbec was
-% causing a 5pp drop on tag fire rate. Restored as a lazy
-% catch-up decay (touched-node only), which is algebraically
-% equivalent to the original global decay loop while preserving
-% the V3b perf gains. Tag now 94.0% (slight improvement on paper),
-% author 35.7% (exact match).
-% Correct-target precision is the newly-added strong metric: of
-% the confusion events, what fraction had a supersession edge
-% pointing at the node that actually absorbed the target commit.
-% Source: experiments/kernel/drivers_net_2023-01-01_2025-01-01.*.json
+% Re-evaluated 2026-05-25 against current code (lazy bit_importance
+% restoration in 3bec974 + bit-packed sdr_index in 513cbec). The
+% 2026-04-22 "tag now 94.0%" claim did not reproduce — tag fire rate
+% is 92.9% (78/84), matching the original paper. Author fire rate
+% moved from 35.7% (30/84) pre-restoration to 41.7% (35/84) under
+% lazy bit_importance — so the restored mechanism affects the
+% author scheme, not the tag scheme as previously inferred.
+% Correct-target precision (fraction of pairs whose confusion event
+% has a supersedes edge pointing at the node that actually absorbed
+% the target commit) is stable: 21.4% tag, 14.3% author.
+% Source: results/phase24_reeval/v1_{tag,author,nolabel}.json
 % ─────────────────────────────────────────────────────────────────
 \newcommand{\RevertPairsResolved}{84}
-\newcommand{\RevertTagFired}{79}
-\newcommand{\RevertTagPrec}{94.0}
+\newcommand{\RevertTagFired}{78}
+\newcommand{\RevertTagPrec}{92.9}
 \newcommand{\RevertTagCorrect}{18}
 \newcommand{\RevertTagCorrectPrec}{21.4}
-\newcommand{\RevertAuthorFired}{30}
-\newcommand{\RevertAuthorPrec}{35.7}
+\newcommand{\RevertAuthorFired}{35}
+\newcommand{\RevertAuthorPrec}{41.7}
 \newcommand{\RevertAuthorCorrect}{12}
 \newcommand{\RevertAuthorCorrectPrec}{14.3}
 \newcommand{\RevertNoneFired}{0}

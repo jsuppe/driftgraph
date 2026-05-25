@@ -119,14 +119,26 @@ SPEAKER_SOURCE = "speaker"
 STATED_PREDICATE = "stated"
 
 
-CREATE_MEETING = """
-MERGE (m:Meeting {meeting_id: $meeting_id})
-ON CREATE SET m.title = $title,
-              m.kind = $kind,
-              m.started_at = $started_at,
-              m.ended_at = $ended_at,
-              m.participants = $participants,
-              m.metadata = $metadata
+# Meeting upsert. AGE has no MERGE ... ON CREATE SET, so callers use
+# CREATE_MEETING_PROBE to check first, then CREATE_MEETING_INSERT to
+# write when absent. The meeting-listener prototype owns the wiring
+# (not eval-critical, kept here so the data model stays one file).
+CREATE_MEETING_PROBE = """
+MATCH (m:Meeting {meeting_id: $meeting_id})
+RETURN m AS meeting
+"""
+
+CREATE_MEETING_INSERT = """
+CREATE (m:Meeting {
+    meeting_id: $meeting_id,
+    title: $title,
+    kind: $kind,
+    started_at: $started_at,
+    ended_at: $ended_at,
+    participants: $participants,
+    metadata: $metadata
+})
+RETURN m AS meeting
 """
 
 LINK_EPISODE_TO_MEETING = """

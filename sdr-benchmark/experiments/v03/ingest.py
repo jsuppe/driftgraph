@@ -257,18 +257,53 @@ CREATE (newc)-[:CHAIN_LINK]->(oldc)
 RETURN r AS rel
 """
 
-# Episode-level SUPERSEDES — direct edge between Episodes when the
-# gate fires. Always created, regardless of claim-extraction success.
-SUPERSEDE_EPISODE = """
+# Episode-level SUPERSEDES probe: returns the edge if it already
+# exists. Used to keep _supersede_episode idempotent (AGE doesn't
+# support MERGE ... ON CREATE SET).
+SUPERSEDE_EPISODE_PROBE = """
+MATCH (newep:Episode {episode_id: $new_episode_id})
+      -[r:SUPERSEDES_EP]->
+      (oldep:Episode {episode_id: $old_episode_id})
+RETURN r AS rel
+"""
+
+# Episode-level SUPERSEDES insert (only call when the probe shows no
+# existing edge). Direct edge between Episodes when the gate fires;
+# always created, regardless of claim-extraction success.
+SUPERSEDE_EPISODE_INSERT = """
 MATCH (newep:Episode {episode_id: $new_episode_id})
 MATCH (oldep:Episode {episode_id: $old_episode_id})
-MERGE (newep)-[r:SUPERSEDES_EP]->(oldep)
-ON CREATE SET r.contradiction_p = $contradiction_p,
-              r.rationale = $rationale,
-              r.detected_at = $observed_at,
-              r.cosine_score = $cosine_score
+CREATE (newep)-[r:SUPERSEDES_EP {
+    contradiction_p: $contradiction_p,
+    rationale: $rationale,
+    detected_at: $observed_at,
+    cosine_score: $cosine_score
+}]->(oldep)
 RETURN newep.episode_id AS new_id, oldep.episode_id AS old_id
 """
+
+
+def _supersede_episode(sess, *, new_episode_id, old_episode_id,
+                       contradiction_p, rationale, observed_at,
+                       cosine_score):
+    """Idempotent episode-level supersession write. Probe first
+    (AGE has no MERGE ... ON CREATE SET), insert only on absence."""
+    existing = sess.run(
+        SUPERSEDE_EPISODE_PROBE,
+        new_episode_id=new_episode_id,
+        old_episode_id=old_episode_id,
+    ).single()
+    if existing:
+        return existing
+    return sess.run(
+        SUPERSEDE_EPISODE_INSERT,
+        new_episode_id=new_episode_id,
+        old_episode_id=old_episode_id,
+        contradiction_p=contradiction_p,
+        rationale=rationale,
+        observed_at=observed_at,
+        cosine_score=cosine_score,
+    ).single()
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -951,8 +986,8 @@ class Ingestor:
                             if cand_eid in trailer_resolved_episode_ids:
                                 continue
                             self.stats["trailer_targets_resolved"] += 1
-                            sess.run(
-                                SUPERSEDE_EPISODE,
+                            _supersede_episode(
+                                sess,
                                 new_episode_id=episode_id,
                                 old_episode_id=cand_eid,
                                 contradiction_p=1.0,
@@ -1036,14 +1071,16 @@ class Ingestor:
 
                 for cand, verdict in yes_candidates:
                     self.stats["episode_gate_yeses"] += 1
-                    sess.run(SUPERSEDE_EPISODE,
-                             new_episode_id=episode_id,
-                             old_episode_id=cand["episode_id"],
-                             contradiction_p=verdict.get(
-                                 "contradiction_p", 1.0),
-                             rationale=verdict.get("rationale", "")[:500],
-                             observed_at=observed_at,
-                             cosine_score=cand.get("score", 0.0))
+                    _supersede_episode(
+                        sess,
+                        new_episode_id=episode_id,
+                        old_episode_id=cand["episode_id"],
+                        contradiction_p=verdict.get(
+                            "contradiction_p", 1.0),
+                        rationale=verdict.get("rationale", "")[:500],
+                        observed_at=observed_at,
+                        cosine_score=cand.get("score", 0.0),
+                    )
                     if not new_subject_ids:
                         continue
                     new_subject_set = set(new_subject_ids)

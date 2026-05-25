@@ -24,21 +24,38 @@ EMB_DIM = 1024
 
 
 class Embedder:
+    # mxbai-embed-large is documented at 512 tokens of context. In
+    # practice ~3200 ASCII chars fit safely; we cap conservatively at
+    # 2500 chars so multi-byte unicode and tokens that count as >1 char
+    # don't push us over. Inputs longer than this get truncated before
+    # the API call (callers can override per-instance via max_chars=).
+    DEFAULT_MAX_CHARS = 2500
+
     def __init__(self, model: str = EMBED_MODEL,
                  endpoint: str = OLLAMA_URL,
                  cache_size: int = 16384,
-                 timeout: float = 180.0):
+                 timeout: float = 180.0,
+                 max_chars: int = DEFAULT_MAX_CHARS):
         self.model = model
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
+        self.max_chars = max_chars
         self._cached_one = functools.lru_cache(maxsize=cache_size)(
             self._embed_one_uncached
         )
         self.calls = 0
         self.cache_hits = 0
+        self.truncated_calls = 0
 
     def _embed_one_uncached(self, text: str) -> tuple[float, ...]:
         self.calls += 1
+        # Clip oversize inputs — mxbai returns HTTP 400 above its
+        # context limit. Tracked separately so callers can monitor
+        # truncation rate (high rates suggest a model swap is in
+        # order, e.g. to a long-context embedder).
+        if len(text) > self.max_chars:
+            self.truncated_calls += 1
+            text = text[:self.max_chars]
         r = requests.post(
             f"{self.endpoint}/api/embed",
             json={"model": self.model, "input": text,
@@ -77,4 +94,5 @@ class Embedder:
             "cache_hits": info.hits,
             "cache_misses": info.misses,
             "cache_size": info.currsize,
+            "truncated_calls": self.truncated_calls,
         }

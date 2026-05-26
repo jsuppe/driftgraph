@@ -259,17 +259,21 @@ class StructuredJudge:
     # ---- backend dispatch ------------------------------------------
 
     def _call(self, prompt: str, num_predict: int) -> str:
-        """Single-LLM-call helper. Splits the prompt into a stable
-        'system' part (the rules / format spec) and a per-call 'user'
-        part (the OBSERVATION-of-the-moment). Currently the prompts
-        live as one string; we just pass the whole thing as the user
-        message and use a tiny stable system prompt suitable for
-        caching.
+        """Single-LLM-call helper.
+
+        2026-05-26: the original cefece2 backend-abstraction commit
+        prepended a "You are a strict structured-output assistant…"
+        system string. On llama3.1:8b that prefix shifted output
+        behavior enough to collapse V1 kernel-revert eval per-pair
+        precision from 92.9% to ~50%. The two task-specific prompts
+        (EXTRACT_PROMPT, VERIFY_PROMPT) already specify "JSON only,
+        no prose, no markdown fences" at their tail, so the prefix
+        was both redundant and harmful. We now pass an empty system
+        string on Ollama; AnthropicBackend can still receive a
+        cacheable system message by overriding _call in a subclass.
         """
         return self.backend.complete(
-            system=("You are a strict structured-output assistant. "
-                    "Return ONLY the JSON requested by the user, no "
-                    "prose, no markdown fences."),
+            system="",
             prompt=prompt,
             max_tokens=num_predict,
             temperature=0.0,

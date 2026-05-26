@@ -53,12 +53,16 @@ class Embedder:
     def _embed_one_uncached(self, text: str) -> tuple[float, ...]:
         self.calls += 1
         # Clip oversize inputs — mxbai returns HTTP 400 above its
-        # context limit. Tracked separately so callers can monitor
-        # truncation rate (high rates suggest a model swap is in
-        # order, e.g. to a long-context embedder).
+        # context limit. We use head+tail truncation rather than a
+        # plain prefix cut so long commit bodies still encode both
+        # the subject (head) and any trailers (tail like
+        # "This reverts commit XXX"). The trailer signal is critical
+        # for kernel-style revert detection — chopping it eliminates
+        # the cosine-similarity boost between a revert and its target.
         if len(text) > self.max_chars:
             self.truncated_calls += 1
-            text = text[:self.max_chars]
+            half = self.max_chars // 2
+            text = text[:half] + "\n...\n" + text[-half:]
         # Retry-and-halve fallback: if the initial cap still 400s
         # (rare — multibyte Unicode + code-dense bodies), shrink the
         # input until it fits. Bounded so we never go below 256

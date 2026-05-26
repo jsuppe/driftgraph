@@ -295,6 +295,12 @@ class Session:
             cur.execute("SET search_path TO ag_catalog, public")
             if schema:
                 cur.execute(f"SET search_path TO {schema}, ag_catalog, public")
+            # HNSW recall knob — pgvector defaults to ef_search=40,
+            # which under-recalls borderline cosine matches. 200 trades
+            # ~2x query time for materially better recall@k on the
+            # ~1500-vector side tables we use; revisit if HNSW indexes
+            # grow into the 100k-vector range.
+            cur.execute("SET hnsw.ef_search = 200")
         # Load AGE per-session (required by some AGE versions even when
         # shared_preload_libraries=age is set globally).
         with self._conn.cursor() as cur:

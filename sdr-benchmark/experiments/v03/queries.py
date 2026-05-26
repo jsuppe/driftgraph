@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from age_session import Driver
+from .age_session import Driver
 
 
 def _session(drv: Driver, database: Optional[str]):

@@ -32,7 +32,7 @@ from typing import Optional
 
 import requests
 
-from age_session import Driver
+from .age_session import Driver
 
 from .embed import Embedder
 

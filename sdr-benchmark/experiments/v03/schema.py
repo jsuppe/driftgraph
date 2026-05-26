@@ -50,7 +50,7 @@ import logging
 import os
 from typing import Optional
 
-from age_session import Driver, GraphDatabase
+from .age_session import Driver, GraphDatabase
 
 log = logging.getLogger("v03.schema")
 
@@ -154,9 +154,32 @@ MERGE (ep)-[:IN_MEETING]->(m)
 #  Public connection helper
 # ────────────────────────────────────────────────────────────────────
 
-def connect(dsn: Optional[str] = None) -> Driver:
+# Back-compat shims so the older discord_demo / backfill scripts that
+# imported `DEFAULT_URI` / `DEFAULT_AUTH` keep loading. They are no
+# longer used to derive a DSN — DRIFTGRAPH_DB_URL is. New code should
+# not import these.
+DEFAULT_URI = "postgresql://driftgraph@localhost:5433/driftgraph"
+DEFAULT_AUTH = ("driftgraph", "")
+
+
+def connect(
+    dsn: Optional[str] = None,
+    *,
+    uri: Optional[str] = None,
+    auth: Optional[tuple[str, str]] = None,
+) -> Driver:
     """Return an age_session.Driver. ``dsn`` defaults to the
-    ``DRIFTGRAPH_DB_URL`` env var (see docker/README.md)."""
+    ``DRIFTGRAPH_DB_URL`` env var (see docker/README.md).
+
+    The legacy ``uri=`` and ``auth=`` kwargs are accepted but ignored
+    so old call sites in product/discord_demo/ keep working until they
+    can be migrated explicitly.
+    """
+    if uri is not None or auth is not None:
+        log.warning(
+            "connect() called with legacy uri=/auth= kwargs — ignored. "
+            "Set DRIFTGRAPH_DB_URL to point at the AGE substrate."
+        )
     url = dsn or os.environ.get("DRIFTGRAPH_DB_URL")
     if not url:
         raise RuntimeError(
@@ -182,9 +205,17 @@ def graph_exists(drv: Driver, project: str) -> bool:
             return cur.fetchone() is not None
 
 
-def init_schema(drv: Driver, project: str) -> None:
+def init_schema(drv: Driver, project: str = None, *, database: str = None) -> None:  # type: ignore[assignment]
     """Create the AGE graph (Postgres schema by the same name) + all
-    pgvector side tables for that project. Idempotent."""
+    pgvector side tables for that project. Idempotent.
+
+    The legacy keyword ``database=`` is accepted for back-compat with
+    older Discord-demo call sites; new code should use the positional
+    ``project`` arg.
+    """
+    project = project or database
+    if not project:
+        raise TypeError("init_schema requires a project name")
     with drv.session(graph=project) as s:
         with s._conn.cursor() as cur:
             # 1. AGE graph (creates a same-named Postgres schema). The
@@ -203,13 +234,18 @@ def init_schema(drv: Driver, project: str) -> None:
             s._conn.commit()
 
 
-def drop_all(drv: Driver, project: str) -> None:
+def drop_all(drv: Driver, project: str = None, *, database: str = None) -> None:  # type: ignore[assignment]
     """Drop the AGE graph (and its schema) for a project.
 
     Cascades to: every label table, every edge table, every side table,
     every index. After this, ``init_schema(drv, project)`` will recreate
     a clean substrate.
+
+    Accepts legacy ``database=`` kwarg for back-compat.
     """
+    project = project or database
+    if not project:
+        raise TypeError("drop_all requires a project name")
     with drv.session(graph=project) as s:
         with s._conn.cursor() as cur:
             cur.execute(

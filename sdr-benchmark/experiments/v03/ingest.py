@@ -41,7 +41,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Optional
 
-from age_session import Driver
+from .age_session import Driver
 
 from .embed import Embedder
 from .extract import ClaimExtractor

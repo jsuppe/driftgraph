@@ -44,7 +44,7 @@ from experiments.v03.extract import ClaimExtractor               # noqa
 from experiments.v03.conflict import StructuralPlusOllama        # noqa
 from experiments.v03.ingest import Ingestor                      # noqa
 from experiments.v03.schema import (                             # noqa
-    DEFAULT_AUTH, DEFAULT_URI, connect, drop_all, init_schema,
+    connect, drop_all, init_schema,
 )
 
 # Local module — must come after sys.path insert is irrelevant since
@@ -71,11 +71,12 @@ import decide as decide_mod                                                 # no
 load_dotenv(Path(__file__).parent / ".env")
 
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN") or ""
-NEO4J_URI = os.environ.get("NEO4J_URI", DEFAULT_URI)
-NEO4J_USER = os.environ.get("NEO4J_USER", DEFAULT_AUTH[0])
-NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", DEFAULT_AUTH[1])
+# Driftgraph substrate is now Postgres + AGE; set via env. Legacy
+# NEO4J_URI / NEO4J_USER / NEO4J_PASSWORD are silently ignored if
+# present (no longer used to derive a DSN).
+DRIFTGRAPH_DB_URL = os.environ.get("DRIFTGRAPH_DB_URL")
 EXTRACT_MODEL = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
-EMBED_MODEL = os.environ.get("EMBED_MODEL", "mxbai-embed-large")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
 RESET_GRAPH = os.environ.get("RESET_GRAPH_ON_START", "0") == "1"
 PROJECTS_YAML = Path(os.environ.get("PROJECTS_YAML", str(DEFAULT_PROJECTS_YAML)))
 
@@ -2798,18 +2799,19 @@ def _bootstrap_projects(
         try:
             if reset:
                 log.info(f"[reset] dropping data + re-init schema for "
-                         f"project={cfg.name} db={cfg.neo4j_database}")
-                drop_all(drv, database=cfg.neo4j_database)
-            init_schema(drv, database=cfg.neo4j_database)
+                         f"project={cfg.name} schema={cfg.neo4j_database}")
+                drop_all(drv, cfg.neo4j_database)
+            init_schema(drv, cfg.neo4j_database)
         except Exception:
             log.exception(
-                f"project={cfg.name} db={cfg.neo4j_database}: "
-                f"schema init failed (does the database exist? See "
-                f"docs/neo4j-setup.md). Skipping this project."
+                f"project={cfg.name} schema={cfg.neo4j_database}: "
+                f"schema init failed. Substrate is Postgres+AGE; "
+                f"confirm DRIFTGRAPH_DB_URL is reachable. "
+                f"Skipping this project."
             )
             continue
         ingestors[cfg.name] = build_ingestor(drv, database=cfg.neo4j_database)
-        log.info(f"project={cfg.name} db={cfg.neo4j_database}: ready")
+        log.info(f"project={cfg.name} schema={cfg.neo4j_database}: ready")
     return ingestors
 
 
@@ -2833,12 +2835,19 @@ def main():
                  "empty guilds). Add a guild ID to at least one project "
                  "and restart.")
 
-    drv = connect(uri=NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+    if not DRIFTGRAPH_DB_URL:
+        sys.exit(
+            "DRIFTGRAPH_DB_URL not set. Format: "
+            "postgresql://driftgraph:<pw>@<host>:5433/driftgraph "
+            "(see sdr-benchmark/experiments/v03/docker/README.md)."
+        )
+    drv = connect(DRIFTGRAPH_DB_URL)
     ingestors = _bootstrap_projects(drv, registry, reset=RESET_GRAPH)
     if not ingestors:
-        sys.exit("No projects bootstrapped successfully. Check Neo4j "
-                 "is running and per-project databases exist (see "
-                 "docs/neo4j-setup.md).")
+        sys.exit("No projects bootstrapped successfully. Check "
+                 "DRIFTGRAPH_DB_URL reaches the substrate and that "
+                 "per-project schemas can be created by the connecting "
+                 "Postgres role.")
 
     # One AnswerEngine per Ingestor — handles @mention questions by
     # vector-searching that project's graph. Same model as extraction

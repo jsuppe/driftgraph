@@ -672,15 +672,49 @@ per project schema).
 - `ORDER BY` inside `cypher()` must reference RETURN aliases, not
   internal pattern variables.
 
-**Validation.** V1 kernel-revert eval ran end-to-end through the
-AGE substrate (50.0% per-pair correct vs Apr-29 Neo4j baseline
-92.9%). Diagnosis: the trailer-tier (29 matches) is identical
-between runs; the gap is in the gate + LLM-judge tier. Recall
-*improved* under nomic-embed-text (34 vs 40 misses); judge failures
-rose proportionally. **Substrate is functionally correct;** recall
-tuning is a separate concern, most likely tied to llama3.1:8b model
-SHA drift on <linux-host> since the Apr-29 reference run. See commits
-`7cf6d4b`, `622a57e`, `9ec97a6`.
+**Validation.** V1 kernel-revert eval recovered to **88.1% per-pair
+correct** on the AGE substrate (vs Apr-29 Neo4j baseline 92.9%).
+The initial post-migration run scored 50.0%; the 38-point gap was
+diagnosed across four hypothesis layers before the dominant cause
+landed on the judge tier:
+
+1. **llama3.1:8b digest unchanged** on <linux-host> (`46e0c10c039e`,
+   3 months old). Judge model itself didn't drift.
+2. **Entity-resolution collapse** — `entities_reused` halved
+   between runs. A calibration probe
+   (`experiments/v03/probe_entity_tau.py`) revealed nomic-embed-text
+   cannot separate same/different entities on kernel-domain short
+   tokens (cosine=1.0 on RSS/RPS, TCP/UDP). Hybrid embedder
+   (commit `f281e85`): mxbai-embed-large for entity / predicate /
+   claim-subject side tables (1024-d), nomic for episode text +
+   rationale tables (768-d, 8K context needed for long commit
+   bodies). Modest impact alone (50.0% → 48.8%).
+3. **Apr-29 `extract.py` pinned** under the hybrid embedder:
+   51.2% — extractor evolution since Apr-29 is essentially innocent
+   on this corpus.
+4. **Gate threshold relaxed** (0.8 → 0.6): gate_candidates expanded
+   125 → 272 but gate_yeses stayed at 12 — gate not binding; the
+   judge was rejecting almost everything admitted.
+5. **Apr-29 `structured_judge.py` pinned**: 88.1%. Root cause
+   identified as commit `cefece2` (backend abstraction for swapping
+   in Anthropic Haiku). The refactor — while keeping the prompts and
+   the `/api/generate` endpoint intact — prepended every Ollama call
+   with a "You are a strict structured-output assistant…" system
+   string. The two task-specific prompts already tail with
+   "JSON only, no prose, no markdown fences"; the new prefix was
+   redundant text but, on llama3.1:8b, shifted the model into a
+   different output mode — collapsing gate_yeses from 49 to 12 and
+   judge correctness from 45/49 to 12/49.
+
+Fix: pass `system=""` on Ollama calls (commit `2047fed`).
+Confirmation eval produced 88.1% per_pair_precision, identical to
+the Apr-29-pinned-judge baseline. The remaining 4-point gap from
+the original 92.9% (74/84 vs 78/84) sits within noise of the
+embedder + substrate residuals and is the new operating ceiling
+for this eval until the embedder is replaced.
+
+**Substrate is validated.** Migration commits: `f77f625` (docker)
+through `2047fed` (judge fix).
 
 **Operational notes.**
 

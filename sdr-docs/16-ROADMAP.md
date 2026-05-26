@@ -716,6 +716,25 @@ for this eval until the embedder is replaced.
 **Substrate is validated.** Migration commits: `f77f625` (docker)
 through `2047fed` (judge fix).
 
+**ENTITY_MERGE_TAU recalibration (commit `bc3854a`).** A follow-up
+5-point sweep under the hybrid embedder confirmed the inherited
+0.92 default was too strict for the current extractor's surface
+diversity:
+
+| τ | reuse_rate | per_pair | edge_prec | TP | FP |
+|---|---|---|---|---|---|
+| 0.92 | 30% | 88.1% | 65.9% | 81 | 42 |
+| 0.85 | 37% | 88.1% | 66.1% | 84 | 43 |
+| 0.78 | 49% | 88.1% | 66.9% | 87 | 43 |
+| **0.72** | **60%** | **88.1%** | **67.7%** | **88** | **42** ← peak |
+| 0.65 | 72% | 88.1% | 66.7% | 88 | 44 ← cliff |
+
+`per_pair_precision` is τ-invariant on this eval (entity-tier
+changes don't propagate to the gate tier — see "remaining 4-point
+gap" above), but edge_precision peaks at 0.72 with FP at the
+sweep minimum. 0.65 starts to over-merge (FP creeps up). New
+default: **0.72**. Reuse rate matches the Apr-29 reference (56%).
+
 **Operational notes.**
 
 - Connection string: `postgresql://driftgraph:<pw>@<linux-host>:5433/driftgraph`

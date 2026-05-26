@@ -24,12 +24,15 @@ EMB_DIM = 1024
 
 
 class Embedder:
-    # mxbai-embed-large is documented at 512 tokens of context. In
-    # practice ~3200 ASCII chars fit safely; we cap conservatively at
-    # 2500 chars so multi-byte unicode and tokens that count as >1 char
-    # don't push us over. Inputs longer than this get truncated before
-    # the API call (callers can override per-instance via max_chars=).
-    DEFAULT_MAX_CHARS = 2500
+    # mxbai-embed-large is documented at 512 tokens of context.
+    # Empirical probing on the kernel V1 corpus shows the actual
+    # boundary is ~1900 chars for the densest commits (multibyte
+    # Unicode authors + code-heavy bodies push token counts well
+    # above the chars-÷-3 rule of thumb). We cap conservatively at
+    # 1500 with a retry-and-halve fallback so the rare edge case
+    # (heavily code-quoted body with non-ASCII text) still gets an
+    # embedding rather than aborting.
+    DEFAULT_MAX_CHARS = 1500
 
     def __init__(self, model: str = EMBED_MODEL,
                  endpoint: str = OLLAMA_URL,
@@ -56,12 +59,26 @@ class Embedder:
         if len(text) > self.max_chars:
             self.truncated_calls += 1
             text = text[:self.max_chars]
-        r = requests.post(
-            f"{self.endpoint}/api/embed",
-            json={"model": self.model, "input": text,
-                  "keep_alive": "60m"},
-            timeout=self.timeout,
-        )
+        # Retry-and-halve fallback: if the initial cap still 400s
+        # (rare — multibyte Unicode + code-dense bodies), shrink the
+        # input until it fits. Bounded so we never go below 256
+        # chars; an empty embedding signals "couldn't fit at all"
+        # to callers that catch HTTPError.
+        attempt = text
+        for _ in range(4):
+            r = requests.post(
+                f"{self.endpoint}/api/embed",
+                json={"model": self.model, "input": attempt,
+                      "keep_alive": "60m"},
+                timeout=self.timeout,
+            )
+            if r.status_code == 400 and len(attempt) > 256:
+                # Context overflow — shrink and retry. Log to stats
+                # so it's visible in the run summary.
+                self.truncated_calls += 1
+                attempt = attempt[: len(attempt) // 2]
+                continue
+            break
         r.raise_for_status()
         data = r.json()
         emb = (data.get("embeddings") or [[]])[0]

@@ -1,0 +1,2680 @@
+{
+  "run_id": "20260525_195809",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.7,
+  "n_pairs": 84,
+  "n_fired": 40,
+  "per_pair_precision": 0.47619047619047616,
+  "n_unique_originals": 55,
+  "n_unique_correct": 14,
+  "per_unique_precision": 0.2545454545454545,
+  "wall_seconds": 0.9090538024902344,
+  "ingest_stats": {
+    "episodes": 138,
+    "claims": 405,
+    "entities_created": 550,
+    "entities_reused": 249,
+    "predicates_created": 192,
+    "predicates_reused": 213,
+    "supersedes_edges": 100,
+    "conflict_checks": 68,
+    "episode_gate_candidates": 201,
+    "episode_gate_judgments": 199,
+    "episode_gate_yeses": 11,
+    "trailer_targets_parsed": 38,
+    "trailer_targets_resolved": 29,
+    "trailer_edges_written": 29,
+    "extract_seconds": 638.8955235481262,
+    "embed_seconds": 39.7551851272583,
+    "neo4j_seconds": 347.8368866443634,
+    "judge_seconds": 197.50782227516174,
+    "justifications_extracted": 253,
+    "justifications_resolved": 43,
+    "justifications_dropped": 210,
+    "justification_edges_written": 43
+  },
+  "embedder_stats": {
+    "calls": 1201,
+    "cache_hits": 761,
+    "cache_misses": 1201,
+    "cache_size": 1201,
+    "truncated_calls": 12
+  },
+  "edge_precision": 0.5641025641025641,
+  "n_tp_edges": 44,
+  "n_fp_edges": 34,
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_70678bfaab09443c",
+      "rev_episode_id": "ep_604d34cc1a694e38",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_70678bfaab09443c",
+          "cosine": 0.7784875039093218,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with A introducing a change and B reverting it due to regressions"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7784875039093218,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_5ffc66973f2c44e8",
+      "rev_episode_id": "ep_2840f1a3096d4f86",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_5ffc66973f2c44e8",
+          "cosine": 0.8680669180988302,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'sh_eth: remove open coded netif_running()'"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8680669180988302,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_a07a05302f4947d0",
+      "rev_episode_id": "ep_64e55d841e8c47fd",
+      "n_orig_claims": 2,
+      "n_rev_claims": 7,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_a07a05302f4947d0",
+          "cosine": 0.8202694410005557,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_2840f1a3096d4f86",
+          "cosine": 0.7378777230783767,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8202694410005557,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1",
+      "rev_sha": "21608a2cf38e",
+      "orig_episode_id": "ep_4e2a0f1295b041a5",
+      "rev_episode_id": "ep_17efeca02c7847f7",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4e2a0f1295b041a5",
+          "cosine": 0.8646690845489747,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_739ae1109ab44f09",
+          "cosine": 0.754381710498408,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8646690845489747,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9",
+      "rev_sha": "f52cc627b832",
+      "orig_episode_id": "ep_4c7b397c37824db2",
+      "rev_episode_id": "ep_4a2457599b104383",
+      "n_orig_claims": 2,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4c7b397c37824db2",
+          "cosine": 0.8167000765592015,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.747299685591403,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8167000765592015,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 5,
+      "orig_sha": "1bcbb1208e9a",
+      "rev_sha": "8b4580ab5612",
+      "orig_episode_id": "ep_59fa1658841f467d",
+      "rev_episode_id": "ep_82ac76b7f1244f80",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_59fa1658841f467d",
+          "cosine": 0.8222692926640949,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_9809799ff92643c7",
+          "cosine": 0.7832717945362432,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8222692926640949,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 6,
+      "orig_sha": "b70813e4a88f",
+      "rev_sha": "7d528eafc529",
+      "orig_episode_id": "ep_23b2da9a88d84026",
+      "rev_episode_id": "ep_23c6b9c7fb464be4",
+      "n_orig_claims": 5,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_82ac76b7f1244f80",
+          "cosine": 0.8918999562383003,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_23b2da9a88d84026",
+          "cosine": 0.8511978033062071,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8511978033062071,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 7,
+      "orig_sha": "e1ed3e4d9111",
+      "rev_sha": "e31a9fedc7d8",
+      "orig_episode_id": "ep_991f90f4fce640f5",
+      "rev_episode_id": "ep_41ffe374a8114e33",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_991f90f4fce640f5",
+          "cosine": 0.8596232193596226,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_4a2457599b104383",
+          "cosine": 0.7556909547952186,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8596232193596226,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 8,
+      "orig_sha": "20bf98c94146",
+      "rev_sha": "81b04a800d3c",
+      "orig_episode_id": "ep_b770dd4f97d445f0",
+      "rev_episode_id": "ep_60faec2722334f0f",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_b770dd4f97d445f0",
+          "cosine": 0.7869747857712173,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_4a2457599b104383",
+          "cosine": 0.7403261882164021,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7869747857712173,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 9,
+      "orig_sha": "7255355a0636",
+      "rev_sha": "0ecff05e6c59",
+      "orig_episode_id": "ep_dff0fb75cc214ed4",
+      "rev_episode_id": "ep_7ebd9f613fbe46de",
+      "n_orig_claims": 2,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_dff0fb75cc214ed4",
+          "cosine": 0.7917811150424442,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets with distinct titles and shas, indicating they do not target the same change."
+        },
+        {
+          "episode_id": "ep_4a2457599b104383",
+          "cosine": 0.7061997303425284,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their target_titles and target_shas do not match."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7917811150424442,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 10,
+      "orig_sha": "90bc21aaef4a",
+      "rev_sha": "42b118c9f97f",
+      "orig_episode_id": "ep_0cab8f7ffdcd4370",
+      "rev_episode_id": "ep_678c53171455416f",
+      "n_orig_claims": 9,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_0cab8f7ffdcd4370",
+          "cosine": 0.8133262789230531,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode'"
+        },
+        {
+          "episode_id": "ep_23c6b9c7fb464be4",
+          "cosine": 0.7710235621610356,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8133262789230531,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 11,
+      "orig_sha": "cb39c35783f2",
+      "rev_sha": "7eb6deb3f556",
+      "orig_episode_id": "ep_3af8dc12b4904dc2",
+      "rev_episode_id": "ep_e361bf67ee064ba5",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7872731413083784,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.7564992549566446,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 12,
+      "orig_sha": "b970ac68e0c4",
+      "rev_sha": "1b78dd34560e",
+      "orig_episode_id": "ep_662b3f4ebde04e3f",
+      "rev_episode_id": "ep_ac00577ffed942ab",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_23c6b9c7fb464be4",
+          "cosine": 0.8123671599286738,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_82ac76b7f1244f80",
+          "cosine": 0.8013388869752845,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 13,
+      "orig_sha": "39285e124edb",
+      "rev_sha": "6afcf0fb9270",
+      "orig_episode_id": "ep_22ddeeb206984487",
+      "rev_episode_id": "ep_693f5f9364654e92",
+      "n_orig_claims": 8,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_22ddeeb206984487",
+          "cosine": 0.8044873722472226,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.7405905061432533,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8044873722472226,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 14,
+      "orig_sha": "e76d44fe7227",
+      "rev_sha": "c27153682eac",
+      "orig_episode_id": "ep_814d99fc443d44cb",
+      "rev_episode_id": "ep_0d87d975b484461e",
+      "n_orig_claims": 3,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_814d99fc443d44cb",
+          "cosine": 0.8583741955495655,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7965093845888058,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8583741955495655,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 15,
+      "orig_sha": "662404b24a4c",
+      "rev_sha": "8deeefb24786",
+      "orig_episode_id": "ep_21a28e8d0dba4ef9",
+      "rev_episode_id": "ep_f6eaa7333a3745e0",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_21a28e8d0dba4ef9",
+          "cosine": 0.8255983098984904,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_17efeca02c7847f7",
+          "cosine": 0.822319865226769,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8255983098984904,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 16,
+      "orig_sha": "e149353e6562",
+      "rev_sha": "f59065401602",
+      "orig_episode_id": "ep_ce18454a7e034b59",
+      "rev_episode_id": "ep_09fb8080026746d6",
+      "n_orig_claims": 5,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ce18454a7e034b59",
+          "cosine": 0.7771495349064778,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and shas differ."
+        },
+        {
+          "episode_id": "ep_72afcd79501f42e5",
+          "cosine": 0.7723285066264051,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7771495349064778,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 17,
+      "orig_sha": "95c337cce0e1",
+      "rev_sha": "df3aafe50185",
+      "orig_episode_id": "ep_c0ef2c0d051a4bfc",
+      "rev_episode_id": "ep_6b420d65885948b8",
+      "n_orig_claims": 1,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f6eaa7333a3745e0",
+          "cosine": 0.8253703845982271,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_c0ef2c0d051a4bfc",
+          "cosine": 0.7941464693952679,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'net/mlx5: dr, supporting inline wqe when possible'"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7941464693952679,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 18,
+      "orig_sha": "efa5f1311c49",
+      "rev_sha": "6a26310273c3",
+      "orig_episode_id": "ep_eb25728a68514049",
+      "rev_episode_id": "ep_d4e79a86a0744bb4",
+      "n_orig_claims": 2,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_eb25728a68514049",
+          "cosine": 0.8542184469940032,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with distinct titles and hashes."
+        },
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.7216612512349126,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8542184469940032,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 19,
+      "orig_sha": "3a4aa3cb8356",
+      "rev_sha": "66ca8d4deca0",
+      "orig_episode_id": "ep_6ac5bad15f0f465b",
+      "rev_episode_id": "ep_bee99c872c8f4308",
+      "n_orig_claims": 5,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_6ac5bad15f0f465b",
+          "cosine": 0.7906606904262925,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different targets, with A introducing a change and B reverting it"
+        },
+        {
+          "episode_id": "ep_f6eaa7333a3745e0",
+          "cosine": 0.7721065784597562,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7906606904262925,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 20,
+      "orig_sha": "6f9b1a073166",
+      "rev_sha": "5d089684dc43",
+      "orig_episode_id": "ep_afd074728b744c76",
+      "rev_episode_id": "ep_6f4295d08bca4b95",
+      "n_orig_claims": 6,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bee99c872c8f4308",
+          "cosine": 0.9881405493482124,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_f6eaa7333a3745e0",
+          "cosine": 0.7700741475953798,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 21,
+      "orig_sha": "4e25b661f484",
+      "rev_sha": "b7bbd698c905",
+      "orig_episode_id": "ep_a221acd32e384760",
+      "rev_episode_id": "ep_1d7f386ef58e4704",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_6b420d65885948b8",
+          "cosine": 0.7882254446324563,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_f6eaa7333a3745e0",
+          "cosine": 0.7865303111808172,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 22,
+      "orig_sha": "1f1f7d548a00",
+      "rev_sha": "e75fda64f0fe",
+      "orig_episode_id": "ep_ee7d40dea3934164",
+      "rev_episode_id": "ep_c746b8fc0d0943ed",
+      "n_orig_claims": 2,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.8209031913742084,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_ee7d40dea3934164",
+          "cosine": 0.7843328983284641,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with A introducing a new feature and B reverting a prior commit"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7843328983284641,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 23,
+      "orig_sha": "cff9c565e65f",
+      "rev_sha": "3e64db35bc37",
+      "orig_episode_id": "ep_32b337de0d744b15",
+      "rev_episode_id": "ep_6f965cdbc1b145d0",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_32b337de0d744b15",
+          "cosine": 0.8213940518407807,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets with distinct titles and shas, and do not contradict each other."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.770640171449196,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8213940518407807,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 24,
+      "orig_sha": "50648968b3e3",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_043eb6184834426c",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 4,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 25,
+      "orig_sha": "5f8c64c2344c",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_41259eaebea6477e",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 3,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 26,
+      "orig_sha": "6ca7b5486ebd",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_d183c8b520704a94",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 3,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 27,
+      "orig_sha": "77cef1e02104",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_0feef30f14da4b61",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 6,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 28,
+      "orig_sha": "8f8d322bc47c",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_1fcbdcab22004c30",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 9,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 29,
+      "orig_sha": "db468f92c3b9",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_5fe805b6ff934425",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 3,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 30,
+      "orig_sha": "ebdc193b2ce2",
+      "rev_sha": "63c7234f50e8",
+      "orig_episode_id": "ep_22eeb5af3308401d",
+      "rev_episode_id": "ep_ee86fb4d7a1a474f",
+      "n_orig_claims": 6,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7895910959704816,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7880568016818318,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 31,
+      "orig_sha": "02018c544ef1",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_c7873478f1914768",
+      "rev_episode_id": "ep_bbcd0416d73d4e16",
+      "n_orig_claims": 5,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.8255609509655217,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.8136682469643175,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 32,
+      "orig_sha": "034fcc210349",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_d4d83a15400e4fb2",
+      "rev_episode_id": "ep_bbcd0416d73d4e16",
+      "n_orig_claims": 2,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.8255609509655217,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.8136682469643175,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 33,
+      "orig_sha": "9c5625f559ad",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_782814b34d5c450a",
+      "rev_episode_id": "ep_bbcd0416d73d4e16",
+      "n_orig_claims": 3,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.8255609509655217,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.8136682469643175,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 34,
+      "orig_sha": "dedd702a3579",
+      "rev_sha": "fe1eb24bd5ad",
+      "orig_episode_id": "ep_8c361a69a5b646aa",
+      "rev_episode_id": "ep_bbcd0416d73d4e16",
+      "n_orig_claims": 2,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.8255609509655217,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.8136682469643175,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 35,
+      "orig_sha": "36af9f25ddfd",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_c1ad2d0ffc7d4754",
+      "rev_episode_id": "ep_c7a714d2bd6e4844",
+      "n_orig_claims": 4,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 36,
+      "orig_sha": "477bd4beb93b",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_69a47959f4104e4b",
+      "rev_episode_id": "ep_c7a714d2bd6e4844",
+      "n_orig_claims": 4,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 37,
+      "orig_sha": "9072e03d3208",
+      "rev_sha": "e9ee910218ff",
+      "orig_episode_id": "ep_64c4dcdccfbb419f",
+      "rev_episode_id": "ep_c7a714d2bd6e4844",
+      "n_orig_claims": 5,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 38,
+      "orig_sha": "22c4640698a1",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_5a02677fca234eef",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 39,
+      "orig_sha": "4a04a31f4932",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_4b010671649a4b53",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 40,
+      "orig_sha": "605fcce33b2d",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_c8784100eaad4c85",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 41,
+      "orig_sha": "63b9ce944c0e",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_35723d6ba1ab4a4a",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 42,
+      "orig_sha": "83a59ce0057b",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_b4be03f014b349a4",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 5,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 43,
+      "orig_sha": "a45af9a96740",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_e5f00f1bb23d472d",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 44,
+      "orig_sha": "a7e7b40c4bc1",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_260c2968cc744775",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 1,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 45,
+      "orig_sha": "c4fb94aa822d",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_763fa637f62b4ca2",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 46,
+      "orig_sha": "c73a3ab8fa6e",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_c3f5dbea00a04b07",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 47,
+      "orig_sha": "c82d36032511",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_2c819726c36a437d",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 48,
+      "orig_sha": "c88c49ac9c18",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_739ae1109ab44f09",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 49,
+      "orig_sha": "d72baceb9253",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_2690ae6ea7dd4d4a",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 50,
+      "orig_sha": "e04984a37398",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_c2a4b8fe4c5b4962",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 51,
+      "orig_sha": "e2578b4f983c",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_25d42be3dbfd4e3a",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 4,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 52,
+      "orig_sha": "e4f9686bdee7",
+      "rev_sha": "3fbf61207c66",
+      "orig_episode_id": "ep_0c32e425abef4067",
+      "rev_episode_id": "ep_1d4ea3c9dcf04ef6",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_ee86fb4d7a1a474f",
+          "cosine": 0.795400191450096,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.790410281656683,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 53,
+      "orig_sha": "b34ab3527b96",
+      "rev_sha": "3222bc997a24",
+      "orig_episode_id": "ep_1ec922c1241a4489",
+      "rev_episode_id": "ep_f5286617077d4350",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_1ec922c1241a4489",
+          "cosine": 0.8203899845904228,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'net: macsec: use skb_ensure_writable_head_tail to expand the skb'"
+        },
+        {
+          "episode_id": "ep_ac00577ffed942ab",
+          "cosine": 0.7822094535896147,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8203899845904228,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 54,
+      "orig_sha": "a2a7f98aeeec",
+      "rev_sha": "16c595a53c5f",
+      "orig_episode_id": "ep_38426e8f1d0c4013",
+      "rev_episode_id": "ep_0628d33ded944ce2",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_38426e8f1d0c4013",
+          "cosine": 0.8844631463879962,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_c746b8fc0d0943ed",
+          "cosine": 0.7519108800943438,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8844631463879962,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 55,
+      "orig_sha": "1b5ea7ffb7a3",
+      "rev_sha": "ba0b78371c46",
+      "orig_episode_id": "ep_d630eb2e035b48e9",
+      "rev_episode_id": "ep_f63874eb0fe14551",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_d630eb2e035b48e9",
+          "cosine": 0.9201031112179225,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with distinct titles and shas."
+        },
+        {
+          "episode_id": "ep_32b337de0d744b15",
+          "cosine": 0.7578478706789842,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9201031112179225,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 56,
+      "orig_sha": "2920dd92b980",
+      "rev_sha": "f490c492e946",
+      "orig_episode_id": "ep_b641a97091e8409a",
+      "rev_episode_id": "ep_f538fb7b08924ed8",
+      "n_orig_claims": 6,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_b641a97091e8409a",
+          "cosine": 0.8999427109872049,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8999427109872049,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 57,
+      "orig_sha": "9ab4ad295622",
+      "rev_sha": "72076fc9fe60",
+      "orig_episode_id": "ep_fa9a61a7580149a8",
+      "rev_episode_id": "ep_7f3f0bde22ef4022",
+      "n_orig_claims": 1,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e361bf67ee064ba5",
+          "cosine": 0.7697457443758527,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7636394013050644,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 58,
+      "orig_sha": "77f5924fc41c",
+      "rev_sha": "55e2843dd33a",
+      "orig_episode_id": "ep_a78051075b034237",
+      "rev_episode_id": "ep_780d9c5e3ce84a4d",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_a78051075b034237",
+          "cosine": 0.8845240920428398,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'wifi: rtl8xxxu: enable mfp support'"
+        },
+        {
+          "episode_id": "ep_c746b8fc0d0943ed",
+          "cosine": 0.7608377246582345,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8845240920428398,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 59,
+      "orig_sha": "77f5924fc41c",
+      "rev_sha": "55e2843dd33a",
+      "orig_episode_id": "ep_a78051075b034237",
+      "rev_episode_id": "ep_780d9c5e3ce84a4d",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_a78051075b034237",
+          "cosine": 0.8845240920428398,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'wifi: rtl8xxxu: enable mfp support'"
+        },
+        {
+          "episode_id": "ep_c746b8fc0d0943ed",
+          "cosine": 0.7608377246582345,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8845240920428398,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 60,
+      "orig_sha": "c644920ce922",
+      "rev_sha": "8d6bf83f6740",
+      "orig_episode_id": "ep_f7c24338652c49cd",
+      "rev_episode_id": "ep_7567ec660f8d42bf",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f7c24338652c49cd",
+          "cosine": 0.9091129736578827,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and shas do not match."
+        },
+        {
+          "episode_id": "ep_f6ffed2302004182",
+          "cosine": 0.8380371388848425,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9091129736578827,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 61,
+      "orig_sha": "e30cef001da2",
+      "rev_sha": "edd2d250fb3b",
+      "orig_episode_id": "ep_f6ffed2302004182",
+      "rev_episode_id": "ep_2d55bac82e6240f0",
+      "n_orig_claims": 4,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_f7c24338652c49cd",
+          "cosine": 0.8748008980992321,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_sha: e30cef001da2"
+        },
+        {
+          "episode_id": "ep_7567ec660f8d42bf",
+          "cosine": 0.8244266264311928,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and SHAs differ."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 62,
+      "orig_sha": "a580ea994fd3",
+      "rev_sha": "173e7622ccb3",
+      "orig_episode_id": "ep_4983d596b7af4fd2",
+      "rev_episode_id": "ep_09b9b7843cc54d4b",
+      "n_orig_claims": 6,
+      "n_rev_claims": 6,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4983d596b7af4fd2",
+          "cosine": 0.8454401634024794,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'net: mirror skb frag ref/unref helpers'"
+        },
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.8082253920696526,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8454401634024794,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 63,
+      "orig_sha": "0ec5ed6c130e",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_468ef6d846494c32",
+      "rev_episode_id": "ep_e127cb4620c34c0c",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7991879703310624,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7850392288110007,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 64,
+      "orig_sha": "6916e461e793",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_24ac94f5f3654695",
+      "rev_episode_id": "ep_e127cb4620c34c0c",
+      "n_orig_claims": 5,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7991879703310624,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7850392288110007,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 65,
+      "orig_sha": "e75e4e074c44",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_2368ef4c51df4e27",
+      "rev_episode_id": "ep_e127cb4620c34c0c",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7991879703310624,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7850392288110007,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 66,
+      "orig_sha": "fdd353965b52",
+      "rev_sha": "5c1672705a1a",
+      "orig_episode_id": "ep_84a2836dd32c482d",
+      "rev_episode_id": "ep_e127cb4620c34c0c",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7991879703310624,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_678c53171455416f",
+          "cosine": 0.7850392288110007,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 67,
+      "orig_sha": "f236464f1db7",
+      "rev_sha": "ebfb5e8fc8b4",
+      "orig_episode_id": "ep_d2d20011c9a744d3",
+      "rev_episode_id": "ep_2ba416de6140403f",
+      "n_orig_claims": 2,
+      "n_rev_claims": 5,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_d2d20011c9a744d3",
+          "cosine": 0.8804364489468458,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_c9859c9cc1cd42b7",
+          "cosine": 0.8459258767410726,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets with distinct titles and shas, indicating they do not target the same change."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8804364489468458,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 68,
+      "orig_sha": "35aee01ff43d",
+      "rev_sha": "3596717a6fbd",
+      "orig_episode_id": "ep_c9859c9cc1cd42b7",
+      "rev_episode_id": "ep_5674d8e4a420471f",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c9859c9cc1cd42b7",
+          "cosine": 0.9261769696368741,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with A introducing a change and B reverting it"
+        },
+        {
+          "episode_id": "ep_2ba416de6140403f",
+          "cosine": 0.894287849834478,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9261769696368741,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 69,
+      "orig_sha": "727c94c9539a",
+      "rev_sha": "a6ba5125f10b",
+      "orig_episode_id": "ep_b14e6289c83e48a2",
+      "rev_episode_id": "ep_4ac51e73823542f8",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_b14e6289c83e48a2",
+          "cosine": 0.8209757880321287,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_e127cb4620c34c0c",
+          "cosine": 0.79155244802105,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8209757880321287,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 70,
+      "orig_sha": "86167183a17e",
+      "rev_sha": "8eef5c3cea65",
+      "orig_episode_id": "ep_4edf613c279a4193",
+      "rev_episode_id": "ep_2b07b4fe4a6f4674",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4edf613c279a4193",
+          "cosine": 0.8305136773521291,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'igc: fix a log entry using uninitialized netdev'"
+        },
+        {
+          "episode_id": "ep_f6eaa7333a3745e0",
+          "cosine": 0.762475666409572,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8305136773521291,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 71,
+      "orig_sha": "f7023b3d697c",
+      "rev_sha": "ba7a0f4436ac",
+      "orig_episode_id": "ep_90d368f14da44426",
+      "rev_episode_id": "ep_13f80354dc6a431b",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.8041592000675615,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their target_titles and target_shas differ."
+        },
+        {
+          "episode_id": "ep_bbcd0416d73d4e16",
+          "cosine": 0.7554250029176939,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 72,
+      "orig_sha": "92da4ce847bc",
+      "rev_sha": "89fbe672bd0e",
+      "orig_episode_id": "ep_03f47ec5cdca4cde",
+      "rev_episode_id": "ep_ecd52a1ebd594c19",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_03f47ec5cdca4cde",
+          "cosine": 0.8166559522309412,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'wifi: ath9k: use devm for request_irq()'"
+        },
+        {
+          "episode_id": "ep_23c6b9c7fb464be4",
+          "cosine": 0.7848119396195706,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8166559522309412,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 73,
+      "orig_sha": "7f0343b7b871",
+      "rev_sha": "d3e154d7776b",
+      "orig_episode_id": "ep_c323e64103a149c7",
+      "rev_episode_id": "ep_c366a907de1f4eb9",
+      "n_orig_claims": 4,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c323e64103a149c7",
+          "cosine": 0.8479708328455932,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets with distinct titles and shas, indicating they do not target the same change."
+        },
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.7978885772990749,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8479708328455932,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 74,
+      "orig_sha": "166a490f59ac",
+      "rev_sha": "2f833e8948d6",
+      "orig_episode_id": "ep_72afcd79501f42e5",
+      "rev_episode_id": "ep_e709b1c65af043be",
+      "n_orig_claims": 3,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 2,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "recall",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_c366a907de1f4eb9",
+          "cosine": 0.9075077341483517,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.8092964901471872,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, as their titles and SHAs differ."
+        }
+      ],
+      "orig_in_rev_candidates": false,
+      "orig_cosine_in_rev_cands": null,
+      "orig_judge_verdict": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 75,
+      "orig_sha": "bf4d87f884fe",
+      "rev_sha": "9748229c90dc",
+      "orig_episode_id": "ep_82c3d5b96ac44824",
+      "rev_episode_id": "ep_88cdfbb1598246cb",
+      "n_orig_claims": 3,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_82c3d5b96ac44824",
+          "cosine": 0.8207326272643277,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_ecd52a1ebd594c19",
+          "cosine": 0.7017110711495138,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8207326272643277,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 76,
+      "orig_sha": "defd28aa5acb",
+      "rev_sha": "dc4547fbba87",
+      "orig_episode_id": "ep_e01f7c8d6fb4476e",
+      "rev_episode_id": "ep_4d575b9c2d3d4eff",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 1,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_e01f7c8d6fb4476e",
+          "cosine": 0.9495232924108985,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'virtio_net: rx remove premapped failover code'"
+        },
+        {
+          "episode_id": "ep_d3947768a1e84b66",
+          "cosine": 0.8577538475632677,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9495232924108985,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 77,
+      "orig_sha": "a377ae542d8d",
+      "rev_sha": "38eef112a8e5",
+      "orig_episode_id": "ep_d3947768a1e84b66",
+      "rev_episode_id": "ep_71422e16b4ea4343",
+      "n_orig_claims": 3,
+      "n_rev_claims": 1,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_d3947768a1e84b66",
+          "cosine": 0.9090019301775715,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_4d575b9c2d3d4eff",
+          "cosine": 0.8599351054294815,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.9090019301775715,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 78,
+      "orig_sha": "504fc6f4f7f6",
+      "rev_sha": "b04c4d9eb4f2",
+      "orig_episode_id": "ep_4e5a7a14126c469d",
+      "rev_episode_id": "ep_93456ba9b7b841c2",
+      "n_orig_claims": 4,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4e5a7a14126c469d",
+          "cosine": 0.8320475216081831,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_ecd52a1ebd594c19",
+          "cosine": 0.7401691276288755,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8320475216081831,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 79,
+      "orig_sha": "b514c47ebf41",
+      "rev_sha": "5546da79e6cc",
+      "orig_episode_id": "ep_2297d816beae460a",
+      "rev_episode_id": "ep_82495e5484e141d0",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_2297d816beae460a",
+          "cosine": 0.8692262562435117,
+          "verdict_supersedes": false,
+          "rationale": "A and B describe different underlying targets, with A introducing a new change and B reverting a prior commit."
+        },
+        {
+          "episode_id": "ep_09b9b7843cc54d4b",
+          "cosine": 0.7817778175671809,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8692262562435117,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 80,
+      "orig_sha": "dfdfe4be183b",
+      "rev_sha": "bfc0ed73e095",
+      "orig_episode_id": "ep_9809799ff92643c7",
+      "rev_episode_id": "ep_af3e5dd9a2e24e91",
+      "n_orig_claims": 1,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_9809799ff92643c7",
+          "cosine": 0.8709437222301273,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.7851001703978006,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8709437222301273,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 81,
+      "orig_sha": "338c4d3902fe",
+      "rev_sha": "50d325bb05ce",
+      "orig_episode_id": "ep_854e6f9220f84d59",
+      "rev_episode_id": "ep_770eda7e71d4491b",
+      "n_orig_claims": 4,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": true,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 1,
+      "failure_mode": "ok",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_93456ba9b7b841c2",
+          "cosine": 0.7802493280841185,
+          "verdict_supersedes": false,
+          "rationale": "strict_no_overlap"
+        },
+        {
+          "episode_id": "ep_854e6f9220f84d59",
+          "cosine": 0.7656124234199578,
+          "verdict_supersedes": true,
+          "rationale": "shared_target_title: 'igb: disable threaded irq for igb_msix_other'"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7656124234199578,
+      "orig_judge_verdict": true,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 82,
+      "orig_sha": "02b682d54598",
+      "rev_sha": "11597043d748",
+      "orig_episode_id": "ep_2211539aa4cb4198",
+      "rev_episode_id": "ep_aebab0c9e2b94dde",
+      "n_orig_claims": 2,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_2211539aa4cb4198",
+          "cosine": 0.8392696955431657,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_09fb8080026746d6",
+          "cosine": 0.8095814344411837,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8392696955431657,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 83,
+      "orig_sha": "3bd9b9abdf15",
+      "rev_sha": "1cfb5e57886a",
+      "orig_episode_id": "ep_b39301651cd84f93",
+      "rev_episode_id": "ep_713b23322e6a420e",
+      "n_orig_claims": 3,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_b39301651cd84f93",
+          "cosine": 0.8182903040474836,
+          "verdict_supersedes": false,
+          "rationale": "Different target_titles describing distinct changes."
+        },
+        {
+          "episode_id": "ep_64e55d841e8c47fd",
+          "cosine": 0.7413933631704317,
+          "verdict_supersedes": false,
+          "rationale": "Different target titles describing distinct changes."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8182903040474836,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    }
+  ]
+}

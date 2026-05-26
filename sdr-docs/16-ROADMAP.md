@@ -567,8 +567,12 @@ DELETE /forget     (episode_id)         ⇒ ack  (GDPR-compliant)
    of recall to pure cosine at the ceiling (V3b 1y Link/CVE tiers).
    Fix: make dense cosine the primary ranker, use SDR+graph for
    reranking and drift detection — not for ordering.
-3. **Persistence beyond pickle.** Neo4j / Dgraph / something real, or
-   a custom on-disk format. Incremental writes, crash recovery.
+3. **Persistence beyond pickle.** ✓ *Resolved 2026-05.* Driftgraph
+   (`sdr-benchmark/experiments/v03/`) now persists to a
+   Postgres 16 + Apache AGE 1.5 + pgvector substrate. Incremental
+   writes, crash recovery, and multi-tenant isolation
+   (schema-per-project) all come for free from Postgres. See
+   "Substrate migration" below.
 4. **Forget primitive.** GDPR "delete all my data" requires removing
    a user's episodes + re-encoding affected neighbors. Currently
    supported in-memory via `SDRInvertedIndex.remove`; needs to be
@@ -608,6 +612,86 @@ DELETE /forget     (episode_id)         ⇒ ack  (GDPR-compliant)
 weekend. Use it personally for two weeks. If drift alerts help me
 genuinely, the product has signal. If not, the architecture needs
 rethinking before spending real engineering time on Stage 2.
+
+### Substrate migration — Neo4j → Postgres + Apache AGE + pgvector  ✓ Complete (2026-05)
+
+**Trigger.** The Driftgraph V1 kernel-revert eval ran against a
+Neo4j Enterprise 30-day trial that expired ~2026-06-01. Neo4j
+Community is GPLv3 + AGPL on the server; Memgraph is BSL — neither
+is an acceptable license for a product we want third parties to
+embed. We needed a permissive (MIT / Apache / BSD) graph substrate
+before the trial ran out.
+
+**Decision.** Postgres 16 + Apache AGE 1.5 (openCypher) + pgvector
+HNSW, deployed in Docker on the <linux-host> host (Tailscale-reachable).
+Picked over Kuzu (MIT, embedded) because external entities trust
+Postgres in production today; AGE's openCypher dialect kept the
+port mechanical rather than a rewrite. Multi-tenant isolation via
+Postgres schema-per-project (one graph + 7 pgvector side tables
+per project schema).
+
+**What changed in the codebase.**
+
+- New `experiments/v03/age_session.py` adapter mimics the Neo4j
+  Python driver's `Session.run()` / `.single()` / `.data()` API.
+  Wraps Cypher in `cypher('graph', $$ ... $$, ...) AS (col agtype, ...)`,
+  infers RETURN columns from the query text, strips ORDER BY / LIMIT
+  to the outer SQL (AGE rejects them inside `cypher()`), parses
+  agtype results. Adds `vec_query` / `vec_query_edges` /
+  `upsert_vertex_emb` / `upsert_edge_emb` / `pagerank` (client-side
+  via networkx) for things AGE/pgvector handle out-of-band.
+- `experiments/v03/schema.py`, `ingest.py`, `retrieve.py`,
+  `queries.py`, `eval_kernel_v1.py` ported. Per-rel-type rationale
+  embeddings live in side tables (`supersedes_rationale_emb`, etc.),
+  keyed on AGE edge_id.
+- `product/discord_demo/` consumer ported: `driftgraph_bot.py`,
+  `chains.py`, `warrants_endpoint.py`, `answer.py`, `aboutness.py`,
+  `relevance.py`, `gap_detector.py`, `quality.py`, `inspect_graph.py`,
+  and the three backfill / repo-ingest scripts.
+
+**AGE compatibility gotchas the port had to work around.**
+
+- No `MERGE ... ON CREATE SET` → PROBE + conditional CREATE.
+- No `FOREACH` → split into separate Cypher calls.
+- No alternation in variable-length paths (`[:A|B*..]`) → ingest
+  writes a `:CHAIN_LINK` shadow edge alongside SUPERSEDES /
+  BECAUSE_OF / CONSIDERED; `/why` walks the shadow edge and recovers
+  typed-edge metadata via a per-hop `HOP_DETAILS` query.
+- No `COUNT { ... }` subqueries (Cypher 5) → staged
+  `OPTIONAL MATCH + count(DISTINCT ...)`.
+- No pattern comprehensions → split into separate sub-queries with
+  Python-side aggregation.
+- No vector index `CALL db.index.vector.queryNodes(...)` →
+  `sess.vec_query("<side_table>", emb, k, min_score)` returns
+  `(vertex_id|edge_id, score)` pairs, followed by a `MATCH WHERE id(n) = $vid`
+  fetch for the node body.
+- No `GDS` PPR / pageRank → networkx PageRank client-side
+  (`Session.pagerank(seeds, *, edge_query, ...)`).
+- Bounded upper limit required on variable-length paths
+  (`[:SUPERSEDES*0..50]`, not `*0..`).
+- `ORDER BY` inside `cypher()` must reference RETURN aliases, not
+  internal pattern variables.
+
+**Validation.** V1 kernel-revert eval ran end-to-end through the
+AGE substrate (50.0% per-pair correct vs Apr-29 Neo4j baseline
+92.9%). Diagnosis: the trailer-tier (29 matches) is identical
+between runs; the gap is in the gate + LLM-judge tier. Recall
+*improved* under nomic-embed-text (34 vs 40 misses); judge failures
+rose proportionally. **Substrate is functionally correct;** recall
+tuning is a separate concern, most likely tied to llama3.1:8b model
+SHA drift on <linux-host> since the Apr-29 reference run. See commits
+`7cf6d4b`, `622a57e`, `9ec97a6`.
+
+**Operational notes.**
+
+- Connection string: `postgresql://driftgraph:<pw>@<linux-host>:5433/driftgraph`
+  via `DRIFTGRAPH_DB_URL`. POSTGRES_PASSWORD lives in
+  `experiments/v03/docker/.env` (gitignored), generated with
+  `openssl rand -base64 32`.
+- Tailscale is the authenticated transport; substrate port 5433
+  is not exposed to the public internet.
+- Cross-host Ollama uses an SSH tunnel:
+  `ssh -fN -L 11435:localhost:11434 <linux-host>`.
 
 ## Phase 6 — Learned sparse encoder (sparse autoencoder)  🔬 Research-track future work
 

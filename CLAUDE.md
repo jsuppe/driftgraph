@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-Two sibling directories with different roles:
+Three sibling directories with different roles:
 
-- `sdr-benchmark/` — the runnable Python codebase (encoder, graph memory, baselines, experiment scripts). `.gitignore` excludes everything (this is a venv-ified directory — `Include/`, `Lib/`, `Scripts/`, `share/`, `pyvenv.cfg` are the venv; only the `.py` files and `README.md` are source).
-- `sdr-docs/` — 15 numbered markdown docs capturing the full research record: concept, lit review, prototype phases, architecture, benchmark suite, results, bugs, hyperparameters, weaknesses, theory, paper draft, biological encoders, applications, brain-architecture vision, open questions. Read these to understand *why* the code looks the way it does — they document decisions that aren't visible from source alone.
+- `sdr-benchmark/` — the runnable Python codebase (encoder, graph memory, baselines, experiment scripts). `.gitignore` excludes everything (this is a venv-ified directory — `Include/`, `Lib/`, `Scripts/`, `share/`, `pyvenv.cfg` are the venv; only the `.py` files and `README.md` are source). The `experiments/v03/` subdir is the Driftgraph research code (bitemporal claim graph, HippoRAG retrieval, kernel-revert eval); it runs against a Postgres + Apache AGE + pgvector substrate, not Neo4j — see `experiments/v03/docker/` and the `age_session.py` adapter.
+- `sdr-docs/` — 16 numbered markdown docs capturing the full research record: concept, lit review, prototype phases, architecture, benchmark suite, results, bugs, hyperparameters, weaknesses, theory, paper draft, biological encoders, applications, brain-architecture vision, open questions, **and the living roadmap (`16-ROADMAP.md`)**. Read these to understand *why* the code looks the way it does — they document decisions that aren't visible from source alone.
+- `product/discord_demo/` — the Driftgraph Discord bot and HTTP read API (warrants endpoint, `/why`, `/decide`, etc). Consumes `sdr-benchmark/experiments/v03/` as a library and the AGE substrate as a backing store. Multi-tenant via Postgres schema-per-project.
 
 When answering questions about rationale, prior approaches, or why a parameter is set a certain way, consult `sdr-docs/` before guessing. The docs are authoritative over code comments.
 

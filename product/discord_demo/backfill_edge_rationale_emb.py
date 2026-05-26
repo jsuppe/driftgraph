@@ -29,9 +29,7 @@ sys.path.insert(0, str(ROOT / "sdr-benchmark"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from experiments.v03.embed import Embedder                    # noqa
-from experiments.v03.schema import (                          # noqa
-    DEFAULT_AUTH, DEFAULT_URI, connect, init_schema,
-)
+from experiments.v03.schema import connect, init_schema       # noqa
 from projects import ProjectRegistry, DEFAULT_PROJECTS_YAML   # noqa
 
 
@@ -39,48 +37,42 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
 )
-logging.getLogger("neo4j.notifications").setLevel(logging.ERROR)
-logging.getLogger("neo4j").setLevel(logging.WARNING)
 log = logging.getLogger("backfill_edge_rationale")
 
 
-# Find edges with rationale text but no embedding. Each query targets
-# one rel type so we can label results clearly in logs.
+# AGE port: rationale_emb lives in pgvector side tables (one per
+# rel type), keyed on the AGE edge id. We list edges that have a
+# rationale string and join against the side table to skip those
+# already embedded.
 LIST_NEEDS_EMB = {
-    "SUPERSEDES": """
+    "SUPERSEDES": ("supersedes_rationale_emb", """
         MATCH (a:Claim)-[r:SUPERSEDES]->(b:Claim)
-        WHERE r.rationale IS NOT NULL
-          AND r.rationale <> ''
-          AND r.rationale_emb IS NULL
+        WHERE r.rationale IS NOT NULL AND r.rationale <> ''
         RETURN id(r) AS edge_id, r.rationale AS rationale
         LIMIT $limit
-    """,
-    "BECAUSE_OF": """
+    """),
+    "BECAUSE_OF": ("because_of_rationale_emb", """
         MATCH (a:Claim)-[r:BECAUSE_OF]->(b:Claim)
-        WHERE r.rationale IS NOT NULL
-          AND r.rationale <> ''
-          AND r.rationale_emb IS NULL
+        WHERE r.rationale IS NOT NULL AND r.rationale <> ''
         RETURN id(r) AS edge_id, r.rationale AS rationale
         LIMIT $limit
-    """,
-    "CONSIDERED": """
+    """),
+    "CONSIDERED": ("considered_rationale_emb", """
         MATCH (a:Claim)-[r:CONSIDERED]->(b:Claim)
-        WHERE r.rationale IS NOT NULL
-          AND r.rationale <> ''
-          AND r.rationale_emb IS NULL
+        WHERE r.rationale IS NOT NULL AND r.rationale <> ''
         RETURN id(r) AS edge_id, r.rationale AS rationale
         LIMIT $limit
-    """,
+    """),
 }
 
-# Update by Neo4j-internal edge id (id(r)). Not stable across DB
-# moves, but fine for an in-process back-fill — we read + write in
-# the same session run.
-UPDATE_EDGE_EMB = """
-MATCH ()-[r]-() WHERE id(r) = $eid
-SET r.rationale_emb = $emb
-RETURN type(r) AS rel_type
-"""
+
+def _embedded_edge_ids(session, side_table: str) -> set[int]:
+    """Return the set of edge_ids already present in the side table."""
+    schema = session._resolve_schema()
+    sql = f'SELECT edge_id FROM "{schema}".{side_table}'
+    with session._conn.cursor() as cur:
+        cur.execute(sql)
+        return {row[0] for row in cur.fetchall()}
 
 
 def main():
@@ -101,54 +93,56 @@ def main():
     except KeyError:
         sys.exit(f"--project {args.project!r} not in {args.projects_yaml}.")
 
-    embed_model = os.environ.get("EMBED_MODEL", "mxbai-embed-large")
-    uri = os.environ.get("NEO4J_URI", DEFAULT_URI)
-    user = os.environ.get("NEO4J_USER", DEFAULT_AUTH[0])
-    pw = os.environ.get("NEO4J_PASSWORD", DEFAULT_AUTH[1])
+    embed_model = os.environ.get("EMBED_MODEL", "nomic-embed-text")
+    dsn = os.environ.get("DRIFTGRAPH_DB_URL")
+    if not dsn:
+        sys.exit("DRIFTGRAPH_DB_URL is not set. Example: "
+                 "postgresql://driftgraph:<pw>@<linux-host>:5433/driftgraph")
 
-    drv = connect(uri=uri, auth=(user, pw))
-    init_schema(drv, database=cfg.neo4j_database)
+    drv = connect(dsn)
+    init_schema(drv, cfg.neo4j_database)
     embedder = Embedder(model=embed_model)
 
     n_total = 0
     n_embedded = 0
     n_failed = 0
     t0 = time.time()
-    for rel_type, query in LIST_NEEDS_EMB.items():
-        with drv.session(database=cfg.neo4j_database) as s:
+    for rel_type, (side_table, query) in LIST_NEEDS_EMB.items():
+        with drv.session(graph=cfg.neo4j_database) as s:
             rows = s.run(query, limit=args.limit_per_type).data()
-        log.info(f"{rel_type}: {len(rows)} edges need rationale_emb")
-        for r in rows:
-            n_total += 1
-            text = (r.get("rationale") or "").strip()
-            if not text:
-                continue
-            try:
-                emb = embedder.embed(text)
-            except Exception:
-                log.exception(
-                    f"  embed failed for {rel_type} edge "
-                    f"id={r['edge_id']}; skipping"
-                )
-                n_failed += 1
-                continue
-            if args.dry_run:
-                n_embedded += 1
-                continue
-            try:
-                with drv.session(database=cfg.neo4j_database) as s:
-                    s.run(
-                        UPDATE_EDGE_EMB,
-                        eid=r["edge_id"],
-                        emb=emb,
-                    ).single()
-                n_embedded += 1
-            except Exception:
-                log.exception(
-                    f"  write failed for {rel_type} edge "
-                    f"id={r['edge_id']}"
-                )
-                n_failed += 1
+            already = _embedded_edge_ids(s, side_table)
+            needed = [r for r in rows if r["edge_id"] not in already]
+            log.info(
+                f"{rel_type}: {len(rows)} edges with rationale; "
+                f"{len(already)} already embedded; "
+                f"{len(needed)} to back-fill"
+            )
+            for r in needed:
+                n_total += 1
+                text = (r.get("rationale") or "").strip()
+                if not text:
+                    continue
+                try:
+                    emb = embedder.embed(text)
+                except Exception:
+                    log.exception(
+                        f"  embed failed for {rel_type} edge "
+                        f"id={r['edge_id']}; skipping"
+                    )
+                    n_failed += 1
+                    continue
+                if args.dry_run:
+                    n_embedded += 1
+                    continue
+                try:
+                    s.upsert_edge_emb(side_table, r["edge_id"], emb)
+                    n_embedded += 1
+                except Exception:
+                    log.exception(
+                        f"  write failed for {rel_type} edge "
+                        f"id={r['edge_id']}"
+                    )
+                    n_failed += 1
 
     elapsed = time.time() - t0
     log.info(

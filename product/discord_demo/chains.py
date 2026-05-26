@@ -37,26 +37,40 @@ MIN_TOPIC_TAU = 0.55  # cosine threshold for resolving a /why topic
 #  /why — backwards walk
 # ────────────────────────────────────────────────────────────────────
 
-# Resolve a free-form topic to the current live Claim. We vector-
-# search the Entity index and pick the live claim whose subject is
-# closest to the topic phrase.
-RESOLVE_TOPIC_TO_LIVE_CLAIM = """
-CALL db.index.vector.queryNodes('entity_canon_vec', 5, $emb)
-YIELD node AS subj_ent, score AS ent_score
-WITH subj_ent, ent_score
-WHERE ent_score >= $tau
-MATCH (subj_ent)<-[:ABOUT {role:'subject'}]-(c:Claim)
-WHERE c.invalidated_at IS NULL
+# AGE port: vector index calls go through sess.vec_query() against
+# the pgvector side table. Two-step: (1) find entity vertex_ids
+# above threshold, (2) match the live claim about them.
+RESOLVE_LIVE_CLAIM_BY_ENT = """
+MATCH (subj_ent:Entity)<-[:ABOUT {role:'subject'}]-(c:Claim)
+WHERE id(subj_ent) = $ent_vid AND c.invalidated_at IS NULL
 OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
 RETURN c.claim_id AS claim_id,
        c.subject_text AS subject,
        coalesce(p.canonical, c.predicate_text) AS predicate,
        c.object_text AS object,
-       c.observed_at AS observed_at,
-       ent_score AS topic_score
-ORDER BY ent_score DESC, c.observed_at DESC
+       c.observed_at AS observed_at
+ORDER BY observed_at DESC
 LIMIT 1
 """
+
+
+def _resolve_topic_to_live_claim(session, emb, tau: float) -> Optional[dict]:
+    """Two-step topic→live-claim resolver. Vector-search Entity
+    canonicals, then for each candidate (best-first), find the
+    newest live claim with that entity as subject. Returns the
+    first hit, or None."""
+    hits = session.vec_query(
+        "entity_canon_emb", emb, k=5, min_score=tau,
+    )
+    for ent_vid, score in hits:
+        row = session.run(
+            RESOLVE_LIVE_CLAIM_BY_ENT, ent_vid=ent_vid,
+        ).single()
+        if row:
+            out = dict(row)
+            out["topic_score"] = score
+            return out
+    return None
 
 # Walk SUPERSEDES + BECAUSE_OF backwards up to MAX_HOPS. Returns each
 # step with its source Episode metadata (source, repo path, speaker)
@@ -138,14 +152,9 @@ def walk_why(ingestor, topic: str, *, kind: str = "authoritative") -> dict:
         log.exception("walk_why: embed failed")
         return {"topic": topic, "live_claim": None, "chain": []}
     with ingestor.session() as s:
-        live_row = s.run(
-            RESOLVE_TOPIC_TO_LIVE_CLAIM,
-            emb=emb,
-            tau=MIN_TOPIC_TAU,
-        ).single()
-        if not live_row:
+        live = _resolve_topic_to_live_claim(s, emb, MIN_TOPIC_TAU)
+        if not live:
             return {"topic": topic, "live_claim": None, "chain": []}
-        live = dict(live_row)
         rows = s.run(
             WALK_BACKWARDS,
             start_id=live["claim_id"],

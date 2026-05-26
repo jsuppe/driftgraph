@@ -43,42 +43,35 @@ log = logging.getLogger("driftgraph.answer")
 #  Cypher
 # ────────────────────────────────────────────────────────────────────
 
-# Vector recall over live claim subjects. Returns the matched claim's
-# subject/predicate/object texts plus the source episode (so we can
-# cite where the fact came from).
-RECALL_CLAIMS = """
-CALL db.index.vector.queryNodes('claim_subject_vec', $k, $emb)
-YIELD node, score
-WITH node, score WHERE score >= $min_score
-MATCH (ep:Episode)-[:OBSERVED]->(node)
-WHERE node.invalidated_at IS NULL
-OPTIONAL MATCH (node)-[:HAS_PREDICATE]->(p:Predicate)
-RETURN node.subject_text AS subject,
-       coalesce(p.canonical, node.predicate_text) AS predicate,
-       node.object_text AS object,
-       node.confidence AS confidence,
-       node.polarity AS polarity,
+# AGE port: vector recall goes through sess.vec_query() against the
+# pgvector side tables. Each vec_query returns (vertex_id, score)
+# pairs; we then UNWIND vertex_ids and MATCH-by-id() to fetch the
+# row shape.
+FETCH_CLAIMS_BY_VIDS = """
+UNWIND $vids AS vid
+MATCH (c:Claim) WHERE id(c) = vid AND c.invalidated_at IS NULL
+MATCH (ep:Episode)-[:OBSERVED]->(c)
+OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
+RETURN id(c) AS vid,
+       c.subject_text AS subject,
+       coalesce(p.canonical, c.predicate_text) AS predicate,
+       c.object_text AS object,
+       c.confidence AS confidence,
+       c.polarity AS polarity,
        ep.source AS source,
        ep.metadata AS metadata,
-       ep.observed_at AS observed_at,
-       score
-ORDER BY score DESC
+       ep.observed_at AS observed_at
 """
 
-# Vector recall over recent episode texts. Useful when the question
-# matches narrative chunks that didn't extract clean triples (e.g.
-# repo doc sections), or when claim recall returns nothing.
-RECALL_EPISODES = """
-CALL db.index.vector.queryNodes('episode_text_vec', $k, $emb)
-YIELD node, score
-WITH node, score WHERE score >= $min_score
-RETURN node.episode_id AS episode_id,
-       node.text AS text,
-       node.source AS source,
-       node.metadata AS metadata,
-       node.observed_at AS observed_at,
-       score
-ORDER BY score DESC
+FETCH_EPISODES_BY_VIDS = """
+UNWIND $vids AS vid
+MATCH (ep:Episode) WHERE id(ep) = vid
+RETURN id(ep) AS vid,
+       ep.episode_id AS episode_id,
+       ep.text AS text,
+       ep.source AS source,
+       ep.metadata AS metadata,
+       ep.observed_at AS observed_at
 """
 
 # Last N turns in the same conversation, oldest-first, so the LLM sees
@@ -88,7 +81,7 @@ MATCH (ep:Episode {conversation_id: $conv_id})
 WHERE ep.observed_at >= $cutoff
 RETURN ep.text AS text, ep.metadata AS metadata,
        ep.observed_at AS observed_at
-ORDER BY ep.observed_at ASC
+ORDER BY observed_at ASC
 LIMIT $k
 """
 
@@ -174,18 +167,34 @@ class AnswerEngine:
         conv_turns: list[dict] = []
         try:
             with self.ingestor.session() as s:
-                facts = s.run(
-                    RECALL_CLAIMS,
-                    emb=q_emb,
+                claim_hits = s.vec_query(
+                    "claim_subject_emb", q_emb,
                     k=self.top_k_claims,
                     min_score=self.recall_min_score,
-                ).data()
-                excerpts = s.run(
-                    RECALL_EPISODES,
-                    emb=q_emb,
+                )
+                if claim_hits:
+                    vids = [vid for vid, _ in claim_hits]
+                    scores = {vid: sc for vid, sc in claim_hits}
+                    rows = s.run(FETCH_CLAIMS_BY_VIDS, vids=vids).data()
+                    for r in rows:
+                        r["score"] = scores.get(r.get("vid"), 0.0)
+                    facts = sorted(
+                        rows, key=lambda r: r["score"], reverse=True,
+                    )
+                ep_hits = s.vec_query(
+                    "episode_text_emb", q_emb,
                     k=self.top_k_episodes,
                     min_score=self.recall_min_score,
-                ).data()
+                )
+                if ep_hits:
+                    vids = [vid for vid, _ in ep_hits]
+                    scores = {vid: sc for vid, sc in ep_hits}
+                    rows = s.run(FETCH_EPISODES_BY_VIDS, vids=vids).data()
+                    for r in rows:
+                        r["score"] = scores.get(r.get("vid"), 0.0)
+                    excerpts = sorted(
+                        rows, key=lambda r: r["score"], reverse=True,
+                    )
                 if exclude_episode_id:
                     excerpts = [e for e in excerpts
                                 if e.get("episode_id") != exclude_episode_id]

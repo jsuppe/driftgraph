@@ -51,7 +51,17 @@ from .embed import (
 from .extract import ClaimExtractor
 
 
-ENTITY_MERGE_TAU = 0.92   # online ER threshold (cosine)
+ENTITY_MERGE_TAU = 0.72   # online ER threshold (cosine).
+# 2026-05-26: lowered from 0.92 after a V1-kernel-eval calibration
+# sweep (tau ∈ {0.92, 0.85, 0.78, 0.72, 0.65}). 0.72 peaks
+# edge_precision (67.7%, TP=88, FP=42); 0.65 starts to over-merge
+# (FP 42→44). Reuse rate at 0.72 is 59.6%, matching the Apr-29
+# reference (56%) for the current extractor's surface diversity.
+# per_pair_precision was constant across all taus (entity-tier
+# changes don't propagate to V1 eval's gate tier), so the win is
+# in production graph cleanliness — fewer fragmented entities,
+# more correct cross-claim edges. See sdr-docs/16-ROADMAP.md
+# "Substrate migration" for the sweep results.
 ENTITY_RELAXED_TAU = 0.65 # fallback ER threshold for short subjects
 PRED_MERGE_TAU = 0.85     # online predicate canonicalization threshold
 

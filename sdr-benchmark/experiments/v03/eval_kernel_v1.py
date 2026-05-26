@@ -146,14 +146,20 @@ def main(args):
         print(f"Domain adapter: KernelTrailerAdapter "
               f"(min_prefix_len={domain_adapter.min_prefix_len})", flush=True)
 
-    ing = Ingestor(drv, embedder, extractor,
-                   conflict_judge=judge, episode_judge=ep_judge,
-                   sdr_gate=sdr_gate,
-                   domain_adapter=domain_adapter,
-                   episode_gate_min_score=args.gate_min_score,
-                   episode_gate_topk=args.gate_topk,
-                   episode_gate_winner_takes_all=not args.no_wta,
-                   database=project)
+    ing_kwargs = dict(
+        conflict_judge=judge, episode_judge=ep_judge,
+        sdr_gate=sdr_gate,
+        domain_adapter=domain_adapter,
+        episode_gate_min_score=args.gate_min_score,
+        episode_gate_topk=args.gate_topk,
+        episode_gate_winner_takes_all=not args.no_wta,
+        database=project,
+    )
+    if args.entity_tau is not None:
+        ing_kwargs["entity_tau"] = args.entity_tau
+        print(f"ENTITY_MERGE_TAU override: {args.entity_tau:.3f}",
+              flush=True)
+    ing = Ingestor(drv, embedder, extractor, **ing_kwargs)
 
     # Dedupe: ingest each unique SHA exactly once, regardless of how
     # many pairs it participates in. A multi-target revert that reverts
@@ -451,4 +457,10 @@ if __name__ == "__main__":
                     help="Enable the kernel-domain Reverts: trailer "
                          "adapter (resolves explicit revert references "
                          "by SHA prefix before the LLM gate runs).")
+    ap.add_argument("--entity-tau", type=float, default=None,
+                    dest="entity_tau",
+                    help="Override ENTITY_MERGE_TAU (cosine threshold "
+                         "for entity resolution). Default reads the "
+                         "ingest.py constant. Useful for calibrating "
+                         "against new embedders.")
     main(ap.parse_args())

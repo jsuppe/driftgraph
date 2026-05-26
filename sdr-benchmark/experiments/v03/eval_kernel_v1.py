@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -86,9 +87,10 @@ def resolve_revert_pairs(commits: list[dict]) -> list[tuple[dict, dict]]:
 
 
 def main(args):
-    if not CORPUS.exists():
-        sys.exit(f"corpus missing: {CORPUS}")
-    commits = json.loads(CORPUS.read_text(encoding="utf-8"))
+    corpus_path = Path(args.corpus) if args.corpus else CORPUS
+    if not corpus_path.exists():
+        sys.exit(f"corpus missing: {corpus_path}")
+    commits = json.loads(corpus_path.read_text(encoding="utf-8"))
     pairs = resolve_revert_pairs(commits)
     print(f"Loaded {len(commits)} commits, {len(pairs)} revert pairs",
           flush=True)
@@ -96,19 +98,30 @@ def main(args):
         pairs = pairs[:args.max_pairs]
         print(f"  capped to {len(pairs)} pairs", flush=True)
 
+    project = args.project
     drv = connect()
-    drop_all(drv)
-    init_schema(drv)
+    drop_all(drv, project)
+    init_schema(drv, project)
 
-    embedder = Embedder()
-    extractor = ClaimExtractor(model=args.extract_model)
-    judge = StructuralPlusOllama()
+    # OLLAMA_URL override lets the eval run on caspar pointed at a
+    # remote Ollama (e.g. <linux-host> over Tailscale). Falls back to
+    # localhost.
+    ollama_url = args.ollama_url or os.environ.get(
+        "OLLAMA_URL", "http://localhost:11434"
+    )
+    print(f"Ollama endpoint: {ollama_url}")
+    embedder = Embedder(endpoint=ollama_url)
+    extractor = ClaimExtractor(model=args.extract_model,
+                               endpoint=ollama_url)
+    judge = StructuralPlusOllama(endpoint=ollama_url)
     if args.structured_judge:
-        ep_judge = StructuredJudge(model=args.judge_model)
+        ep_judge = StructuredJudge(model=args.judge_model,
+                                   endpoint=ollama_url)
         print(f"Episode judge: StructuredJudge ({args.judge_model})",
               flush=True)
     else:
-        ep_judge = EpisodeOllamaJudge(model=args.judge_model)
+        ep_judge = EpisodeOllamaJudge(model=args.judge_model,
+                                      endpoint=ollama_url)
         print(f"Episode judge: EpisodeOllamaJudge ({args.judge_model})",
               flush=True)
 
@@ -139,7 +152,8 @@ def main(args):
                    domain_adapter=domain_adapter,
                    episode_gate_min_score=args.gate_min_score,
                    episode_gate_topk=args.gate_topk,
-                   episode_gate_winner_takes_all=not args.no_wta)
+                   episode_gate_winner_takes_all=not args.no_wta,
+                   database=project)
 
     # Dedupe: ingest each unique SHA exactly once, regardless of how
     # many pairs it participates in. A multi-target revert that reverts
@@ -216,7 +230,7 @@ def main(args):
         # Did any of the revert's supersedes_edges point back to the
         # original episode? Count either claim-level (via :SUPERSEDES)
         # or episode-level (:SUPERSEDES_EP) edges.
-        with drv.session() as sess:
+        with drv.session(graph=project) as sess:
             claim_edges = sess.run(
                 """
                 MATCH (epRev:Episode {episode_id: $rev_id})
@@ -306,7 +320,7 @@ def main(args):
     correct_orig_episode_ids = {d["orig_episode_id"]: d["rev_episode_id"]
                                 for d in detections}
     rev_episode_ids = {d["rev_episode_id"] for d in detections}
-    with drv.session() as sess:
+    with drv.session(graph=project) as sess:
         all_ep_edges = sess.run(
             """
             MATCH (newep:Episode)-[:SUPERSEDES_EP]->(oldep:Episode)
@@ -408,6 +422,15 @@ if __name__ == "__main__":
                     dest="judge_model")
     ap.add_argument("--max-pairs", type=int, default=None,
                     dest="max_pairs")
+    ap.add_argument("--project", default="kernel_v1_eval",
+                    help="AGE graph / Postgres schema name to use.")
+    ap.add_argument("--corpus", default=None,
+                    help="Override path to the kernel commits JSON.")
+    ap.add_argument("--ollama-url", default=None,
+                    dest="ollama_url",
+                    help="Ollama base URL (default: localhost:11434 "
+                         "or $OLLAMA_URL). Set to http://<linux-host>:11434 "
+                         "to run from caspar against the remote daemon.")
     ap.add_argument("--gate-min-score", type=float, default=0.70,
                     dest="gate_min_score")
     ap.add_argument("--gate-topk", type=int, default=3,

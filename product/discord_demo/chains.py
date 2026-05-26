@@ -37,33 +37,53 @@ MIN_TOPIC_TAU = 0.55  # cosine threshold for resolving a /why topic
 #  /why — backwards walk
 # ────────────────────────────────────────────────────────────────────
 
-# Resolve a free-form topic to the current live Claim. We vector-
-# search the Entity index and pick the live claim whose subject is
-# closest to the topic phrase.
-RESOLVE_TOPIC_TO_LIVE_CLAIM = """
-CALL db.index.vector.queryNodes('entity_canon_vec', 5, $emb)
-YIELD node AS subj_ent, score AS ent_score
-WITH subj_ent, ent_score
-WHERE ent_score >= $tau
-MATCH (subj_ent)<-[:ABOUT {role:'subject'}]-(c:Claim)
-WHERE c.invalidated_at IS NULL
+# AGE port: vector index calls go through sess.vec_query() against
+# the pgvector side table. Two-step: (1) find entity vertex_ids
+# above threshold, (2) match the live claim about them.
+RESOLVE_LIVE_CLAIM_BY_ENT = """
+MATCH (subj_ent:Entity)<-[:ABOUT {role:'subject'}]-(c:Claim)
+WHERE id(subj_ent) = $ent_vid AND c.invalidated_at IS NULL
 OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
 RETURN c.claim_id AS claim_id,
        c.subject_text AS subject,
        coalesce(p.canonical, c.predicate_text) AS predicate,
        c.object_text AS object,
-       c.observed_at AS observed_at,
-       ent_score AS topic_score
-ORDER BY ent_score DESC, c.observed_at DESC
+       c.observed_at AS observed_at
+ORDER BY observed_at DESC
 LIMIT 1
 """
+
+
+def _resolve_topic_to_live_claim(session, emb, tau: float) -> Optional[dict]:
+    """Two-step topic→live-claim resolver. Vector-search Entity
+    canonicals, then for each candidate (best-first), find the
+    newest live claim with that entity as subject. Returns the
+    first hit, or None."""
+    hits = session.vec_query(
+        "entity_canon_emb", emb, k=5, min_score=tau,
+    )
+    for ent_vid, score in hits:
+        row = session.run(
+            RESOLVE_LIVE_CLAIM_BY_ENT, ent_vid=ent_vid,
+        ).single()
+        if row:
+            out = dict(row)
+            out["topic_score"] = score
+            return out
+    return None
 
 # Walk SUPERSEDES + BECAUSE_OF backwards up to MAX_HOPS. Returns each
 # step with its source Episode metadata (source, repo path, speaker)
 # so the bot can render citations.
+#
+# AGE port: alternation `[:SUPERSEDES|BECAUSE_OF*..]` isn't supported,
+# so we walk the `:CHAIN_LINK` shadow edge that ingest.py creates
+# alongside every SUPERSEDES / BECAUSE_OF / CONSIDERED write. To
+# preserve the rel_type/rationale citation surface, we MATCH the
+# real edges on each (start, end) pair after the walk.
 WALK_BACKWARDS = """
 MATCH (start:Claim {claim_id: $start_id})
-OPTIONAL MATCH path = (start)-[:SUPERSEDES|BECAUSE_OF*0..%(hops)d]->(step:Claim)
+OPTIONAL MATCH path = (start)-[:CHAIN_LINK*0..%(hops)d]->(step:Claim)
 WITH DISTINCT step, length(path) AS depth, path
 ORDER BY depth ASC
 WITH collect({step: step, depth: depth, path: path}) AS rows
@@ -73,10 +93,14 @@ MATCH (ep:Episode)-[:OBSERVED]->(step)
 OPTIONAL MATCH (step)-[:HAS_PREDICATE]->(p:Predicate)
 OPTIONAL MATCH (step)-[:ABOUT {role:'subject'}]->(subj_ent:Entity)
 WITH step, depth, path, ep, p, subj_ent,
-     [r IN relationships(path) | type(r)] AS rel_types,
-     [r IN relationships(path) | r.rationale] AS rel_rationales
+     // Reconstruct the real rel types and rationales by walking the
+     // CHAIN_LINK path endpoints back to the typed edges. Each hop in
+     // a CHAIN_LINK path corresponds to one SUPERSEDES, BECAUSE_OF,
+     // or CONSIDERED edge between the same node pair.
+     [n IN nodes(path) | n.claim_id] AS step_ids
 RETURN step.claim_id AS claim_id,
        depth,
+       step_ids,
        step.subject_text AS subject,
        coalesce(p.canonical, step.predicate_text) AS predicate,
        step.object_text AS object,
@@ -87,12 +111,21 @@ RETURN step.claim_id AS claim_id,
        ep.episode_id AS episode_id,
        ep.source AS source,
        ep.kind AS kind,
-       ep.metadata AS metadata,
-       rel_types,
-       rel_rationales
+       ep.metadata AS metadata
 ORDER BY depth ASC
 LIMIT 50
 """ % {"hops": MAX_HOPS}
+
+# Companion query: for a pair (parent, child) on the CHAIN_LINK path,
+# fetch the typed rel between them (SUPERSEDES, BECAUSE_OF, or
+# CONSIDERED) and its rationale. Called per-hop after WALK_BACKWARDS
+# so the bot can render the rel_type / rationale per chain step.
+HOP_DETAILS = """
+MATCH (a:Claim {claim_id: $parent_id})-[r]->(b:Claim {claim_id: $child_id})
+WHERE type(r) IN ['SUPERSEDES', 'BECAUSE_OF', 'CONSIDERED']
+RETURN type(r) AS rel_type, r.rationale AS rationale
+LIMIT 1
+"""
 
 
 def walk_why(ingestor, topic: str, *, kind: str = "authoritative") -> dict:
@@ -119,33 +152,55 @@ def walk_why(ingestor, topic: str, *, kind: str = "authoritative") -> dict:
         log.exception("walk_why: embed failed")
         return {"topic": topic, "live_claim": None, "chain": []}
     with ingestor.session() as s:
-        live_row = s.run(
-            RESOLVE_TOPIC_TO_LIVE_CLAIM,
-            emb=emb,
-            tau=MIN_TOPIC_TAU,
-        ).single()
-        if not live_row:
+        live = _resolve_topic_to_live_claim(s, emb, MIN_TOPIC_TAU)
+        if not live:
             return {"topic": topic, "live_claim": None, "chain": []}
-        live = dict(live_row)
         rows = s.run(
             WALK_BACKWARDS,
             start_id=live["claim_id"],
         ).data()
     chain: list[dict] = []
     seen_ids: set[str] = set()
+    # Build a (parent_id, child_id) → (rel_type, rationale) map so we
+    # can attach the typed-edge info to each chain step in O(1). One
+    # HOP_DETAILS Cypher per pair of adjacent claim_ids on any
+    # CHAIN_LINK path; small N, fast on AGE.
+    hop_pairs: set[tuple[str, str]] = set()
+    for r in rows:
+        step_ids = r.get("step_ids") or []
+        for parent, child in zip(step_ids, step_ids[1:]):
+            if parent and child:
+                hop_pairs.add((parent, child))
+    rel_lookup: dict[tuple[str, str], dict] = {}
+    if hop_pairs:
+        with ingestor.session() as ses2:
+            for parent_id, child_id in hop_pairs:
+                hd = ses2.run(
+                    HOP_DETAILS, parent_id=parent_id, child_id=child_id
+                ).single()
+                if hd:
+                    rel_lookup[(parent_id, child_id)] = {
+                        "rel_type": hd.get("rel_type"),
+                        "rationale": hd.get("rationale") or "",
+                    }
+
     for r in rows:
         cid = r["claim_id"]
         if cid in seen_ids:
             continue
         seen_ids.add(cid)
         meta = _meta(r.get("metadata"))
-        # The rel_types and rel_rationales arrays describe the path
-        # from start to this step. The LAST element is the relation
-        # that brought us into this node — that's what we surface.
-        rel_types = r.get("rel_types") or []
-        rel_rationales = r.get("rel_rationales") or []
-        rel_type = rel_types[-1] if rel_types else None
-        rel_rationale = (rel_rationales[-1] if rel_rationales else None) or ""
+        # The step_ids list is the path from start to this step. The
+        # LAST hop (parent, this) names the typed edge that brought
+        # us in — that's what we surface.
+        step_ids = r.get("step_ids") or []
+        if len(step_ids) >= 2:
+            last_hop = (step_ids[-2], step_ids[-1])
+            hop_info = rel_lookup.get(last_hop, {})
+        else:
+            hop_info = {}
+        rel_type = hop_info.get("rel_type")
+        rel_rationale = hop_info.get("rationale", "")
         chain.append({
             "depth": r["depth"],
             "claim_id": cid,
@@ -621,19 +676,34 @@ def build_foundation_drift_embed(
 # ────────────────────────────────────────────────────────────────────
 
 
-# One query per edge type. Each calls the per-edge-type vector index
-# and returns the matched edge plus its endpoint claims + source
-# episode metadata so the caller can render a useful row.
-RECALL_RATIONALES = {
+# AGE port: vector index on relationship properties doesn't exist
+# server-side, so we split the recall into two steps:
+#   1. sess.vec_query_edges("<rel>_rationale_emb", emb, k, min_score)
+#      hits the pgvector side table and returns [(edge_id, score), ...]
+#   2. RECALL_RATIONALES_FETCH joins those edge_ids back to the
+#      endpoint Claims + their source Episodes via a Cypher MATCH.
+#
+# Per-rel-type config (rel_type label, side-table name,
+# confidence-field name on the edge):
+RATIONALE_EDGE_CONFIG = [
+    ("SUPERSEDES", "supersedes_rationale_emb", "contradiction_p"),
+    ("BECAUSE_OF", "because_of_rationale_emb", "confidence"),
+    ("CONSIDERED", "considered_rationale_emb", "confidence"),
+]
+
+# Step 2 of rationale recall — once vec_query_edges returns edge_ids,
+# join them back to their endpoint Claims and the Episodes that
+# observed those Claims, so the caller can render a useful citation row.
+# Per-rel-type because AGE's relationship type filter requires an
+# explicit `[:<TYPE>]` pattern.
+RECALL_RATIONALES_FETCH = {
     "SUPERSEDES": """
-        CALL db.index.vector.queryRelationships('supersedes_rationale_vec', $k, $emb)
-        YIELD relationship AS r, score
-        WITH r, score WHERE score >= $tau
-        WITH r, score, startNode(r) AS src, endNode(r) AS tgt
+        UNWIND $edge_ids AS eid
+        MATCH (src:Claim)-[r:SUPERSEDES]->(tgt:Claim)
+        WHERE id(r) = eid
         OPTIONAL MATCH (srcep:Episode)-[:OBSERVED]->(src)
         OPTIONAL MATCH (tgtep:Episode)-[:OBSERVED]->(tgt)
-        RETURN 'SUPERSEDES' AS rel_type,
-               score,
+        RETURN id(r) AS eid,
                r.rationale AS rationale,
                r.contradiction_p AS confidence,
                src.claim_id AS src_claim_id,
@@ -646,17 +716,14 @@ RECALL_RATIONALES = {
                srcep.metadata AS src_metadata,
                tgtep.source AS tgt_source,
                tgtep.metadata AS tgt_metadata
-        ORDER BY score DESC
     """,
     "BECAUSE_OF": """
-        CALL db.index.vector.queryRelationships('because_of_rationale_vec', $k, $emb)
-        YIELD relationship AS r, score
-        WITH r, score WHERE score >= $tau
-        WITH r, score, startNode(r) AS src, endNode(r) AS tgt
+        UNWIND $edge_ids AS eid
+        MATCH (src:Claim)-[r:BECAUSE_OF]->(tgt:Claim)
+        WHERE id(r) = eid
         OPTIONAL MATCH (srcep:Episode)-[:OBSERVED]->(src)
         OPTIONAL MATCH (tgtep:Episode)-[:OBSERVED]->(tgt)
-        RETURN 'BECAUSE_OF' AS rel_type,
-               score,
+        RETURN id(r) AS eid,
                r.rationale AS rationale,
                r.confidence AS confidence,
                src.claim_id AS src_claim_id,
@@ -669,17 +736,14 @@ RECALL_RATIONALES = {
                srcep.metadata AS src_metadata,
                tgtep.source AS tgt_source,
                tgtep.metadata AS tgt_metadata
-        ORDER BY score DESC
     """,
     "CONSIDERED": """
-        CALL db.index.vector.queryRelationships('considered_rationale_vec', $k, $emb)
-        YIELD relationship AS r, score
-        WITH r, score WHERE score >= $tau
-        WITH r, score, startNode(r) AS src, endNode(r) AS tgt
+        UNWIND $edge_ids AS eid
+        MATCH (src:Claim)-[r:CONSIDERED]->(tgt:Claim)
+        WHERE id(r) = eid
         OPTIONAL MATCH (srcep:Episode)-[:OBSERVED]->(src)
         OPTIONAL MATCH (tgtep:Episode)-[:OBSERVED]->(tgt)
-        RETURN 'CONSIDERED' AS rel_type,
-               score,
+        RETURN id(r) AS eid,
                r.rationale AS rationale,
                r.confidence AS confidence,
                src.claim_id AS src_claim_id,
@@ -692,7 +756,6 @@ RECALL_RATIONALES = {
                srcep.metadata AS src_metadata,
                tgtep.source AS tgt_source,
                tgtep.metadata AS tgt_metadata
-        ORDER BY score DESC
     """,
 }
 
@@ -724,20 +787,36 @@ def search_by_rationale(
     except Exception:
         log.exception("rationale_search: embed failed")
         return []
-    types = edge_types or list(RECALL_RATIONALES.keys())
+    requested = (
+        set(edge_types) if edge_types is not None
+        else {rt for rt, _, _ in RATIONALE_EDGE_CONFIG}
+    )
     results: list[dict] = []
-    for t in types:
-        cypher = RECALL_RATIONALES.get(t)
-        if not cypher:
+    for rel_type, side_table, _conf_field in RATIONALE_EDGE_CONFIG:
+        if rel_type not in requested:
             continue
         try:
             with ingestor.session() as s:
-                rows = s.run(cypher, k=k, tau=tau, emb=emb).data()
+                hits = s.vec_query_edges(
+                    side_table, emb, k=k, min_score=tau
+                )
+                if not hits:
+                    continue
+                score_by_eid = {eid: score for eid, score in hits}
+                fetch = RECALL_RATIONALES_FETCH[rel_type]
+                rows = s.run(
+                    fetch, edge_ids=[eid for eid, _ in hits]
+                ).data()
+                for row in rows:
+                    row["rel_type"] = rel_type
+                    row["score"] = score_by_eid.get(int(row["eid"]), 0.0)
         except Exception:
             log.exception(
-                f"rationale_search: query failed for type={t}"
+                f"rationale_search: query failed for type={rel_type}"
             )
             continue
+        # Preserve the original ordering: score descending.
+        rows.sort(key=lambda r: r.get("score") or 0.0, reverse=True)
         for r in rows:
             results.append({
                 "rel_type": r.get("rel_type"),

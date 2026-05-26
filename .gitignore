@@ -74,9 +74,9 @@ desktop.ini
 .claude/
 
 # ─────────────────────────────────────────────────────────────────
-#  Local Neo4j install (~150 MB binary distribution; not source)
+#  Driftgraph substrate runtime (.env with POSTGRES_PASSWORD, etc)
 # ─────────────────────────────────────────────────────────────────
-v03_local/
+sdr-benchmark/experiments/v03/docker/.env
 
 # ─────────────────────────────────────────────────────────────────
 #  Transient build / pip / PDF-preprocessing artifacts

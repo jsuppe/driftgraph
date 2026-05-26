@@ -1,0 +1,47 @@
+# Driftgraph substrate — Postgres 16 + Apache AGE + pgvector.
+#
+# Deploy on <linux-host>:
+#   scp -r docker/ <linux-host>:~/driftgraph-substrate/
+#   ssh <linux-host> 'cd ~/driftgraph-substrate && cp .env.example .env && $EDITOR .env && docker compose up -d --build'
+#
+# Caspar (or any tailnet host) connects via:
+#   postgresql://driftgraph:<password>@<linux-host>:5432/driftgraph
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: driftgraph-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: driftgraph
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}
+      POSTGRES_DB: driftgraph
+      # AGE needs to be preloaded as a shared library; this option
+      # is read at startup by postgres.
+      POSTGRES_INITDB_ARGS: ""
+    command: >
+      postgres
+        -c shared_preload_libraries=age
+        -c max_connections=200
+        -c shared_buffers=1GB
+        -c effective_cache_size=3GB
+        -c work_mem=32MB
+        -c maintenance_work_mem=256MB
+    ports:
+      # Host port 5433 maps to container's internal 5432.
+      # 5433 chosen because <linux-host> has a native postgres on 5432.
+      # Tighten pg_hba and add TLS before exposing beyond the tailnet.
+      - "5433:5432"
+    volumes:
+      - driftgraph-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U driftgraph -d driftgraph"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  driftgraph-data:
+    name: driftgraph-data

@@ -19,32 +19,75 @@ from typing import Iterable
 import requests
 
 OLLAMA_URL = "http://localhost:11434"
-EMBED_MODEL = "mxbai-embed-large:latest"
-EMB_DIM = 1024
+# 2026-05-25: switched back to nomic-embed-text for its 8K-token
+# context (vs mxbai's 512). The original switch to mxbai was driven
+# by a single-token-collapse bug on bare entity names; we're
+# accepting that risk to recover the long-context capability needed
+# by the kernel-V1 episode embeddings. If the single-token issue
+# resurfaces (entities "Helm", "JWT", "PagerDuty" merging), revisit
+# with a hybrid: nomic for episode_text, mxbai for entity_canon /
+# predicate_canon. Track via the entity_id collision rate.
+EMBED_MODEL = "nomic-embed-text:latest"
+EMB_DIM = 768
 
 
 class Embedder:
+    # nomic-embed-text supports 8K-token context (~30k chars). We
+    # cap at 6000 chars to stay well below the boundary even for
+    # multibyte-Unicode-heavy bodies. commit_text() trims commit
+    # bodies to 4000 chars at the source so we typically never
+    # hit this cap; it's defence in depth.
+    DEFAULT_MAX_CHARS = 6000
+
     def __init__(self, model: str = EMBED_MODEL,
                  endpoint: str = OLLAMA_URL,
                  cache_size: int = 16384,
-                 timeout: float = 180.0):
+                 timeout: float = 180.0,
+                 max_chars: int = DEFAULT_MAX_CHARS):
         self.model = model
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
+        self.max_chars = max_chars
         self._cached_one = functools.lru_cache(maxsize=cache_size)(
             self._embed_one_uncached
         )
         self.calls = 0
         self.cache_hits = 0
+        self.truncated_calls = 0
 
     def _embed_one_uncached(self, text: str) -> tuple[float, ...]:
         self.calls += 1
-        r = requests.post(
-            f"{self.endpoint}/api/embed",
-            json={"model": self.model, "input": text,
-                  "keep_alive": "60m"},
-            timeout=self.timeout,
-        )
+        # Clip oversize inputs — mxbai returns HTTP 400 above its
+        # context limit. We use head+tail truncation rather than a
+        # plain prefix cut so long commit bodies still encode both
+        # the subject (head) and any trailers (tail like
+        # "This reverts commit XXX"). The trailer signal is critical
+        # for kernel-style revert detection — chopping it eliminates
+        # the cosine-similarity boost between a revert and its target.
+        if len(text) > self.max_chars:
+            self.truncated_calls += 1
+            half = self.max_chars // 2
+            text = text[:half] + "\n...\n" + text[-half:]
+        # Retry-and-halve fallback: if the initial cap still 400s
+        # (rare — multibyte Unicode + code-dense bodies), shrink the
+        # input until it fits. Bounded so we never go below 256
+        # chars; an empty embedding signals "couldn't fit at all"
+        # to callers that catch HTTPError.
+        attempt = text
+        for _ in range(4):
+            r = requests.post(
+                f"{self.endpoint}/api/embed",
+                json={"model": self.model, "input": attempt,
+                      "keep_alive": "60m"},
+                timeout=self.timeout,
+            )
+            if r.status_code == 400 and len(attempt) > 256:
+                # Context overflow — shrink and retry. Log to stats
+                # so it's visible in the run summary.
+                self.truncated_calls += 1
+                attempt = attempt[: len(attempt) // 2]
+                continue
+            break
         r.raise_for_status()
         data = r.json()
         emb = (data.get("embeddings") or [[]])[0]
@@ -77,4 +120,5 @@ class Embedder:
             "cache_hits": info.hits,
             "cache_misses": info.misses,
             "cache_size": info.currsize,
+            "truncated_calls": self.truncated_calls,
         }

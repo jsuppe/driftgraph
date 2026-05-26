@@ -1,0 +1,132 @@
+{
+  "run_id": "20260525_184709",
+  "extract_model": "llama3.1:8b",
+  "judge_model": "llama3.1:8b",
+  "gate_min_score": 0.7,
+  "n_pairs": 3,
+  "n_fired": 0,
+  "per_pair_precision": 0.0,
+  "n_unique_originals": 3,
+  "n_unique_correct": 0,
+  "per_unique_precision": 0.0,
+  "wall_seconds": 0.03443098068237305,
+  "ingest_stats": {
+    "episodes": 6,
+    "claims": 15,
+    "entities_created": 28,
+    "entities_reused": 2,
+    "predicates_created": 12,
+    "predicates_reused": 3,
+    "supersedes_edges": 1,
+    "conflict_checks": 1,
+    "episode_gate_candidates": 4,
+    "episode_gate_judgments": 4,
+    "episode_gate_yeses": 0,
+    "trailer_targets_parsed": 0,
+    "trailer_targets_resolved": 0,
+    "trailer_edges_written": 0,
+    "extract_seconds": 14.919493675231934,
+    "embed_seconds": 1.829749345779419,
+    "neo4j_seconds": 4.116589784622192,
+    "judge_seconds": 3.129734992980957,
+    "justifications_extracted": 9,
+    "justifications_resolved": 3,
+    "justifications_dropped": 6,
+    "justification_edges_written": 3
+  },
+  "embedder_stats": {
+    "calls": 56,
+    "cache_hits": 17,
+    "cache_misses": 56,
+    "cache_size": 56
+  },
+  "edge_precision": 0.0,
+  "n_tp_edges": 0,
+  "n_fp_edges": 1,
+  "detections": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea9008",
+      "rev_sha": "9f2ad955f983",
+      "orig_episode_id": "ep_4256249675214456",
+      "rev_episode_id": "ep_d9b831b06c784a48",
+      "n_orig_claims": 2,
+      "n_rev_claims": 3,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_4256249675214456",
+          "cosine": 0.7784875039093218,
+          "verdict_supersedes": false,
+          "rationale": "NO. Observation B reverts a prior commit (622bd6ea90086beb98ac439edd7d57de73d1d6f9) that is different from the change introduced by observation A (the conversion to gpio descriptors)."
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.7784875039093218,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695",
+      "rev_sha": "cdeccd13a03f",
+      "orig_episode_id": "ep_5651f4b3f60446a7",
+      "rev_episode_id": "ep_bef02c2953964224",
+      "n_orig_claims": 2,
+      "n_rev_claims": 2,
+      "n_rev_supersedes_total": 1,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_5651f4b3f60446a7",
+          "cosine": 0.8680669180988302,
+          "verdict_supersedes": false,
+          "rationale": "NO. Observation B reverts a prior commit that removed open coded netif_running(), which is different from the change introduced by observation A, where Wolfram Sang committed to remove open coded neti"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8680669180988302,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9",
+      "rev_sha": "adef41b03b35",
+      "orig_episode_id": "ep_d8254d45d7bb4776",
+      "rev_episode_id": "ep_381865109d524c16",
+      "n_orig_claims": 2,
+      "n_rev_claims": 4,
+      "n_rev_supersedes_total": 0,
+      "fired_correctly": false,
+      "claim_edges_to_orig": 0,
+      "episode_edges_to_orig": 0,
+      "failure_mode": "judge",
+      "rev_gate_candidates": [
+        {
+          "episode_id": "ep_d8254d45d7bb4776",
+          "cosine": 0.8202694410005557,
+          "verdict_supersedes": false,
+          "rationale": "NO.\n\nThe specific target of observation A is a debug printk in drivers/net/ethernet/ti/netcp_core.c that needs to be updated due to a type change in MAX_SKB_FRAGS, while the specific target of observa"
+        },
+        {
+          "episode_id": "ep_bef02c2953964224",
+          "cosine": 0.7378777230783767,
+          "verdict_supersedes": false,
+          "rationale": "No.\n\nObservation A introduces a change that reverts a prior commit and fixes a race condition in the sh_eth driver, while observation B is also a revert of a prior commit but targets a different subsy"
+        }
+      ],
+      "orig_in_rev_candidates": true,
+      "orig_cosine_in_rev_cands": 0.8202694410005557,
+      "orig_judge_verdict": false,
+      "wall_seconds": 0.0
+    }
+  ]
+}

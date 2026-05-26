@@ -44,13 +44,17 @@ DIMENSIONS = (
 )
 
 
-# Pull every live Claim with the data needed for scoring in one
-# query. Uses Neo4j 5's COUNT { ... } subquery so the per-claim row
-# already has BECAUSE_OF in/out degree.
+# AGE port: COUNT { ... } subqueries unsupported. Use staged
+# OPTIONAL MATCH + count(DISTINCT ...) to compute BECAUSE_OF
+# in/out degree without multiplying rows.
 ALL_LIVE_CLAIMS_FOR_SCORING = """
 MATCH (c:Claim) WHERE c.invalidated_at IS NULL
 MATCH (ep:Episode)-[:OBSERVED]->(c)
 OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
+OPTIONAL MATCH (c)-[ob:BECAUSE_OF]->()
+WITH c, ep, p, count(DISTINCT ob) AS n_because_of_out
+OPTIONAL MATCH (c)<-[ib:BECAUSE_OF]-()
+WITH c, ep, p, n_because_of_out, count(DISTINCT ib) AS n_because_of_in
 RETURN c.claim_id AS claim_id,
        c.subject_text AS subject,
        coalesce(p.canonical, c.predicate_text) AS predicate,
@@ -63,8 +67,8 @@ RETURN c.claim_id AS claim_id,
        ep.source AS source,
        ep.kind AS kind,
        ep.metadata AS episode_metadata,
-       COUNT { (c)-[:BECAUSE_OF]->() } AS n_because_of_out,
-       COUNT { (c)<-[:BECAUSE_OF]-() } AS n_because_of_in
+       n_because_of_out,
+       n_because_of_in
 """
 
 
@@ -144,6 +148,10 @@ MATCH (c:Claim) WHERE c.invalidated_at IS NULL
 MATCH (ep:Episode)-[:OBSERVED]->(c)
 WHERE ep.kind = 'warrant'
 OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
+OPTIONAL MATCH (c)-[ob:BECAUSE_OF]->()
+WITH c, ep, p, count(DISTINCT ob) AS n_because_of_out
+OPTIONAL MATCH (c)<-[ib:BECAUSE_OF]-()
+WITH c, ep, p, n_because_of_out, count(DISTINCT ib) AS n_because_of_in
 RETURN c.claim_id AS claim_id,
        c.subject_text AS subject,
        coalesce(p.canonical, c.predicate_text) AS predicate,
@@ -156,8 +164,8 @@ RETURN c.claim_id AS claim_id,
        ep.source AS source,
        ep.kind AS kind,
        ep.metadata AS episode_metadata,
-       COUNT { (c)-[:BECAUSE_OF]->() } AS n_because_of_out,
-       COUNT { (c)<-[:BECAUSE_OF]-() } AS n_because_of_in
+       n_because_of_out,
+       n_because_of_in
 """
 
 

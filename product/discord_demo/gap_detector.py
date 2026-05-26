@@ -52,19 +52,24 @@ log = logging.getLogger("driftgraph.gap_detector")
 # pattern. The ADR file convention is `docs/decisions/NNNN-slug.md`.
 _ADR_PATH_NEEDLE = '"repo_path": "docs/decisions/'
 
+# AGE port: COUNT { ... } subqueries (Cypher 5) and pattern
+# comprehensions aren't supported. Use OPTIONAL MATCH + count()
+# instead. ORDER BY references RETURN aliases per AGE convention.
 UN_GROUNDED_ADRS = """
 MATCH (ep:Episode)
 WHERE ep.metadata CONTAINS $needle
 MATCH (ep)-[:OBSERVED]->(c:Claim)
 WHERE c.invalidated_at IS NULL
-WITH ep, count(c) AS n_claims,
-     COUNT { (ep)-[:OBSERVED]->(:Claim)-[:BECAUSE_OF]->() } AS n_grounded
-WHERE n_claims > 0 AND n_grounded = 0
+WITH ep, count(c) AS n_claims
+WHERE n_claims > 0
+OPTIONAL MATCH (ep)-[:OBSERVED]->(g:Claim)-[:BECAUSE_OF]->()
+WITH ep, n_claims, count(DISTINCT g) AS n_grounded
+WHERE n_grounded = 0
 RETURN ep.episode_id AS episode_id,
        ep.metadata AS metadata,
        ep.observed_at AS observed_at,
        n_claims
-ORDER BY ep.observed_at DESC
+ORDER BY observed_at DESC
 LIMIT $limit
 """
 
@@ -73,20 +78,22 @@ MATCH (ep:Episode)
 WHERE ep.metadata CONTAINS $needle
 MATCH (ep)-[:OBSERVED]->(c:Claim)
 WHERE c.invalidated_at IS NULL
-WITH ep, count(c) AS n_claims,
-     COUNT { (ep)-[:OBSERVED]->(:Claim)-[:CONSIDERED]->() } AS n_considered
-WHERE n_claims > 0 AND n_considered = 0
+WITH ep, count(c) AS n_claims
+WHERE n_claims > 0
+OPTIONAL MATCH (ep)-[:OBSERVED]->(g:Claim)-[:CONSIDERED]->()
+WITH ep, n_claims, count(DISTINCT g) AS n_considered
+WHERE n_considered = 0
 RETURN ep.episode_id AS episode_id,
        ep.metadata AS metadata,
        ep.observed_at AS observed_at,
        n_claims
-ORDER BY ep.observed_at DESC
+ORDER BY observed_at DESC
 LIMIT $limit
 """
 
 ORPHAN_ENTITIES = """
-MATCH (e:Entity)
-WITH e, COUNT { (e)<-[:ABOUT]-(:Claim) } AS n_claims
+MATCH (e:Entity)<-[:ABOUT]-(c:Claim)
+WITH e, count(c) AS n_claims
 WHERE n_claims = 1
 MATCH (e)<-[:ABOUT]-(c:Claim)
 MATCH (ep:Episode)-[:OBSERVED]->(c)
@@ -96,8 +103,9 @@ RETURN e.entity_id AS entity_id,
        c.subject_text AS subject_text,
        c.object_text AS object_text,
        ep.source AS source,
-       ep.metadata AS metadata
-ORDER BY e.canonical
+       ep.metadata AS metadata,
+       e.canonical AS canonical_sort
+ORDER BY canonical_sort
 LIMIT $limit
 """
 

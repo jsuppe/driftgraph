@@ -125,20 +125,16 @@ def extract_topics(
 # ────────────────────────────────────────────────────────────────────
 
 
-# Same vector index Layer 1 uses; we filter to repo episodes the same
-# way (the source-prefix is project-derived: e.g. `sparkeye_repo_`).
-RECALL_REPO_FOR_TOPIC = """
-CALL db.index.vector.queryNodes('episode_text_vec', $k, $emb)
-YIELD node, score
-WITH node, score
-WHERE score >= $tau
-  AND node.source STARTS WITH $source_prefix
-RETURN node.episode_id AS episode_id,
-       node.text       AS text,
-       node.source     AS source,
-       node.metadata   AS metadata,
-       score
-ORDER BY score DESC
+# AGE port: vector recall via sess.vec_query() against the
+# episode_text_emb side table. We over-fetch (k_fetch > 1) so we
+# can filter to source-prefix episodes Python-side.
+FETCH_REPO_EPISODE_BY_VID = """
+MATCH (ep:Episode) WHERE id(ep) = $vid
+  AND ep.source STARTS WITH $source_prefix
+RETURN ep.episode_id AS episode_id,
+       ep.text       AS text,
+       ep.source     AS source,
+       ep.metadata   AS metadata
 LIMIT 1
 """
 
@@ -156,6 +152,9 @@ def find_repo_matches(
     if not topics:
         return {}
     out: dict[str, dict] = {}
+    # We over-fetch from pgvector and filter to source-prefix-matching
+    # episodes in Python; the prefix filter can't go in vec_query.
+    K_FETCH = 10
     with ingestor.session() as s:
         for topic in topics:
             try:
@@ -164,20 +163,32 @@ def find_repo_matches(
                 log.exception(f"aboutness: embed failed for {topic!r}")
                 continue
             try:
-                row = s.run(
-                    RECALL_REPO_FOR_TOPIC,
-                    emb=emb,
-                    k=1,
-                    tau=tau,
-                    source_prefix=source_prefix,
-                ).single()
+                hits = s.vec_query(
+                    "episode_text_emb", emb,
+                    k=K_FETCH, min_score=tau,
+                )
             except Exception:
                 log.exception(
                     f"aboutness: recall failed for {topic!r}"
                 )
                 continue
-            if row:
-                out[topic] = dict(row)
+            for vid, score in hits:
+                try:
+                    row = s.run(
+                        FETCH_REPO_EPISODE_BY_VID,
+                        vid=vid, source_prefix=source_prefix,
+                    ).single()
+                except Exception:
+                    log.exception(
+                        f"aboutness: episode fetch failed for "
+                        f"{topic!r} vid={vid}"
+                    )
+                    continue
+                if row:
+                    rec = dict(row)
+                    rec["score"] = score
+                    out[topic] = rec
+                    break
     return out
 
 

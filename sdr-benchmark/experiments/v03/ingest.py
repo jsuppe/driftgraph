@@ -1,35 +1,47 @@
 """
-Ingest hot path for v0.3 (V1-day slice).
+Ingest hot path for v0.3 (AGE/Postgres port).
 
-Episode → claim extraction → embedding → online entity resolution →
-online predicate canonicalization → conflict detection → write claim
-node + supersedes edge.
+Same shape as the Neo4j original:
+    Episode → claim extraction → embedding → online entity resolution →
+    online predicate canonicalization → conflict detection → write claim
+    node + supersedes edge.
 
-Bitemporal semantics:
-  * Each `ingest_episode()` call gets a single ``observed_at`` (now).
-  * Claim ``valid_from`` defaults to ``observed_at`` unless the
-    extractor (V1-full) supplies one; ``valid_to`` is null while live.
-  * Supersession sets the prior claim's ``invalidated_at`` (transaction
-    time) and ``valid_to`` (world time) to ``observed_at`` of the new
-    claim.
+What changed in the AGE port:
 
-Online ER (V1-day): subject embedding cosine ≥ ENTITY_MERGE_TAU against
-existing entity centroid. Above-threshold → merge; otherwise → spawn.
-ENTITY_MERGE_TAU=0.92 is conservative (favours splits). V1-full adds
-soft-link Phase 2 + offline merge Phase 3.
+  * The neo4j driver became ``age_session.Driver``. Sessions still
+    look like ``with self.session() as sess: sess.run(...)``.
+  * Vector lookups (formerly ``CALL db.index.vector.queryNodes``) moved
+    to ``sess.vec_query(table, emb, k, min_score=tau)`` which hits the
+    pgvector side table (HNSW + cosine). Helpers below thread the
+    vertex_id back into Cypher follow-up reads.
+  * CREATE statements no longer store the embedding inside the vertex
+    JSON. After a CREATE returns the new vertex, we write the
+    embedding to its side table via ``sess.upsert_vertex_emb(...)``.
+  * SUPERSEDES, BECAUSE_OF, CONSIDERED edges now also create a
+    ``:CHAIN_LINK`` shadow edge between the same endpoints at write
+    time. ``chains.walk_why`` uses ``[:CHAIN_LINK*0..N]`` to traverse
+    the chain in one go — AGE doesn't support alternation in
+    variable-length paths (``[:A|B*..]``).
+  * Rationale-embedding writes go to ``supersedes_rationale_emb``,
+    ``because_of_rationale_emb``, or ``considered_rationale_emb`` via
+    ``sess.upsert_edge_emb(...)``.
+  * ``database=`` is now an AGE graph name (= Postgres schema name =
+    project name). One project = one AGE graph + one schema +
+    matching side tables (see schema.init_schema).
 
-Online predicate canonicalization: same logic but with
-PRED_MERGE_TAU=0.85.
+Bitemporal semantics, online ER/canonicalization thresholds, and
+conflict-detection logic are unchanged.
 """
 from __future__ import annotations
 
 import json
+import logging
 import time
 import uuid
 from dataclasses import dataclass
 from typing import Optional
 
-from neo4j import Driver
+from .age_session import Driver
 
 from .embed import Embedder
 from .extract import ClaimExtractor
@@ -37,11 +49,9 @@ from .extract import ClaimExtractor
 
 ENTITY_MERGE_TAU = 0.92   # online ER threshold (cosine)
 ENTITY_RELAXED_TAU = 0.65 # fallback ER threshold for short subjects
-                          # (<=3 tokens) where casual phrasing like
-                          # "DB" / "deployments" needs to merge with
-                          # formal corpus topics like "Primary metric
-                          # storage" / "deployment tool"
 PRED_MERGE_TAU = 0.85     # online predicate canonicalization threshold
+
+log = logging.getLogger("driftgraph.ingest")
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -64,9 +74,6 @@ class IngestResult:
     claim_ids: list[str]
     superseded: list[tuple[str, str]]  # (new_claim_id, prior_claim_id)
     elapsed_ms: int
-    # Diagnostic: every gate candidate considered while ingesting this
-    # episode, with its cosine score and the judge's verdict. Used by
-    # the eval harness to triage recall-vs-judge failure modes.
     gate_candidates: list[dict] = None  # type: ignore[assignment]
 
     def __post_init__(self):
@@ -75,116 +82,59 @@ class IngestResult:
 
 
 # ────────────────────────────────────────────────────────────────────
-#  Cypher
+#  Cypher (AGE port — no `db.index.vector.*` calls; embeddings live in
+#  pgvector side tables and reads are split into vec_query + MATCH-by-id)
 # ────────────────────────────────────────────────────────────────────
 
-# Resolve-or-create entity by closest existing centroid; falls back to
-# spawning a new entity. Returns the entity_id.
-RESOLVE_ENTITY = """
-CALL db.index.vector.queryNodes('entity_canon_vec', 1, $emb)
-YIELD node, score
-WITH node, score WHERE score >= $tau
-RETURN node.entity_id AS entity_id, score
-"""
-
-CREATE_ENTITY = """
-CREATE (e:Entity {
-    entity_id: $entity_id,
-    canonical: $canonical,
-    emb: $emb,
-    created_at: $observed_at
-})
-RETURN e.entity_id AS entity_id
-"""
-
-RESOLVE_PRED = """
-CALL db.index.vector.queryNodes('predicate_canon_vec', 1, $emb)
-YIELD node, score
-WITH node, score WHERE score >= $tau
-RETURN node.predicate_id AS predicate_id, node.canonical AS canonical, score
-"""
-
-CREATE_PRED = """
-CREATE (p:Predicate {
-    predicate_id: $predicate_id,
-    canonical: $canonical,
-    emb: $emb,
-    created_at: $observed_at
-})
-RETURN p.predicate_id AS predicate_id
-"""
-
-# Episode insert (immutable). Stores full-text embedding so we can
-# do episode-level conflict gating (revert detection across paraphrased
-# wording where individual triples don't canonicalize).
-#
-# `source_id` is the externally-meaningful per-source identifier (commit
-# SHA, PR number, ticket id). Indexed for prefix-match domain adapters
-# (e.g. kernel `Reverts: <SHA>` trailer resolution).
+# Episode insert. No more text_emb in the vertex JSON — that goes to
+# episode_text_emb side table after CREATE.
 CREATE_EPISODE = """
 CREATE (e:Episode {
     episode_id: $episode_id,
     source_id: $source_id,
     text: $text,
-    text_emb: $text_emb,
     source: $source,
     kind: $kind,
     conversation_id: $conversation_id,
     metadata: $metadata,
     observed_at: $observed_at
 })
-RETURN e.episode_id AS episode_id
+RETURN e AS episode
 """
 
-# Domain-adapter trailer lookup: find prior episodes by source_id
-# prefix match (kernel SHAs are 40 chars; revert trailers usually
-# cite a 12+ char prefix).
-LOOKUP_BY_SOURCE_ID_PREFIX = """
-MATCH (e:Episode)
-WHERE e.source_id IS NOT NULL
-  AND e.source_id STARTS WITH $prefix
-  AND e.episode_id <> $exclude_episode_id
-RETURN e.episode_id AS episode_id, e.source_id AS source_id,
-       e.text AS text
-LIMIT $limit
+# Entity insert. emb removed from vertex; written to entity_canon_emb
+# side table.
+CREATE_ENTITY = """
+CREATE (e:Entity {
+    entity_id: $entity_id,
+    canonical: $canonical,
+    created_at: $observed_at
+})
+RETURN e AS entity
 """
 
-# Episode-level conflict gate: find recent episodes whose full text is
-# semantically similar enough to be a candidate "supersession partner."
-# Excludes the current episode by id.
-FIND_SIMILAR_EPISODES = """
-CALL db.index.vector.queryNodes('episode_text_vec', $k, $emb)
-YIELD node, score
-WITH node, score
-WHERE node.episode_id <> $exclude_episode_id
-  AND score >= $min_score
-RETURN node.episode_id AS episode_id, node.text AS text,
-       node.observed_at AS observed_at, score
+# Predicate insert. emb removed from vertex.
+CREATE_PRED = """
+CREATE (p:Predicate {
+    predicate_id: $predicate_id,
+    canonical: $canonical,
+    created_at: $observed_at
+})
+RETURN p AS predicate
 """
 
-# Find still-live claims authored by a given episode.
-FIND_LIVE_CLAIMS_FROM_EPISODE = """
-MATCH (e:Episode {episode_id: $episode_id})-[:OBSERVED]->(c:Claim)
-WHERE c.invalidated_at IS NULL
-RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
-       c.predicate_text AS predicate_text, c.object_text AS object_text,
-       c.polarity AS polarity, c.confidence AS confidence
-"""
-
-# Claim insert with bitemporal markers + provenance edges.
+# Claim insert. AGE doesn't support FOREACH so we split: this query
+# always creates the Claim + OBSERVED + subject + predicate edges; the
+# caller follows with CREATE_CLAIM_OBJECT_EDGE when an object exists.
 CREATE_CLAIM = """
 MATCH (ep:Episode {episode_id: $episode_id})
 MATCH (subj:Entity {entity_id: $subject_entity_id})
 MATCH (pred:Predicate {predicate_id: $predicate_id})
-OPTIONAL MATCH (obj:Entity {entity_id: $object_entity_id})
 CREATE (c:Claim {
     claim_id: $claim_id,
     subject_text: $subject_text,
     predicate_text: $predicate_text,
     object_text: $object_text,
-    subject_emb: $subject_emb,
-    predicate_emb: $predicate_emb,
-    object_emb: $object_emb,
     confidence: $confidence,
     polarity: $polarity,
     valid_from: $valid_from,
@@ -196,15 +146,62 @@ CREATE (c:Claim {
 CREATE (ep)-[:OBSERVED]->(c)
 CREATE (c)-[:ABOUT {role: 'subject'}]->(subj)
 CREATE (c)-[:HAS_PREDICATE]->(pred)
-FOREACH (_ IN CASE WHEN obj IS NOT NULL THEN [1] ELSE [] END |
-    CREATE (c)-[:ABOUT {role: 'object'}]->(obj)
-)
-RETURN c.claim_id AS claim_id
+RETURN c AS claim
+"""
+
+# Follow-up: link a Claim to its object Entity. Only called when the
+# claim has a non-null object.
+CREATE_CLAIM_OBJECT_EDGE = """
+MATCH (c:Claim {claim_id: $claim_id})
+MATCH (obj:Entity {entity_id: $object_entity_id})
+CREATE (c)-[:ABOUT {role: 'object'}]->(obj)
+RETURN c AS claim
+"""
+
+# Lookup entity by AGE vertex id (returned by sess.vec_query).
+GET_ENTITY_BY_VID = """
+MATCH (e:Entity)
+WHERE id(e) = $vid
+RETURN e.entity_id AS entity_id
+"""
+
+GET_PREDICATE_BY_VID = """
+MATCH (p:Predicate)
+WHERE id(p) = $vid
+RETURN p.predicate_id AS predicate_id, p.canonical AS canonical
+"""
+
+GET_EPISODE_BY_VID = """
+MATCH (e:Episode)
+WHERE id(e) = $vid
+RETURN e.episode_id AS episode_id, e.text AS text,
+       e.observed_at AS observed_at
+"""
+
+# Domain-adapter trailer lookup: find prior episodes by source_id
+# prefix match.
+LOOKUP_BY_SOURCE_ID_PREFIX = """
+MATCH (e:Episode)
+WHERE e.source_id IS NOT NULL
+  AND e.source_id STARTS WITH $prefix
+  AND e.episode_id <> $exclude_episode_id
+RETURN e.episode_id AS episode_id, e.source_id AS source_id,
+       e.text AS text
+LIMIT $limit
+"""
+
+# Find still-live claims authored by a given episode.
+FIND_LIVE_CLAIMS_FROM_EPISODE = """
+MATCH (e:Episode {episode_id: $episode_id})-[:OBSERVED]->(c:Claim)
+WHERE c.invalidated_at IS NULL
+RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
+       c.predicate_text AS predicate_text, c.object_text AS object_text,
+       c.polarity AS polarity, c.confidence AS confidence
 """
 
 # Find candidate prior claims about the same entity with same predicate
-# that are still active (not invalidated). Returns up to k candidates by
-# subject embedding similarity.
+# that are still active. ORDER BY uses the RETURN alias (`observed_at`)
+# because AGE moves the clause to the outer SQL.
 FIND_PRIOR_CLAIMS = """
 MATCH (n:Entity {entity_id: $subject_entity_id})<-[:ABOUT {role: 'subject'}]-(c:Claim)
 WHERE c.invalidated_at IS NULL
@@ -212,32 +209,21 @@ WHERE c.invalidated_at IS NULL
 WITH c
 MATCH (c)-[:HAS_PREDICATE]->(p:Predicate {predicate_id: $predicate_id})
 MATCH (ep:Episode)-[:OBSERVED]->(c)
-// Tier isolation: chat-kind only matches prior chat in the same
-// conversation; authoritative-kind only matches prior authoritative
-// (kind null = legacy authoritative path; treat as authoritative).
 WHERE coalesce(ep.kind, 'authoritative') = $kind
   AND ($kind <> 'chat' OR ep.conversation_id = $conversation_id)
 RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
        c.predicate_text AS predicate_text, c.object_text AS object_text,
        c.observed_at AS observed_at, c.confidence AS confidence,
        c.polarity AS polarity
-ORDER BY c.observed_at ASC
+ORDER BY observed_at ASC
 LIMIT $k
 """
 
-# Relaxed prior-claim search: when no priors found via strict
-# entity_id match, look for live claims whose subject Entity has
-# cosine >= relaxed_tau against this subject's embedding AND same
-# predicate_id. Catches casual subject phrasings ("Our DB" matched
-# against entity "Primary metric storage") without merging entity
-# nodes during ingest.
-FIND_PRIOR_CLAIMS_RELAXED = """
-CALL db.index.vector.queryNodes('entity_canon_vec', $candidate_n, $subject_emb)
-YIELD node, score
-WITH node, score WHERE score >= $relaxed_tau
-WITH collect(node.entity_id) AS eids
+# Same as above but for a set of candidate subject entity_ids (used by
+# the relaxed-tau fallback after vec_query returns near entities).
+FIND_PRIOR_CLAIMS_BY_ENTITY_IDS = """
 MATCH (n:Entity)<-[:ABOUT {role: 'subject'}]-(c:Claim)
-WHERE n.entity_id IN eids
+WHERE n.entity_id IN $entity_ids
   AND c.invalidated_at IS NULL
   AND c.claim_id <> $exclude_claim_id
 WITH c
@@ -249,11 +235,13 @@ RETURN c.claim_id AS claim_id, c.subject_text AS subject_text,
        c.predicate_text AS predicate_text, c.object_text AS object_text,
        c.observed_at AS observed_at, c.confidence AS confidence,
        c.polarity AS polarity
-ORDER BY c.observed_at ASC
+ORDER BY observed_at ASC
 LIMIT $k
 """
 
-# Mark prior claim superseded; create the SUPERSEDES edge.
+# Mark prior claim superseded; create the SUPERSEDES edge AND the
+# :CHAIN_LINK shadow edge (so chains.walk_why can do single-rel-type
+# variable-length traversal).
 SUPERSEDE = """
 MATCH (newc:Claim {claim_id: $new_claim_id})
 MATCH (oldc:Claim {claim_id: $old_claim_id})
@@ -265,28 +253,57 @@ CREATE (newc)-[r:SUPERSEDES {
     rationale: $rationale,
     detected_at: $observed_at
 }]->(oldc)
-// Phase 14 — embed the rationale so it's findable via vector
-// search. NULL when embedding wasn't computed (Ollama down or
-// empty rationale); back-fill recovers later.
-FOREACH (_ IN CASE WHEN $rationale_emb IS NULL THEN [] ELSE [1] END |
-    SET r.rationale_emb = $rationale_emb)
-RETURN newc.claim_id AS claim_id
+CREATE (newc)-[:CHAIN_LINK]->(oldc)
+RETURN r AS rel
 """
 
-# Episode-level SUPERSEDES — a direct edge between episode nodes when
-# the gate says yes. Survives even when claim extraction failed on
-# either side (so the supersession relationship is preserved in the
-# graph regardless of triple-extraction quality).
-SUPERSEDE_EPISODE = """
+# Episode-level SUPERSEDES probe: returns the edge if it already
+# exists. Used to keep _supersede_episode idempotent (AGE doesn't
+# support MERGE ... ON CREATE SET).
+SUPERSEDE_EPISODE_PROBE = """
+MATCH (newep:Episode {episode_id: $new_episode_id})
+      -[r:SUPERSEDES_EP]->
+      (oldep:Episode {episode_id: $old_episode_id})
+RETURN r AS rel
+"""
+
+# Episode-level SUPERSEDES insert (only call when the probe shows no
+# existing edge). Direct edge between Episodes when the gate fires;
+# always created, regardless of claim-extraction success.
+SUPERSEDE_EPISODE_INSERT = """
 MATCH (newep:Episode {episode_id: $new_episode_id})
 MATCH (oldep:Episode {episode_id: $old_episode_id})
-MERGE (newep)-[r:SUPERSEDES_EP]->(oldep)
-ON CREATE SET r.contradiction_p = $contradiction_p,
-              r.rationale = $rationale,
-              r.detected_at = $observed_at,
-              r.cosine_score = $cosine_score
+CREATE (newep)-[r:SUPERSEDES_EP {
+    contradiction_p: $contradiction_p,
+    rationale: $rationale,
+    detected_at: $observed_at,
+    cosine_score: $cosine_score
+}]->(oldep)
 RETURN newep.episode_id AS new_id, oldep.episode_id AS old_id
 """
+
+
+def _supersede_episode(sess, *, new_episode_id, old_episode_id,
+                       contradiction_p, rationale, observed_at,
+                       cosine_score):
+    """Idempotent episode-level supersession write. Probe first
+    (AGE has no MERGE ... ON CREATE SET), insert only on absence."""
+    existing = sess.run(
+        SUPERSEDE_EPISODE_PROBE,
+        new_episode_id=new_episode_id,
+        old_episode_id=old_episode_id,
+    ).single()
+    if existing:
+        return existing
+    return sess.run(
+        SUPERSEDE_EPISODE_INSERT,
+        new_episode_id=new_episode_id,
+        old_episode_id=old_episode_id,
+        contradiction_p=contradiction_p,
+        rationale=rationale,
+        observed_at=observed_at,
+        cosine_score=cosine_score,
+    ).single()
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -309,22 +326,14 @@ class Ingestor:
                  episode_gate_winner_takes_all: bool = True,
                  database: str | None = None):
         self.driver = driver
-        # Per-instance Neo4j database for Enterprise multi-DB. None = use
-        # the driver's home database (Community-compatible default). The
-        # discord bot creates one Ingestor per project, each with its own
-        # database, so claims/episodes never cross project boundaries.
+        # Per-instance project name. Maps to the AGE graph name + the
+        # owning Postgres schema. Replaces Neo4j Enterprise multi-DB.
         self.database = database
         self.embedder = embedder
         self.extractor = extractor
         self.conflict_judge = conflict_judge
         self.episode_judge = episode_judge
-        # Optional SDR-overlap gate. When set, used instead of the
-        # cosine-on-text-emb gate for the episode-level conflict path.
         self.sdr_gate = sdr_gate
-        # Optional domain adapter (e.g. KernelTrailerAdapter). Runs
-        # BEFORE the LLM gate; if it resolves a trailer reference,
-        # we fire SUPERSEDES_EP directly with decided_by="trailer"
-        # and skip the LLM judge for that target.
         self.domain_adapter = domain_adapter
         self.entity_tau = entity_tau
         self.entity_relaxed_tau = entity_relaxed_tau
@@ -350,35 +359,109 @@ class Ingestor:
             "trailer_edges_written": 0,
             "extract_seconds": 0.0,
             "embed_seconds": 0.0,
+            # neo4j_seconds retained as a name for back-compat; it now
+            # measures total DB time (Postgres + AGE).
             "neo4j_seconds": 0.0,
             "judge_seconds": 0.0,
         }
 
     def session(self):
-        """Open a session against this Ingestor's configured database.
-        Wraps ``driver.session(database=...)`` so callers (including
-        the Discord bot's alert query) don't need to know whether
-        we're on Enterprise multi-DB or Community."""
-        return self.driver.session(database=self.database)
+        """Open a session against this Ingestor's configured project.
+        Maps the old neo4j ``database=`` semantics onto AGE's
+        ``graph=`` (which is also the Postgres schema name)."""
+        if self.database:
+            return self.driver.session(graph=self.database)
+        return self.driver.session()
 
     def _embed_rationale(self, text: str) -> Optional[list[float]]:
-        """Phase 14 — embed an edge rationale string for vector
-        search. Returns None when the text is empty or embedding
-        fails (Ollama down, etc.); the back-fill script picks up
-        edges with NULL rationale_emb later. Best-effort by design
-        — we never block an edge write on a successful embedding."""
+        """Phase 14 — embed an edge rationale string for vector search.
+        Best-effort; returns None on empty input or embedding failure
+        so the back-fill script can fill it in later."""
         text = (text or "").strip()
         if not text:
             return None
         try:
             return self.embedder.embed(text)
         except Exception:
-            import logging as _logging
-            _logging.getLogger("driftgraph").exception(
+            log.exception(
                 "rationale embed failed; storing NULL — back-fill "
                 "will recover"
             )
             return None
+
+    # ────────────────────────────────────────────────────────────
+    #  Online ER / canonicalization helpers — vec_query + MATCH-by-id
+    # ────────────────────────────────────────────────────────────
+
+    def _resolve_entity(self, sess, *, emb, tau: float) -> Optional[str]:
+        """Return the entity_id of the closest existing Entity if its
+        cosine to ``emb`` is ≥ ``tau``, else None."""
+        hits = sess.vec_query("entity_canon_emb", emb, k=1, min_score=tau)
+        if not hits:
+            return None
+        vid, _score = hits[0]
+        rec = sess.run(GET_ENTITY_BY_VID, vid=vid).single()
+        return rec["entity_id"] if rec else None
+
+    def _resolve_predicate(self, sess, *, emb, tau: float) -> Optional[dict]:
+        """Return ``{"predicate_id", "canonical"}`` for the closest
+        existing Predicate within ``tau``, else None."""
+        hits = sess.vec_query("predicate_canon_emb", emb, k=1, min_score=tau)
+        if not hits:
+            return None
+        vid, _score = hits[0]
+        rec = sess.run(GET_PREDICATE_BY_VID, vid=vid).single()
+        if rec is None:
+            return None
+        return {"predicate_id": rec["predicate_id"], "canonical": rec["canonical"]}
+
+    def _resolve_or_create_entity(self, sess, *, text: str, emb: list[float],
+                                  observed_at: int) -> tuple[str, bool]:
+        """Returns (entity_id, was_reused)."""
+        eid = self._resolve_entity(sess, emb=emb, tau=self.entity_tau)
+        if eid is not None:
+            return eid, True
+        new_eid = new_id("ent")
+        rec = sess.run(CREATE_ENTITY, entity_id=new_eid, canonical=text,
+                       observed_at=observed_at).single()
+        sess.upsert_vertex_emb("entity_canon_emb", rec["entity"].id, emb)
+        return new_eid, False
+
+    def _resolve_or_create_predicate(self, sess, *, text: str,
+                                     emb: list[float],
+                                     observed_at: int) -> tuple[str, bool]:
+        rec = self._resolve_predicate(sess, emb=emb, tau=self.pred_tau)
+        if rec is not None:
+            return rec["predicate_id"], True
+        new_pid = new_id("pred")
+        out = sess.run(CREATE_PRED, predicate_id=new_pid, canonical=text,
+                       observed_at=observed_at).single()
+        sess.upsert_vertex_emb("predicate_canon_emb", out["predicate"].id, emb)
+        return new_pid, False
+
+    def _find_similar_episodes(self, sess, *, emb, exclude_episode_id: str,
+                               k: int, min_score: float) -> list[dict]:
+        """Replacement for the old FIND_SIMILAR_EPISODES Cypher.
+        Returns list of {episode_id, text, observed_at, score}."""
+        hits = sess.vec_query("episode_text_emb", emb, k=k, min_score=min_score)
+        if not hits:
+            return []
+        out = []
+        for vid, score in hits:
+            rec = sess.run(GET_EPISODE_BY_VID, vid=vid).single()
+            if rec is None or rec["episode_id"] == exclude_episode_id:
+                continue
+            out.append({
+                "episode_id": rec["episode_id"],
+                "text": rec["text"],
+                "observed_at": rec["observed_at"],
+                "score": score,
+            })
+        return out
+
+    # ────────────────────────────────────────────────────────────
+    #  Read-only conflict preview (used by /decide gate)
+    # ────────────────────────────────────────────────────────────
 
     def preview_conflicts(
         self,
@@ -387,26 +470,8 @@ class Ingestor:
         kind: str = "authoritative",
         conversation_id: Optional[str] = None,
     ) -> list[dict]:
-        """Read-only conflict preview. Extracts claims from ``text``,
-        resolves them against EXISTING canonicalized entities and
-        predicates (creating none), runs ``FIND_PRIOR_CLAIMS`` for
-        each, and asks the conflict judge whether each prior is
-        superseded — but writes NOTHING. Used by ``/decide`` to gate
-        a chat-driven authoritative write before we open a PR.
-
-        Returns a list of conflict records, each shaped:
-            {"new_claim":   {subject, predicate, object, polarity},
-             "old_claim":   {subject_text, predicate_text,
-                             object_text, polarity, observed_at,
-                             claim_id, source, metadata, episode_id},
-             "verdict":     {supersedes, contradiction_p, rationale}}
-
-        If the new claim's subject entity OR canonicalized predicate
-        doesn't already exist in the graph, no prior CAN match — we
-        skip that claim. (A brand-new topic by definition can't
-        contradict prior state.)
-
-        If ``self.conflict_judge`` is None, returns []."""
+        """Read-only conflict preview. Identical semantics to the
+        Neo4j version; only the vector-recall call sites changed."""
         if self.conflict_judge is None:
             return []
         text = (text or "").strip()
@@ -416,8 +481,6 @@ class Ingestor:
         if not claims:
             return []
 
-        # Embed each claim's S/P/O. We need these to call the entity
-        # and predicate vector indexes (read-only).
         for c in claims:
             c["subject_emb"] = self.embedder.embed(c["subject"])
             c["predicate_emb"] = self.embedder.embed(c["predicate"])
@@ -427,37 +490,23 @@ class Ingestor:
         conflicts: list[dict] = []
         with self.session() as sess:
             for c in claims:
-                # Read-only entity + predicate resolution. Returns None
-                # if no existing node matches above tau, in which case
-                # there's nothing prior to conflict with.
-                entity_rec = sess.run(
-                    RESOLVE_ENTITY,
-                    emb=c["subject_emb"],
-                    tau=self.entity_tau,
-                ).single()
-                pred_rec = sess.run(
-                    RESOLVE_PRED,
-                    emb=c["predicate_emb"],
-                    tau=self.pred_tau,
-                ).single()
-                if entity_rec is None or pred_rec is None:
+                subj_id = self._resolve_entity(
+                    sess, emb=c["subject_emb"], tau=self.entity_tau)
+                pred_rec = self._resolve_predicate(
+                    sess, emb=c["predicate_emb"], tau=self.pred_tau)
+                if subj_id is None or pred_rec is None:
                     continue
-                subj_id = entity_rec["entity_id"]
                 pred_id = pred_rec["predicate_id"]
 
                 priors = sess.run(
                     FIND_PRIOR_CLAIMS,
                     subject_entity_id=subj_id,
                     predicate_id=pred_id,
-                    # No claim_id to exclude — we haven't written one.
                     exclude_claim_id="__preview__",
                     k=self.prior_lookback_k,
                     kind=kind,
                     conversation_id=conversation_id,
                 ).data()
-                # Decorate each prior with its episode's source +
-                # metadata so the caller (the bot's /decide handler)
-                # can cite the origin in the conflict-block message.
                 if priors:
                     decorated = sess.run(
                         """
@@ -478,11 +527,6 @@ class Ingestor:
                         p["_metadata"] = d.get("metadata")
 
                 for p in priors:
-                    # Same trivial-paraphrase pre-check that
-                    # ingest_episode does: if the new object is a
-                    # case-insensitive substring of the prior (or
-                    # vice versa) AND polarity matches, it's a
-                    # restatement, not a conflict.
                     new_obj = (c.get("object") or "").strip().lower()
                     old_obj = (p.get("object_text") or "").strip().lower()
                     if (new_obj and old_obj
@@ -543,26 +587,14 @@ class Ingestor:
         observed_at: int,
         kind: str = "authoritative",
     ) -> dict:
-        """For each justification (extracted from the source text),
-        resolve its target Claim in the existing graph and MERGE a
-        BECAUSE_OF or CONSIDERED edge from the source claim to the
-        target. Read-only resolution (creates no entities/predicates).
-        Skips justifications whose target can't be resolved against
-        existing canonicalized state — those are dropped (with a log
-        line) since a brand-new dependency target by definition can't
-        be a prior fact yet.
-
-        ``claims_with_ids`` is the per-source-claim mapping
-        ``[(claim_id, claim_dict), ...]``. The justification's
-        ``from_claim_idx`` is an index into this list.
-
-        Returns counts: ``{"resolved": N, "dropped_unresolved": M,
-                           "edges_written": K}``."""
+        """For each justification, MERGE a BECAUSE_OF/CONSIDERED edge.
+        Also writes a :CHAIN_LINK shadow edge so chains.walk_why can
+        traverse without alternation. AGE port: rationale_emb goes to
+        the pgvector side table (because_of_rationale_emb or
+        considered_rationale_emb), keyed by the new edge's id."""
         if not justifications:
             return {"resolved": 0, "dropped_unresolved": 0,
                     "edges_written": 0}
-        # Embed the targets up front so the in-session loop is mostly
-        # cheap reads.
         for j in justifications:
             j["_target_subj_emb"] = self.embedder.embed(
                 j["target_subject"]
@@ -581,26 +613,15 @@ class Ingestor:
                     continue
                 source_claim_id, _src = claims_with_ids[idx]
 
-                # Resolve the target's entity + predicate (read-only).
-                ent_rec = sess.run(
-                    RESOLVE_ENTITY,
-                    emb=j["_target_subj_emb"],
-                    tau=self.entity_tau,
-                ).single()
-                pred_rec = sess.run(
-                    RESOLVE_PRED,
-                    emb=j["_target_pred_emb"],
-                    tau=self.pred_tau,
-                ).single()
-                if ent_rec is None or pred_rec is None:
+                tgt_subj_id = self._resolve_entity(
+                    sess, emb=j["_target_subj_emb"], tau=self.entity_tau)
+                tgt_pred_rec = self._resolve_predicate(
+                    sess, emb=j["_target_pred_emb"], tau=self.pred_tau)
+                if tgt_subj_id is None or tgt_pred_rec is None:
                     n_dropped += 1
                     continue
-                tgt_subj_id = ent_rec["entity_id"]
-                tgt_pred_id = pred_rec["predicate_id"]
+                tgt_pred_id = tgt_pred_rec["predicate_id"]
 
-                # Find the matching live Claim. We use the existing
-                # FIND_PRIOR_CLAIMS query; it filters by entity_id +
-                # predicate_id + kind, which matches our needs.
                 priors = sess.run(
                     FIND_PRIOR_CLAIMS,
                     subject_entity_id=tgt_subj_id,
@@ -613,9 +634,6 @@ class Ingestor:
                 if not priors:
                     n_dropped += 1
                     continue
-                # Pick the prior whose object_text most closely matches
-                # the target_object the LLM emitted. Falls back to the
-                # most recent prior if no clear match.
                 tgt_obj = (j["target_object"] or "").strip().lower()
                 target_claim = priors[0]
                 if tgt_obj:
@@ -624,40 +642,61 @@ class Ingestor:
                             target_claim = p
                             break
                 target_claim_id = target_claim["claim_id"]
-                # Skip self-supersession-like cases (justification of
-                # a claim by itself — shouldn't happen but defensive).
                 if target_claim_id == source_claim_id:
                     n_dropped += 1
                     continue
                 n_resolved += 1
 
-                # MERGE so re-ingest of the same source episode is
-                # idempotent (back-fill safety).
                 rel_type = ("BECAUSE_OF" if j["kind"] == "because_of"
                             else "CONSIDERED")
+                rationale_table = (
+                    "because_of_rationale_emb"
+                    if rel_type == "BECAUSE_OF"
+                    else "considered_rationale_emb"
+                )
                 _rj = j["rationale"][:500]
-                sess.run(
+                rationale_emb = self._embed_rationale(_rj)
+                # AGE doesn't support MERGE ... ON CREATE SET, so we
+                # do existence check + conditional CREATE in Python.
+                # (Idempotency matters because the back-fill script
+                # may replay the same justifications.)
+                existing = sess.run(
                     f"""
                     MATCH (src:Claim {{claim_id: $src_id}})
-                    MATCH (tgt:Claim {{claim_id: $tgt_id}})
-                    MERGE (src)-[r:{rel_type}]->(tgt)
-                    ON CREATE SET r.rationale = $rationale,
-                                  r.confidence = $confidence,
-                                  r.extracted_from_episode_id = $episode_id,
-                                  r.detected_at = $observed_at
-                    // Phase 14 — embed rationale for vector search.
-                    FOREACH (_ IN CASE WHEN $rationale_emb IS NULL
-                                       THEN [] ELSE [1] END |
-                        SET r.rationale_emb = $rationale_emb)
+                          -[r:{rel_type}]->
+                          (tgt:Claim {{claim_id: $tgt_id}})
+                    RETURN r AS rel
                     """,
                     src_id=source_claim_id,
                     tgt_id=target_claim_id,
-                    rationale=_rj,
-                    rationale_emb=self._embed_rationale(_rj),
-                    confidence=j["confidence"],
-                    episode_id=source_episode_id,
-                    observed_at=observed_at,
-                )
+                ).single()
+                if existing:
+                    rec = existing
+                else:
+                    rec = sess.run(
+                        f"""
+                        MATCH (src:Claim {{claim_id: $src_id}})
+                        MATCH (tgt:Claim {{claim_id: $tgt_id}})
+                        CREATE (src)-[r:{rel_type} {{
+                            rationale: $rationale,
+                            confidence: $confidence,
+                            extracted_from_episode_id: $episode_id,
+                            detected_at: $observed_at
+                        }}]->(tgt)
+                        CREATE (src)-[:CHAIN_LINK]->(tgt)
+                        RETURN r AS rel
+                        """,
+                        src_id=source_claim_id,
+                        tgt_id=target_claim_id,
+                        rationale=_rj,
+                        confidence=j["confidence"],
+                        episode_id=source_episode_id,
+                        observed_at=observed_at,
+                    ).single()
+                if rec and rationale_emb is not None:
+                    sess.upsert_edge_emb(
+                        rationale_table, rec["rel"].id, rationale_emb
+                    )
                 n_edges += 1
         return {
             "resolved": n_resolved,
@@ -665,30 +704,9 @@ class Ingestor:
             "edges_written": n_edges,
         }
 
-    def _resolve_or_create_entity(self, sess, *, text: str, emb: list[float],
-                                  observed_at: int) -> tuple[str, bool]:
-        """Returns (entity_id, was_reused). Strict cosine match
-        only — relaxed-tau lookups happen at conflict-search time
-        (not entity-create time) to avoid over-merging during
-        corpus ingest."""
-        rec = sess.run(RESOLVE_ENTITY, emb=emb, tau=self.entity_tau).single()
-        if rec is not None:
-            return rec["entity_id"], True
-        eid = new_id("ent")
-        sess.run(CREATE_ENTITY, entity_id=eid, canonical=text,
-                 emb=emb, observed_at=observed_at).single()
-        return eid, False
-
-    def _resolve_or_create_predicate(self, sess, *, text: str,
-                                     emb: list[float],
-                                     observed_at: int) -> tuple[str, bool]:
-        rec = sess.run(RESOLVE_PRED, emb=emb, tau=self.pred_tau).single()
-        if rec is not None:
-            return rec["predicate_id"], True
-        pid = new_id("pred")
-        sess.run(CREATE_PRED, predicate_id=pid, canonical=text,
-                 emb=emb, observed_at=observed_at).single()
-        return pid, False
+    # ────────────────────────────────────────────────────────────
+    #  ingest_episode — the main hot path
+    # ────────────────────────────────────────────────────────────
 
     def ingest_episode(self, *, text: str, source: str = "unknown",
                        metadata: Optional[dict] = None,
@@ -701,49 +719,23 @@ class Ingestor:
                        validator_metadata: Optional[dict] = None,
                        ) -> IngestResult:
         """
-        Ingest a single observation as an Episode.
-
-        Phase-0 additions:
-          ``kind``: "authoritative" (Jira/Confluence/Github commit/spec doc)
-              or "chat" (Discord/Teams ambient conversation). When None,
-              defaults to "authoritative" for back-compat with the
-              kernel + synthetic-photon ingest paths that don't pass it.
-          ``conversation_id``: groups chat episodes that belong to the
-              same thread (channel + idle-window). Authoritative episodes
-              don't have one. Used to scope Tier-1 conflict-search.
-          ``conversation_context``: prior message texts from the same
-              conversation, oldest first, for cross-utterance reference
-              resolution at extraction time. Passed verbatim to the
-              extractor; pronoun resolution happens in the LLM.
-
-        Conflict-search gating:
-          - chat-kind claims only check against other chat claims in
-            the same conversation_id (the conversation graph).
-          - authoritative-kind claims check against other authoritative
-            claims (the global knowledge graph).
-          The two tiers don't auto-merge here; cross-tier classification
-          (Phase 2) is a separate step.
+        Ingest a single observation as an Episode. Same semantics as
+        the Neo4j original; only the underlying storage changed.
         """
         t0 = time.time()
         observed_at = observed_at or now_ms()
         episode_id = episode_id or new_id("ep")
         metadata = metadata or {}
         kind = kind or "authoritative"
-        # source_id falls back to metadata.sha (legacy), so existing
-        # callers still work without a code change.
         if source_id is None:
             source_id = (metadata.get("sha") or "")
 
-        # 0. Episode-level text embedding (used by both the conflict gate
-        # and HippoRAG retrieval).
+        # 0. Episode-level text embedding.
         t = time.time()
         text_emb = self.embedder.embed(text or "")
         self.stats["embed_seconds"] += time.time() - t
 
-        # 1. Extract. Phase 9: prefer the grounding-aware extractor
-        # which returns (claims, justifications) in one LLM call. Falls
-        # back to the legacy single-output extractor for older
-        # extractor implementations.
+        # 1. Extract.
         t = time.time()
         justifications: list[dict] = []
         if hasattr(self.extractor, "extract_with_grounding"):
@@ -757,12 +749,7 @@ class Ingestor:
             claims = self.extractor.extract(text)
         self.stats["extract_seconds"] += time.time() - t
 
-        # We DO NOT early-return when claims is empty. The episode-level
-        # gate operates purely on the episode text embedding and must run
-        # for every observation — even those where triple extraction
-        # failed (e.g. revert messages where the LLM declined to extract).
-
-        # 2. Embed all triples
+        # 2. Embed all triples.
         t = time.time()
         for c in claims:
             c["subject_emb"] = self.embedder.embed(c["subject"])
@@ -770,23 +757,27 @@ class Ingestor:
             c["object_emb"] = (self.embedder.embed(c["object"])
                                if c.get("object") else None)
         self.stats["embed_seconds"] += time.time() - t
-        new_subject_ids: list[str] = []  # populated below; used by gate
+
+        new_subject_ids: list[str] = []
         claim_ids: list[str] = []
         superseded: list[tuple[str, str]] = []
 
-        # 3. Resolve / create entities + predicates, write episode + claim
-        # nodes. Done in a single session (one tx per claim for clarity).
+        # 3. Resolve / create entities + predicates, write episode + claim.
         t_neo = time.time()
         with self.session() as sess:
-            sess.run(CREATE_EPISODE, episode_id=episode_id,
-                     source_id=source_id,
-                     text=text,
-                     text_emb=text_emb,
-                     source=source,
-                     kind=kind,
-                     conversation_id=conversation_id,
-                     metadata=json.dumps(metadata, default=str),
-                     observed_at=observed_at)
+            ep_rec = sess.run(
+                CREATE_EPISODE, episode_id=episode_id,
+                source_id=source_id,
+                text=text,
+                source=source,
+                kind=kind,
+                conversation_id=conversation_id,
+                metadata=json.dumps(metadata, default=str),
+                observed_at=observed_at,
+            ).single()
+            sess.upsert_vertex_emb(
+                "episode_text_emb", ep_rec["episode"].id, text_emb
+            )
             if self.sdr_gate is not None:
                 self.sdr_gate.add(episode_id, text)
 
@@ -813,32 +804,37 @@ class Ingestor:
                            else "predicates_created"] += 1
 
                 claim_id = new_id("clm")
-                sess.run(CREATE_CLAIM,
-                         claim_id=claim_id,
-                         episode_id=episode_id,
-                         subject_entity_id=subj_id,
-                         object_entity_id=obj_id,
-                         predicate_id=pred_id,
-                         subject_text=c["subject"],
-                         predicate_text=c["predicate"],
-                         object_text=c.get("object", ""),
-                         subject_emb=c["subject_emb"],
-                         predicate_emb=c["predicate_emb"],
-                         object_emb=c.get("object_emb"),
-                         confidence=c["confidence"],
-                         polarity=c["polarity"],
-                         valid_from=observed_at,
-                         observed_at=observed_at)
+                claim_rec = sess.run(
+                    CREATE_CLAIM,
+                    claim_id=claim_id,
+                    episode_id=episode_id,
+                    subject_entity_id=subj_id,
+                    predicate_id=pred_id,
+                    subject_text=c["subject"],
+                    predicate_text=c["predicate"],
+                    object_text=c.get("object", ""),
+                    confidence=c["confidence"],
+                    polarity=c["polarity"],
+                    valid_from=observed_at,
+                    observed_at=observed_at,
+                ).single()
+                sess.upsert_vertex_emb(
+                    "claim_subject_emb",
+                    claim_rec["claim"].id,
+                    c["subject_emb"],
+                )
+                # Optional object edge — AGE doesn't have FOREACH, so
+                # this is a separate call when obj_id is set.
+                if obj_id is not None:
+                    sess.run(
+                        CREATE_CLAIM_OBJECT_EDGE,
+                        claim_id=claim_id,
+                        object_entity_id=obj_id,
+                    )
 
                 claim_ids.append(claim_id)
                 self.stats["claims"] += 1
 
-                # Phase 13 — Loom validator metadata. When provided,
-                # tag each newly-created Claim with validator_id and
-                # validator_score so /quality (logically_complete
-                # dimension), /why (renders "via Toulmin@v1, 0.84"),
-                # and /warrants (filters to validator-tagged Claims)
-                # can surface the audit trail.
                 if validator_metadata:
                     sess.run(
                         """
@@ -858,9 +854,7 @@ class Ingestor:
                         ),
                     )
 
-                # 4. Conflict detection: find prior live claims about the
-                # same entity with same canonical predicate; if judge
-                # marks any as superseded, write SUPERSEDES + invalidate.
+                # 4. Conflict detection.
                 if self.conflict_judge is not None:
                     priors = sess.run(
                         FIND_PRIOR_CLAIMS,
@@ -871,37 +865,38 @@ class Ingestor:
                         kind=kind,
                         conversation_id=conversation_id,
                     ).data()
-                    # Relaxed fallback for short subjects: when no
-                    # exact-entity priors exist (typical for casual
-                    # phrasings like "Our DB"), search for live claims
-                    # whose subject-entity is cosine-near the new
-                    # subject. Keeps entity nodes distinct (precision)
-                    # while letting conflict-search match wider topic
-                    # paraphrases. Only applies for short subjects
-                    # since multi-word descriptive subjects already
-                    # canonicalize at strict tau.
-                    subj_token_count = len(c["subject"].split()) if c.get("subject") else 0
+                    # Relaxed fallback for short subjects: find Entities
+                    # cosine-near via vec_query, then MATCH by entity_id.
+                    subj_token_count = (
+                        len(c["subject"].split())
+                        if c.get("subject") else 0
+                    )
                     if not priors and 0 < subj_token_count <= 3:
-                        priors = sess.run(
-                            FIND_PRIOR_CLAIMS_RELAXED,
-                            subject_emb=c["subject_emb"],
-                            predicate_id=pred_id,
-                            exclude_claim_id=claim_id,
-                            relaxed_tau=self.entity_relaxed_tau,
-                            candidate_n=10,
-                            k=self.prior_lookback_k,
-                            kind=kind,
-                            conversation_id=conversation_id,
-                        ).data()
+                        hits = sess.vec_query(
+                            "entity_canon_emb",
+                            c["subject_emb"],
+                            k=10,
+                            min_score=self.entity_relaxed_tau,
+                        )
+                        if hits:
+                            near_eids = []
+                            for vid, _s in hits:
+                                er = sess.run(
+                                    GET_ENTITY_BY_VID, vid=vid
+                                ).single()
+                                if er:
+                                    near_eids.append(er["entity_id"])
+                            if near_eids:
+                                priors = sess.run(
+                                    FIND_PRIOR_CLAIMS_BY_ENTITY_IDS,
+                                    entity_ids=near_eids,
+                                    predicate_id=pred_id,
+                                    exclude_claim_id=claim_id,
+                                    k=self.prior_lookback_k,
+                                    kind=kind,
+                                    conversation_id=conversation_id,
+                                ).data()
                     for p in priors:
-                        # Cheap pre-check: if the new object_text is a
-                        # trivial paraphrase of the prior — case-insensitive
-                        # substring match in either direction — skip the
-                        # supersession path entirely. Catches "React" vs
-                        # "React + Tanstack Query" and "pagerduty" vs
-                        # "PagerDuty primary, Teams webhook secondary"
-                        # where the new claim is a less-specific subset of
-                        # the prior, not a contradiction.
                         new_obj = (c.get("object") or "").strip().lower()
                         old_obj = (p.get("object_text") or "").strip().lower()
                         if (new_obj and old_obj and
@@ -925,27 +920,28 @@ class Ingestor:
                         self.stats["judge_seconds"] += time.time() - t_j
                         if verdict.get("supersedes"):
                             _r = verdict.get("rationale", "")[:500]
-                            sess.run(SUPERSEDE,
-                                     new_claim_id=claim_id,
-                                     old_claim_id=p["claim_id"],
-                                     contradiction_p=verdict.get(
-                                         "contradiction_p", 1.0),
-                                     rationale=_r,
-                                     rationale_emb=self._embed_rationale(_r),
-                                     observed_at=observed_at)
+                            rationale_emb = self._embed_rationale(_r)
+                            rel_rec = sess.run(
+                                SUPERSEDE,
+                                new_claim_id=claim_id,
+                                old_claim_id=p["claim_id"],
+                                contradiction_p=verdict.get(
+                                    "contradiction_p", 1.0),
+                                rationale=_r,
+                                observed_at=observed_at,
+                            ).single()
+                            if rel_rec and rationale_emb is not None:
+                                sess.upsert_edge_emb(
+                                    "supersedes_rationale_emb",
+                                    rel_rec["rel"].id,
+                                    rationale_emb,
+                                )
                             superseded.append((claim_id, p["claim_id"]))
                             self.stats["supersedes_edges"] += 1
 
-        # 4.4 Phase 9 — write justification edges (BECAUSE_OF /
-        # CONSIDERED) for any grounding the extractor surfaced. Read-
-        # only target resolution; nothing is created. Targets that
-        # don't already exist in the graph are dropped silently
-        # (logged in stats).
+        # 4.4 Phase 9 — write justification edges.
         if justifications:
             try:
-                # claim_ids and the input `claims` list are 1:1 — every
-                # successfully-extracted claim got a claim_id in the
-                # write loop above. Pair them for the writer.
                 pairs = list(zip(claim_ids, claims))
                 jstats = self.write_justifications(
                     claims_with_ids=pairs,
@@ -954,50 +950,25 @@ class Ingestor:
                     observed_at=observed_at,
                     kind=kind,
                 )
-                self.stats.setdefault(
-                    "justifications_extracted", 0
-                )
-                self.stats.setdefault(
-                    "justifications_resolved", 0
-                )
-                self.stats.setdefault(
-                    "justifications_dropped", 0
-                )
-                self.stats.setdefault(
-                    "justification_edges_written", 0
-                )
+                self.stats.setdefault("justifications_extracted", 0)
+                self.stats.setdefault("justifications_resolved", 0)
+                self.stats.setdefault("justifications_dropped", 0)
+                self.stats.setdefault("justification_edges_written", 0)
                 self.stats["justifications_extracted"] += len(justifications)
                 self.stats["justifications_resolved"] += jstats["resolved"]
                 self.stats["justifications_dropped"] += jstats["dropped_unresolved"]
                 self.stats["justification_edges_written"] += jstats["edges_written"]
             except Exception:
-                # Justifications are best-effort — never block the
-                # primary ingest path on them.
-                import logging as _logging
-                _logging.getLogger("driftgraph").exception(
-                    "write_justifications failed; skipping"
-                )
+                log.exception("write_justifications failed; skipping")
 
-        # 4.5 Domain adapter (optional). Parse explicit revert
-        # references from the episode text and resolve them to existing
-        # episodes by source_id prefix. These get a SUPERSEDES_EP edge
-        # with decided_by="trailer" — bypassing the LLM gate entirely.
-        # Trailer-resolved targets are tracked so the LLM gate can
-        # skip them.
+        # 4.5 Domain adapter — trailer-resolved SUPERSEDES_EP.
         trailer_resolved_episode_ids: set[str] = set()
-        trailer_edges_log: list[dict] = []
         if self.domain_adapter is not None:
-            # Adapters may use metadata fields (chat reply_to_id,
-            # Confluence parent_revision_id, etc.) that aren't in the
-            # text body. We merge `source` into the metadata view so
-            # multi-source adapters can dispatch to the right
-            # per-source adapter without callers having to remember.
             adapter_meta = {**(metadata or {}), "source": source}
             try:
                 prefixes = self.domain_adapter.parse_revert_targets(
                     text or "", metadata=adapter_meta)
             except TypeError:
-                # Backward-compat: kernel_adapter etc. expect just text.
                 prefixes = self.domain_adapter.parse_revert_targets(text or "")
             self.stats["trailer_targets_parsed"] += len(prefixes)
             if prefixes:
@@ -1015,8 +986,8 @@ class Ingestor:
                             if cand_eid in trailer_resolved_episode_ids:
                                 continue
                             self.stats["trailer_targets_resolved"] += 1
-                            sess.run(
-                                SUPERSEDE_EPISODE,
+                            _supersede_episode(
+                                sess,
                                 new_episode_id=episode_id,
                                 old_episode_id=cand_eid,
                                 contradiction_p=1.0,
@@ -1027,32 +998,14 @@ class Ingestor:
                                 cosine_score=1.0,
                             )
                             trailer_resolved_episode_ids.add(cand_eid)
-                            trailer_edges_log.append({
-                                "target_episode_id": cand_eid,
-                                "target_source_id": r["source_id"],
-                                "trailer_prefix": prefix,
-                            })
                             self.stats["trailer_edges_written"] += 1
                             self.stats["supersedes_edges"] += 1
 
-        # 5. Episode-level conflict gate. Find prior episodes whose
-        # full text is semantically close to the new episode; for each,
-        # ask the judge whether the new episode supersedes it.
-        # On positive verdicts:
-        #   (a) write a SUPERSEDES_EP edge between episodes (always),
-        #   (b) invalidate prior live claims that share a subject
-        #       entity with new claims, write claim-level SUPERSEDES.
-        # The episode-level edge survives even when claim extraction
-        # was empty on either side. Targets already resolved via the
-        # domain-adapter trailer step above are skipped here so we
-        # don't double-write or waste LLM calls on them.
+        # 5. Episode-level conflict gate.
         gate_candidates_log: list[dict] = []
         if self.episode_judge is not None:
             with self.session() as sess:
                 if self.sdr_gate is not None:
-                    # SDR-overlap path. Returns (episode_id, overlap)
-                    # tuples; we re-fetch the text from Neo4j by id
-                    # to feed the judge.
                     sdr_cands = self.sdr_gate.find_similar(
                         text=text,
                         k=self.episode_gate_topk,
@@ -1078,22 +1031,18 @@ class Ingestor:
                     else:
                         cands = []
                 else:
-                    cands = sess.run(
-                        FIND_SIMILAR_EPISODES,
+                    cands = self._find_similar_episodes(
+                        sess,
                         emb=text_emb,
                         exclude_episode_id=episode_id,
                         k=self.episode_gate_topk,
                         min_score=self.episode_gate_min_score,
-                    ).data()
+                    )
                 self.stats["episode_gate_candidates"] += len(cands)
 
-                # Phase 1: ask the judge about every candidate; collect
-                # yeses with their cosine scores.
-                yes_candidates: list[tuple[dict, dict]] = []  # (cand, verdict)
+                yes_candidates: list[tuple[dict, dict]] = []
                 for cand in cands:
                     if cand["episode_id"] in trailer_resolved_episode_ids:
-                        # Already wrote an authoritative trailer edge to
-                        # this candidate; skip the LLM call.
                         continue
                     self.stats["episode_gate_judgments"] += 1
                     t_j = time.time()
@@ -1112,10 +1061,6 @@ class Ingestor:
                     if verdict.get("supersedes"):
                         yes_candidates.append((cand, verdict))
 
-                # Phase 2: pick which yeses become real edges.
-                # winner_takes_all → only the highest-cosine yes wins
-                # (one revert is expected to point at one original).
-                # Off → write an edge for every yes.
                 if (self.episode_gate_winner_takes_all
                         and yes_candidates):
                     yes_candidates.sort(
@@ -1126,17 +1071,16 @@ class Ingestor:
 
                 for cand, verdict in yes_candidates:
                     self.stats["episode_gate_yeses"] += 1
-                    # Always write the episode-level edge.
-                    sess.run(SUPERSEDE_EPISODE,
-                             new_episode_id=episode_id,
-                             old_episode_id=cand["episode_id"],
-                             contradiction_p=verdict.get(
-                                 "contradiction_p", 1.0),
-                             rationale=verdict.get("rationale", "")[:500],
-                             observed_at=observed_at,
-                             cosine_score=cand.get("score", 0.0))
-                    # Now try to also lift it to claim level when
-                    # there's subject overlap.
+                    _supersede_episode(
+                        sess,
+                        new_episode_id=episode_id,
+                        old_episode_id=cand["episode_id"],
+                        contradiction_p=verdict.get(
+                            "contradiction_p", 1.0),
+                        rationale=verdict.get("rationale", "")[:500],
+                        observed_at=observed_at,
+                        cosine_score=cand.get("score", 0.0),
+                    )
                     if not new_subject_ids:
                         continue
                     new_subject_set = set(new_subject_ids)
@@ -1146,8 +1090,6 @@ class Ingestor:
                     ).data()
                     if not prior_claims:
                         continue
-                    # We need entity_ids for prior claims to overlap
-                    # with new_subject_set; fetch via separate query.
                     prior_entity_overlap = sess.run(
                         """
                         MATCH (e:Episode {episode_id: $ep_id})-[:OBSERVED]->(c:Claim)
@@ -1160,26 +1102,28 @@ class Ingestor:
                         new_ids=list(new_subject_set),
                     ).data()
                     for pc in prior_entity_overlap:
-                        # Find the most-recent new claim sharing this
-                        # claim's subject; mark it as the superseder.
-                        # For simplicity, we use the first new claim
-                        # whose subject entity matches.
                         for new_idx, new_subj in enumerate(new_subject_ids):
                             if new_subj is None:
                                 continue
-                            # We need this new claim's id; claim_ids
-                            # is parallel to new_subject_ids by index.
                             new_cid = claim_ids[new_idx]
                             _r2 = ("episode_gate: " + verdict.get(
                                 "rationale", ""))[:500]
-                            sess.run(SUPERSEDE,
-                                     new_claim_id=new_cid,
-                                     old_claim_id=pc["claim_id"],
-                                     contradiction_p=verdict.get(
-                                         "contradiction_p", 1.0),
-                                     rationale=_r2,
-                                     rationale_emb=self._embed_rationale(_r2),
-                                     observed_at=observed_at)
+                            rationale_emb = self._embed_rationale(_r2)
+                            rel_rec = sess.run(
+                                SUPERSEDE,
+                                new_claim_id=new_cid,
+                                old_claim_id=pc["claim_id"],
+                                contradiction_p=verdict.get(
+                                    "contradiction_p", 1.0),
+                                rationale=_r2,
+                                observed_at=observed_at,
+                            ).single()
+                            if rel_rec and rationale_emb is not None:
+                                sess.upsert_edge_emb(
+                                    "supersedes_rationale_emb",
+                                    rel_rec["rel"].id,
+                                    rationale_emb,
+                                )
                             superseded.append((new_cid, pc["claim_id"]))
                             self.stats["supersedes_edges"] += 1
                             break

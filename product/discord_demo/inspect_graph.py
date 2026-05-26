@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "sdr-benchmark"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from experiments.v03.schema import connect, DEFAULT_AUTH, DEFAULT_URI  # noqa
+from experiments.v03.schema import connect                            # noqa
 from projects import ProjectRegistry, DEFAULT_PROJECTS_YAML            # noqa
 
 
@@ -73,17 +73,18 @@ def main():
                  f"Known projects: "
                  f"{[p.name for p in registry.all()]}")
 
-    uri = os.environ.get("NEO4J_URI", DEFAULT_URI)
-    user = os.environ.get("NEO4J_USER", DEFAULT_AUTH[0])
-    pw = os.environ.get("NEO4J_PASSWORD", DEFAULT_AUTH[1])
-    drv = connect(uri=uri, auth=(user, pw))
+    dsn = os.environ.get("DRIFTGRAPH_DB_URL")
+    if not dsn:
+        sys.exit("DRIFTGRAPH_DB_URL is not set. Example: "
+                 "postgresql://driftgraph:<pw>@<linux-host>:5433/driftgraph")
+    drv = connect(dsn)
 
     cutoff_ms = (int(time.time() * 1000) - args.since_min * 60_000
                  if args.since_min > 0 else 0)
     src_filter = (' AND e.source = $src' if args.source else '')
     src_param = {'cutoff': cutoff_ms, 'src': args.source}
 
-    with drv.session(database=cfg.neo4j_database) as s:
+    with drv.session(graph=cfg.neo4j_database) as s:
         print(f"=== project: {cfg.name} (db={cfg.neo4j_database}) ===")
         print()
         print("=== summary ===")
@@ -107,7 +108,7 @@ def main():
             "MATCH (e:Episode) WHERE e.observed_at >= $cutoff" + src_filter
             + " RETURN e.episode_id AS id, e.text AS text, e.source AS src,"
               " e.observed_at AS ts, e.metadata AS meta"
-            " ORDER BY e.observed_at DESC LIMIT $n",
+            " ORDER BY ts DESC LIMIT $n",
             **src_param, n=args.top_n).data()
         for r in rows:
             ts = r.get("ts") or 0
@@ -127,7 +128,7 @@ def main():
             "WHERE c.invalidated_at IS NULL "
             "OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate) "
             "RETURN e.canonical AS topic, p.canonical AS pred,"
-            "       collect(DISTINCT c.object_text)[..3] AS values,"
+            "       collect(DISTINCT c.object_text)[0..3] AS values,"
             "       count(c) AS n_claims "
             "ORDER BY n_claims DESC LIMIT $n", n=args.top_n).data()
         for r in rows:

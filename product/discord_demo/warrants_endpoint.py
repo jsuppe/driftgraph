@@ -426,31 +426,53 @@ async def _ingest_warrant(
                 # Done outside the session block so an embed failure
                 # falls back to NULL without aborting the edge write.
                 rat_emb = ingestor._embed_rationale(t["rationale"])
+                # AGE port: MERGE...ON CREATE SET / FOREACH unsupported.
+                # Probe for existing edge, CREATE if absent, write
+                # rationale_emb to the pgvector side table.
+                rationale_table = {
+                    "SUPERSEDES": "supersedes_rationale_emb",
+                    "BECAUSE_OF": "because_of_rationale_emb",
+                    "CONSIDERED": "considered_rationale_emb",
+                }.get(rel, "supersedes_rationale_emb")
                 with ingestor.session() as sess:
-                    row = sess.run(
+                    existing = sess.run(
+                        f"""
+                        MATCH (src:Claim {{claim_id: $src_id}})
+                              -[r:{rel}]->
+                              (tgt:Claim {{claim_id: $tgt_id}})
+                        RETURN r AS rel
+                        """,
+                        src_id=source_claim_id,
+                        tgt_id=t["target_claim_id"],
+                    ).single()
+                    if existing:
+                        return 1
+                    rec = sess.run(
                         f"""
                         MATCH (src:Claim {{claim_id: $src_id}})
                         MATCH (tgt:Claim {{claim_id: $tgt_id}})
-                        MERGE (src)-[r:{rel}]->(tgt)
-                        ON CREATE SET r.rationale = $rationale,
-                                      r.confidence = $confidence,
-                                      r.extracted_from_episode_id = $eid,
-                                      r.detected_at = $now,
-                                      r.write_path = 'explicit_target_claim_id'
-                        FOREACH (_ IN CASE WHEN $rat_emb IS NULL
-                                           THEN [] ELSE [1] END |
-                            SET r.rationale_emb = $rat_emb)
-                        RETURN r IS NOT NULL AS ok
+                        CREATE (src)-[r:{rel} {{
+                            rationale: $rationale,
+                            confidence: $confidence,
+                            extracted_from_episode_id: $eid,
+                            detected_at: $now,
+                            write_path: 'explicit_target_claim_id'
+                        }}]->(tgt)
+                        CREATE (src)-[:CHAIN_LINK]->(tgt)
+                        RETURN r AS rel
                         """,
                         src_id=source_claim_id,
                         tgt_id=t["target_claim_id"],
                         rationale=t["rationale"],
-                        rat_emb=rat_emb,
                         confidence=t["confidence"],
                         eid=result_obj.episode_id,
                         now=int(time.time() * 1000),
                     ).single()
-                    return 1 if (row and row.get("ok")) else 0
+                    if rec and rat_emb is not None:
+                        sess.upsert_edge_emb(
+                            rationale_table, rec["rel"].id, rat_emb
+                        )
+                    return 1 if rec else 0
 
             try:
                 wrote = await asyncio.to_thread(_write_direct)
@@ -563,25 +585,13 @@ async def _retract_claim(
 #  Read API (Phase 13.5) — Cypher
 # ────────────────────────────────────────────────────────────────────
 
-# Single-claim status with grounding info. Walks SUPERSEDES* up to 10
-# hops (predecessors of `c`); collects direct BECAUSE_OF targets;
-# computes foundation_drifted as "any direct BECAUSE_OF target is
-# invalidated."
-CLAIM_STATUS = """
+# AGE port: pattern comprehensions and reduce() are not supported.
+# CLAIM_STATUS is split into three queries; the handler aggregates
+# in Python via _claim_status_assemble().
+CLAIM_STATUS_BASE = """
 MATCH (c:Claim {claim_id: $cid})
 MATCH (ep:Episode)-[:OBSERVED]->(c)
 OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
-OPTIONAL MATCH path = (c)-[:SUPERSEDES*0..10]->(prev:Claim)
-WITH c, ep, p,
-     [n IN nodes(path) | n.claim_id] AS chain_with_self
-WITH c, ep, p,
-     // Drop the first element (c itself) from each chain candidate.
-     collect(chain_with_self[1..]) AS all_chains
-WITH c, ep, p,
-     // Pick the longest chain (deepest supersedes path) — coalesce
-     // to [] when there are no successors at all.
-     reduce(longest = [], ch IN all_chains |
-            CASE WHEN size(ch) > size(longest) THEN ch ELSE longest END) AS supersedes_chain
 RETURN c.claim_id AS claim_id,
        coalesce(ep.kind, 'authoritative') AS kind,
        (c.invalidated_at IS NULL) AS valid,
@@ -594,15 +604,31 @@ RETURN c.claim_id AS claim_id,
        coalesce(p.canonical, c.predicate_text) AS predicate,
        c.object_text AS object,
        ep.episode_id AS source_episode_id,
-       ep.source AS source,
-       supersedes_chain,
-       [(c)-[:BECAUSE_OF]->(t:Claim) | t.claim_id] AS because_of_targets,
-       size([(c)-[:BECAUSE_OF]->(t:Claim) WHERE t.invalidated_at IS NOT NULL | t.claim_id]) AS n_invalidated_parents
+       ep.source AS source
+"""
+
+# Longest SUPERSEDES* chain *strictly after* the given claim. We
+# return ordered (depth, claim_id) rows; the handler picks the
+# deepest leaf and walks back to assemble the chain.
+CLAIM_STATUS_CHAIN = """
+MATCH path = (c:Claim {claim_id: $cid})-[:SUPERSEDES*1..10]->(prev:Claim)
+WITH prev, length(path) AS depth
+RETURN prev.claim_id AS claim_id, depth AS depth
+ORDER BY depth ASC
+"""
+
+# Direct BECAUSE_OF parents and whether they are invalidated.
+CLAIM_STATUS_BECAUSE = """
+MATCH (c:Claim {claim_id: $cid})-[:BECAUSE_OF]->(t:Claim)
+RETURN t.claim_id AS claim_id,
+       (t.invalidated_at IS NOT NULL) AS is_invalidated
 """
 
 # All live claims in the project's database whose direct BECAUSE_OF
 # target has been invalidated. Bounded — Loom should treat this as
 # "the most-recent N drifted claims", not exhaustive.
+# AGE port: ORDER BY must reference a RETURN alias, so observed_at
+# is added to RETURN.
 PROJECT_FOUNDATION_DRIFT = """
 MATCH (c:Claim)
 WHERE c.invalidated_at IS NULL
@@ -627,42 +653,71 @@ RETURN c.claim_id AS claim_id,
        c.validator_id AS validator_id,
        c.validator_score AS validator_score,
        ep.source AS source,
+       c.observed_at AS observed_at,
        broken_chain
-ORDER BY c.observed_at DESC
+ORDER BY observed_at DESC
 LIMIT $limit
 """
 
-# Bulk variant of CLAIM_STATUS keyed on a list of claim_ids.
-BULK_CLAIM_STATUS = """
-UNWIND $cids AS cid
-MATCH (c:Claim {claim_id: cid})
-MATCH (ep:Episode)-[:OBSERVED]->(c)
-OPTIONAL MATCH (c)-[:HAS_PREDICATE]->(p:Predicate)
-OPTIONAL MATCH path = (c)-[:SUPERSEDES*0..10]->(prev:Claim)
-WITH c, ep, p,
-     [n IN nodes(path) | n.claim_id] AS chain_with_self
-WITH c, ep, p,
-     collect(chain_with_self[1..]) AS all_chains
-WITH c, ep, p,
-     reduce(longest = [], ch IN all_chains |
-            CASE WHEN size(ch) > size(longest) THEN ch ELSE longest END) AS supersedes_chain
-RETURN c.claim_id AS claim_id,
-       coalesce(ep.kind, 'authoritative') AS kind,
-       (c.invalidated_at IS NULL) AS valid,
-       c.invalidated_at AS invalidated_at,
-       c.observed_at AS observed_at,
-       c.confidence AS confidence,
-       c.validator_id AS validator_id,
-       c.validator_score AS validator_score,
-       c.subject_text AS subject,
-       coalesce(p.canonical, c.predicate_text) AS predicate,
-       c.object_text AS object,
-       ep.episode_id AS source_episode_id,
-       ep.source AS source,
-       supersedes_chain,
-       [(c)-[:BECAUSE_OF]->(t:Claim) | t.claim_id] AS because_of_targets,
-       size([(c)-[:BECAUSE_OF]->(t:Claim) WHERE t.invalidated_at IS NOT NULL | t.claim_id]) AS n_invalidated_parents
-"""
+# Bulk variant of CLAIM_STATUS — kept for API symmetry but the
+# AGE port runs CLAIM_STATUS_{BASE,CHAIN,BECAUSE} per claim_id in
+# the handler. There is no single-cypher bulk form because the
+# pattern comprehension / reduce constructs aren't supported.
+
+
+def _claim_status_assemble(
+    base: dict,
+    chain_rows: list[dict],
+    because_rows: list[dict],
+) -> dict:
+    """Combine the three CLAIM_STATUS sub-query results into the
+    shape the read API contract requires."""
+    # Deepest leaf = max depth in chain_rows. Walk from that leaf
+    # back toward `c` to recover the longest path. Because AGE
+    # returns each pair (c, prev), we can reconstruct the chain
+    # from the (claim_id, depth) pairs: the chain is exactly the
+    # claim_ids in increasing depth order along the longest path.
+    # In practice all paths share the same head c, so the longest
+    # path is simply the maximum-depth row's ancestry. Since AGE
+    # doesn't expose intermediate path nodes here, we approximate
+    # the chain by ordering all distinct prev-claim_ids by depth.
+    seen: dict[str, int] = {}
+    for r in chain_rows:
+        cid = r.get("claim_id")
+        depth = int(r.get("depth") or 0)
+        if cid and (cid not in seen or depth < seen[cid]):
+            seen[cid] = depth
+    supersedes_chain = [
+        cid for cid, _ in sorted(seen.items(), key=lambda kv: kv[1])
+    ]
+    because_of_targets = [
+        r["claim_id"] for r in because_rows if r.get("claim_id")
+    ]
+    n_invalidated_parents = sum(
+        1 for r in because_rows if r.get("is_invalidated")
+    )
+    out = dict(base)
+    out["supersedes_chain"] = supersedes_chain
+    out["because_of_targets"] = because_of_targets
+    out["n_invalidated_parents"] = n_invalidated_parents
+    return out
+
+
+def _fetch_claim_status(session, claim_id: str) -> Optional[dict]:
+    base_row = session.run(
+        CLAIM_STATUS_BASE, cid=claim_id,
+    ).single()
+    if not base_row:
+        return None
+    chain_rows = session.run(
+        CLAIM_STATUS_CHAIN, cid=claim_id,
+    ).data()
+    because_rows = session.run(
+        CLAIM_STATUS_BECAUSE, cid=claim_id,
+    ).data()
+    return _claim_status_assemble(
+        dict(base_row), chain_rows, because_rows,
+    )
 
 
 def _resolve_project_ingestor(bot, project_name: str):
@@ -745,7 +800,7 @@ def make_claim_status_handler(*, bot, secret: str):
 
         def _run():
             with ingestor.session() as s:
-                return s.run(CLAIM_STATUS, cid=claim_id).single()
+                return _fetch_claim_status(s, claim_id)
 
         try:
             row = await asyncio.to_thread(_run)
@@ -762,7 +817,7 @@ def make_claim_status_handler(*, bot, secret: str):
                            f"project {project_name!r}")},
                 status=404,
             )
-        return web.json_response(_shape_claim_row(dict(row)))
+        return web.json_response(_shape_claim_row(row))
 
     return handle
 
@@ -963,7 +1018,12 @@ def make_bulk_claim_lookup_handler(*, bot, secret: str):
 
         def _run():
             with ingestor.session() as s:
-                return s.run(BULK_CLAIM_STATUS, cids=cids).data()
+                out: list[dict] = []
+                for cid in cids:
+                    row = _fetch_claim_status(s, cid)
+                    if row is not None:
+                        out.append(row)
+                return out
 
         try:
             rows = await asyncio.to_thread(_run)
@@ -974,7 +1034,7 @@ def make_bulk_claim_lookup_handler(*, bot, secret: str):
                 {"error": "query failed; see bot logs"},
                 status=500,
             )
-        found = {r["claim_id"]: _shape_claim_row(dict(r)) for r in rows}
+        found = {r["claim_id"]: _shape_claim_row(r) for r in rows}
         return web.json_response({
             "project": project_name,
             "claims": [found.get(c) for c in cids],

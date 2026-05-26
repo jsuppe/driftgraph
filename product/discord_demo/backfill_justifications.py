@@ -39,9 +39,7 @@ from experiments.v03.embed import Embedder                    # noqa
 from experiments.v03.extract import ClaimExtractor            # noqa
 from experiments.v03.conflict import StructuralPlusOllama     # noqa
 from experiments.v03.ingest import Ingestor                   # noqa
-from experiments.v03.schema import (                          # noqa
-    DEFAULT_AUTH, DEFAULT_URI, connect, init_schema,
-)
+from experiments.v03.schema import connect, init_schema       # noqa
 from projects import ProjectRegistry, DEFAULT_PROJECTS_YAML   # noqa
 
 
@@ -49,8 +47,6 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
 )
-logging.getLogger("neo4j.notifications").setLevel(logging.ERROR)
-logging.getLogger("neo4j").setLevel(logging.WARNING)
 log = logging.getLogger("backfill_justifications")
 
 
@@ -69,7 +65,7 @@ RETURN ep.episode_id AS episode_id,
        ep.observed_at AS observed_at,
        ep.kind       AS kind,
        claims
-ORDER BY ep.observed_at ASC
+ORDER BY observed_at ASC
 """
 
 
@@ -90,13 +86,14 @@ def main():
         sys.exit(f"--project {args.project!r} not in {args.projects_yaml}.")
 
     extract_model = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
-    embed_model = os.environ.get("EMBED_MODEL", "mxbai-embed-large")
-    uri = os.environ.get("NEO4J_URI", DEFAULT_URI)
-    user = os.environ.get("NEO4J_USER", DEFAULT_AUTH[0])
-    pw = os.environ.get("NEO4J_PASSWORD", DEFAULT_AUTH[1])
+    embed_model = os.environ.get("EMBED_MODEL", "nomic-embed-text")
+    dsn = os.environ.get("DRIFTGRAPH_DB_URL")
+    if not dsn:
+        sys.exit("DRIFTGRAPH_DB_URL is not set. Example: "
+                 "postgresql://driftgraph:<pw>@<linux-host>:5433/driftgraph")
 
-    drv = connect(uri=uri, auth=(user, pw))
-    init_schema(drv, database=cfg.neo4j_database)
+    drv = connect(dsn)
+    init_schema(drv, cfg.neo4j_database)
     embedder = Embedder(model=embed_model)
     extractor = ClaimExtractor(model=extract_model)
     judge = StructuralPlusOllama(model=extract_model)

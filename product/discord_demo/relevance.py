@@ -41,23 +41,17 @@ from typing import Optional
 log = logging.getLogger("driftgraph.relevance")
 
 
-# Vector recall over repo episodes only. We use STARTS WITH so a
-# single project can have multiple per-file source tags (e.g.
-# `sparkeye_repo_PLAN.md`, `sparkeye_repo_README.md`) and they all
-# match.
-RECALL_REPO = """
-CALL db.index.vector.queryNodes('episode_text_vec', $k, $emb)
-YIELD node, score
-WITH node, score
-WHERE score >= $tau
-  AND node.source STARTS WITH $source_prefix
-RETURN node.episode_id AS episode_id,
-       node.text       AS text,
-       node.source     AS source,
-       node.metadata   AS metadata,
-       node.observed_at AS observed_at,
-       score
-ORDER BY score DESC
+# AGE port: vector recall via sess.vec_query() against the
+# episode_text_emb side table. Over-fetch and filter the
+# source-prefix Python-side (the prefix can't go in vec_query).
+FETCH_REPO_EPISODE_BY_VID = """
+MATCH (ep:Episode) WHERE id(ep) = $vid
+  AND ep.source STARTS WITH $source_prefix
+RETURN ep.episode_id AS episode_id,
+       ep.text       AS text,
+       ep.source     AS source,
+       ep.metadata   AS metadata,
+       ep.observed_at AS observed_at
 LIMIT 1
 """
 
@@ -118,21 +112,28 @@ class RelevanceFinder:
         this layer being cheap is reusing that work.
 
         Synchronous; the bot wraps in ``asyncio.to_thread``."""
+        K_FETCH = 10
+        top: Optional[dict] = None
         try:
             with self.ingestor.session() as s:
-                rows = s.run(
-                    RECALL_REPO,
-                    emb=msg_emb,
-                    k=1,
-                    tau=self.tau,
-                    source_prefix=self.source_prefix,
-                ).data()
+                hits = s.vec_query(
+                    "episode_text_emb", msg_emb,
+                    k=K_FETCH, min_score=self.tau,
+                )
+                for vid, score in hits:
+                    row = s.run(
+                        FETCH_REPO_EPISODE_BY_VID,
+                        vid=vid, source_prefix=self.source_prefix,
+                    ).single()
+                    if row:
+                        top = dict(row)
+                        top["score"] = score
+                        break
         except Exception:
             log.exception("relevance: recall failed")
             return None
-        if not rows:
+        if not top:
             return None
-        top = rows[0]
         episode_id = top.get("episode_id") or ""
         if self._was_recent(channel_id, episode_id):
             log.info(f"relevance: skip cited-recently {episode_id}")

@@ -34,7 +34,7 @@ import requests
 
 from .age_session import Driver
 
-from .embed import Embedder
+from .embed import Embedder, ENTITY_EMBED_MODEL, ENTITY_EMB_DIM
 
 
 OLLAMA_URL = "http://localhost:11434"
@@ -178,6 +178,7 @@ class HippoRetriever:
                  ollama_endpoint: str = OLLAMA_URL,
                  ollama_timeout: float = 60.0,
                  ollama_keep_alive: str = "30m",
+                 entity_embedder: Embedder | None = None,
                  recall_k: int = 50,
                  seed_top_n: int = 8,
                  final_k: int = 20,
@@ -187,7 +188,18 @@ class HippoRetriever:
                  database: str | None = None):
         self.driver = driver
         self.database = database
+        # ``embedder`` (nomic) is kept for any future long-text path
+        # (e.g. recall over episode_text_emb). The recall stage hits
+        # claim_subject_emb which is mxbai-1024d, so the query needs
+        # the entity embedder. Auto-build if not supplied.
         self.embedder = embedder
+        if entity_embedder is None:
+            entity_embedder = Embedder(
+                model=ENTITY_EMBED_MODEL,
+                endpoint=embedder.endpoint,
+                expected_dim=ENTITY_EMB_DIM,
+            )
+        self.entity_embedder = entity_embedder
         self.recognition_model = recognition_model
         self.ollama_endpoint = ollama_endpoint.rstrip("/")
         self.ollama_timeout = ollama_timeout
@@ -368,7 +380,9 @@ class HippoRetriever:
     def query(self, question: str, *,
               include_superseded: bool = False) -> list[RetrievalResult]:
         self.stats["queries"] += 1
-        q_emb = self.embedder.embed(question)
+        # Recall hits claim_subject_emb (mxbai 1024-d) — query through
+        # the entity embedder to match the side table's vector space.
+        q_emb = self.entity_embedder.embed(question)
         with self.session() as sess:
             t = time.time()
             candidates = self._recall(sess, q_emb,

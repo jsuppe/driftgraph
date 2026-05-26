@@ -19,16 +19,29 @@ from typing import Iterable
 import requests
 
 OLLAMA_URL = "http://localhost:11434"
-# 2026-05-25: switched back to nomic-embed-text for its 8K-token
-# context (vs mxbai's 512). The original switch to mxbai was driven
-# by a single-token-collapse bug on bare entity names; we're
-# accepting that risk to recover the long-context capability needed
-# by the kernel-V1 episode embeddings. If the single-token issue
-# resurfaces (entities "Helm", "JWT", "PagerDuty" merging), revisit
-# with a hybrid: nomic for episode_text, mxbai for entity_canon /
-# predicate_canon. Track via the entity_id collision rate.
-EMBED_MODEL = "nomic-embed-text:latest"
-EMB_DIM = 768
+
+# 2026-05-26: hybrid embedder. The V1 kernel-revert eval dropped from
+# 92.9% to 50.0% per-pair correct after a substrate-migration-era
+# embedder switch to nomic-embed-text (chosen for its 8K context).
+# A calibration probe (probe_entity_tau.py) confirmed nomic returns
+# cosine=1.0 between unrelated short tokens ("RSS"/"RPS", "TCP"/"UDP"),
+# so it cannot do entity resolution at the threshold mxbai was tuned
+# for. Hybrid solution per the embed.py docstring's pre-existing
+# fallback plan:
+#   - episode text (and edge rationales): nomic-embed-text — needs
+#     the 8K-token context for long commit bodies.
+#   - entity / predicate / claim-subject canonicalization: mxbai-
+#     embed-large — short text, must separate same/different.
+EPISODE_EMBED_MODEL = "nomic-embed-text:latest"
+EPISODE_EMB_DIM = 768
+
+ENTITY_EMBED_MODEL = "mxbai-embed-large:latest"
+ENTITY_EMB_DIM = 1024
+
+# Back-compat aliases. Callers that don't care which side they're on
+# (e.g. sdr_gate, which sees only episode embeddings) keep using these.
+EMBED_MODEL = EPISODE_EMBED_MODEL
+EMB_DIM = EPISODE_EMB_DIM
 
 
 class Embedder:
@@ -43,11 +56,17 @@ class Embedder:
                  endpoint: str = OLLAMA_URL,
                  cache_size: int = 16384,
                  timeout: float = 180.0,
-                 max_chars: int = DEFAULT_MAX_CHARS):
+                 max_chars: int = DEFAULT_MAX_CHARS,
+                 expected_dim: int | None = None):
         self.model = model
         self.endpoint = endpoint.rstrip("/")
         self.timeout = timeout
         self.max_chars = max_chars
+        # Learned on first successful call when not explicitly passed.
+        # Keeping the check soft (rather than tied to a module-level
+        # constant) is what makes the hybrid embedder possible — each
+        # Embedder instance discovers its own model's dim.
+        self.expected_dim = expected_dim
         self._cached_one = functools.lru_cache(maxsize=cache_size)(
             self._embed_one_uncached
         )
@@ -91,10 +110,16 @@ class Embedder:
         r.raise_for_status()
         data = r.json()
         emb = (data.get("embeddings") or [[]])[0]
-        if not emb or len(emb) != EMB_DIM:
+        if not emb:
             raise RuntimeError(
-                f"Unexpected embedding dim {len(emb) if emb else 0}; "
-                f"expected {EMB_DIM}"
+                f"Empty embedding from model {self.model!r}"
+            )
+        if self.expected_dim is None:
+            self.expected_dim = len(emb)
+        elif len(emb) != self.expected_dim:
+            raise RuntimeError(
+                f"Embedding dim drift on model {self.model!r}: "
+                f"got {len(emb)}, expected {self.expected_dim}"
             )
         return tuple(emb)  # tuple so it's hashable + LRU-friendly
 

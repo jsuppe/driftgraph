@@ -54,9 +54,14 @@ from .age_session import Driver, GraphDatabase
 
 log = logging.getLogger("v03.schema")
 
-EMB_DIM = 768  # nomic-embed-text (8K context; switched 2026-05-25
-                # from mxbai-embed-large to recover long-context
-                # recall on the V1 eval — see embed.py comment).
+# Hybrid embedder dims (2026-05-26). See embed.py for the rationale:
+# short text (entities, predicates, claim subjects) goes through
+# mxbai-embed-large (1024-d); long text (episode bodies, rationales)
+# through nomic-embed-text (768-d). EMB_DIM stays as the episode dim
+# for back-compat with sdr_gate and tests that don't distinguish.
+ENTITY_EMB_DIM = 1024   # mxbai-embed-large — entity/predicate/claim-subject
+EPISODE_EMB_DIM = 768   # nomic-embed-text — episode text + rationales
+EMB_DIM = EPISODE_EMB_DIM
 
 # ────────────────────────────────────────────────────────────────────
 #  pgvector side tables (replaces Neo4j VECTOR INDEX)
@@ -70,27 +75,32 @@ EMB_DIM = 768  # nomic-embed-text (8K context; switched 2026-05-25
 # is preserved across the migration.
 
 SIDE_TABLES: list[dict] = [
-    # Claim subject embedding — HippoRAG recall
-    {"name": "claim_subject_emb",  "key": "vertex_id", "dims": EMB_DIM,
+    # Claim subject embedding — HippoRAG recall + ER candidate gen.
+    # Short text → mxbai 1024-d.
+    {"name": "claim_subject_emb",  "key": "vertex_id", "dims": ENTITY_EMB_DIM,
      "comment": "Claim.subject_emb — HippoRAG vector recall stage."},
     # Episode full-text — episode-level conflict gate / supersession
-    # detection across paraphrased descriptions
-    {"name": "episode_text_emb",   "key": "vertex_id", "dims": EMB_DIM,
+    # detection across paraphrased descriptions. Long text → nomic 768-d.
+    {"name": "episode_text_emb",   "key": "vertex_id", "dims": EPISODE_EMB_DIM,
      "comment": "Episode.text_emb — full-episode similarity gate."},
-    # Predicate canonical — online predicate canonicalization on ingest
-    {"name": "predicate_canon_emb", "key": "vertex_id", "dims": EMB_DIM,
+    # Predicate canonical — online predicate canonicalization on ingest.
+    # Short text → mxbai 1024-d.
+    {"name": "predicate_canon_emb", "key": "vertex_id", "dims": ENTITY_EMB_DIM,
      "comment": "Predicate.emb — online canonicalization at ingest."},
-    # Entity canonical — online entity resolution on ingest
-    {"name": "entity_canon_emb",   "key": "vertex_id", "dims": EMB_DIM,
+    # Entity canonical — online entity resolution on ingest.
+    # Short text → mxbai 1024-d.
+    {"name": "entity_canon_emb",   "key": "vertex_id", "dims": ENTITY_EMB_DIM,
      "comment": "Entity.emb — online ER at ingest."},
 
     # Phase 14 — edge rationale embeddings, one side table per
     # rel-type. Powers /rationale-search and alert enrichment.
-    {"name": "supersedes_rationale_emb", "key": "edge_id", "dims": EMB_DIM,
+    # Mid-length text → nomic 768-d (consistent with episode_text_emb,
+    # which the rationale-search UI cross-references).
+    {"name": "supersedes_rationale_emb", "key": "edge_id", "dims": EPISODE_EMB_DIM,
      "comment": "SUPERSEDES.rationale_emb — /rationale-search + alert enrich."},
-    {"name": "because_of_rationale_emb", "key": "edge_id", "dims": EMB_DIM,
+    {"name": "because_of_rationale_emb", "key": "edge_id", "dims": EPISODE_EMB_DIM,
      "comment": "BECAUSE_OF.rationale_emb — /rationale-search."},
-    {"name": "considered_rationale_emb", "key": "edge_id", "dims": EMB_DIM,
+    {"name": "considered_rationale_emb", "key": "edge_id", "dims": EPISODE_EMB_DIM,
      "comment": "CONSIDERED.rationale_emb — /rationale-search."},
 ]
 

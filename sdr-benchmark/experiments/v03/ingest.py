@@ -43,7 +43,11 @@ from typing import Optional
 
 from .age_session import Driver
 
-from .embed import Embedder
+from .embed import (
+    Embedder,
+    ENTITY_EMBED_MODEL,
+    ENTITY_EMB_DIM,
+)
 from .extract import ClaimExtractor
 
 
@@ -317,6 +321,7 @@ class Ingestor:
                  episode_judge=None,
                  sdr_gate=None,
                  domain_adapter=None,
+                 entity_embedder: Embedder | None = None,
                  entity_tau: float = ENTITY_MERGE_TAU,
                  entity_relaxed_tau: float = ENTITY_RELAXED_TAU,
                  pred_tau: float = PRED_MERGE_TAU,
@@ -329,7 +334,21 @@ class Ingestor:
         # Per-instance project name. Maps to the AGE graph name + the
         # owning Postgres schema. Replaces Neo4j Enterprise multi-DB.
         self.database = database
+        # ``embedder`` is the long-text embedder (nomic-embed-text);
+        # used for episode bodies and edge rationales.
+        # ``entity_embedder`` is the short-text embedder
+        # (mxbai-embed-large); used for entity / predicate / claim-subject
+        # canonicalization where same/different separation matters.
+        # If callers don't pass one we build a default — keeps
+        # back-compat with the older one-embedder construction.
         self.embedder = embedder
+        if entity_embedder is None:
+            entity_embedder = Embedder(
+                model=ENTITY_EMBED_MODEL,
+                endpoint=embedder.endpoint,
+                expected_dim=ENTITY_EMB_DIM,
+            )
+        self.entity_embedder = entity_embedder
         self.extractor = extractor
         self.conflict_judge = conflict_judge
         self.episode_judge = episode_judge
@@ -482,9 +501,9 @@ class Ingestor:
             return []
 
         for c in claims:
-            c["subject_emb"] = self.embedder.embed(c["subject"])
-            c["predicate_emb"] = self.embedder.embed(c["predicate"])
-            c["object_emb"] = (self.embedder.embed(c["object"])
+            c["subject_emb"] = self.entity_embedder.embed(c["subject"])
+            c["predicate_emb"] = self.entity_embedder.embed(c["predicate"])
+            c["object_emb"] = (self.entity_embedder.embed(c["object"])
                                if c.get("object") else None)
 
         conflicts: list[dict] = []
@@ -596,10 +615,10 @@ class Ingestor:
             return {"resolved": 0, "dropped_unresolved": 0,
                     "edges_written": 0}
         for j in justifications:
-            j["_target_subj_emb"] = self.embedder.embed(
+            j["_target_subj_emb"] = self.entity_embedder.embed(
                 j["target_subject"]
             )
-            j["_target_pred_emb"] = self.embedder.embed(
+            j["_target_pred_emb"] = self.entity_embedder.embed(
                 j["target_predicate"]
             )
         n_resolved = 0
@@ -752,9 +771,9 @@ class Ingestor:
         # 2. Embed all triples.
         t = time.time()
         for c in claims:
-            c["subject_emb"] = self.embedder.embed(c["subject"])
-            c["predicate_emb"] = self.embedder.embed(c["predicate"])
-            c["object_emb"] = (self.embedder.embed(c["object"])
+            c["subject_emb"] = self.entity_embedder.embed(c["subject"])
+            c["predicate_emb"] = self.entity_embedder.embed(c["predicate"])
+            c["object_emb"] = (self.entity_embedder.embed(c["object"])
                                if c.get("object") else None)
         self.stats["embed_seconds"] += time.time() - t
 

@@ -19,20 +19,25 @@ from typing import Iterable
 import requests
 
 OLLAMA_URL = "http://localhost:11434"
-EMBED_MODEL = "mxbai-embed-large:latest"
-EMB_DIM = 1024
+# 2026-05-25: switched back to nomic-embed-text for its 8K-token
+# context (vs mxbai's 512). The original switch to mxbai was driven
+# by a single-token-collapse bug on bare entity names; we're
+# accepting that risk to recover the long-context capability needed
+# by the kernel-V1 episode embeddings. If the single-token issue
+# resurfaces (entities "Helm", "JWT", "PagerDuty" merging), revisit
+# with a hybrid: nomic for episode_text, mxbai for entity_canon /
+# predicate_canon. Track via the entity_id collision rate.
+EMBED_MODEL = "nomic-embed-text:latest"
+EMB_DIM = 768
 
 
 class Embedder:
-    # mxbai-embed-large is documented at 512 tokens of context.
-    # Empirical probing on the kernel V1 corpus shows the actual
-    # boundary is ~1900 chars for the densest commits (multibyte
-    # Unicode authors + code-heavy bodies push token counts well
-    # above the chars-÷-3 rule of thumb). We cap conservatively at
-    # 1500 with a retry-and-halve fallback so the rare edge case
-    # (heavily code-quoted body with non-ASCII text) still gets an
-    # embedding rather than aborting.
-    DEFAULT_MAX_CHARS = 1500
+    # nomic-embed-text supports 8K-token context (~30k chars). We
+    # cap at 6000 chars to stay well below the boundary even for
+    # multibyte-Unicode-heavy bodies. commit_text() trims commit
+    # bodies to 4000 chars at the source so we typically never
+    # hit this cap; it's defence in depth.
+    DEFAULT_MAX_CHARS = 6000
 
     def __init__(self, model: str = EMBED_MODEL,
                  endpoint: str = OLLAMA_URL,

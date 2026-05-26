@@ -54,7 +54,9 @@ from age_session import Driver, GraphDatabase
 
 log = logging.getLogger("v03.schema")
 
-EMB_DIM = 1024  # mxbai-embed-large
+EMB_DIM = 768  # nomic-embed-text (8K context; switched 2026-05-25
+                # from mxbai-embed-large to recover long-context
+                # recall on the V1 eval — see embed.py comment).
 
 # ────────────────────────────────────────────────────────────────────
 #  pgvector side tables (replaces Neo4j VECTOR INDEX)

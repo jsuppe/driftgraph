@@ -38,6 +38,20 @@ _REVERTS_TRAILER_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+# 'Revert <sha> ("subject")' — inline form, used by some net-next
+# revert series (e.g. "Revert 6916e461e793 (\"net: phy: Introduce
+# …\")"). Distinct from the line-start "Revert <subject>" header that
+# precedes a "This reverts commit X." trailer; this form has the SHA
+# inline after "Revert" with no quotes around it, followed by a
+# parenthesized subject. Without this, multi-target reverts that use
+# the inline-SHA format produce 0 parsed trailers — the same
+# observation that gave the V1 eval its residual ~5-pair recall gap
+# (see sdr-docs/16-ROADMAP.md "Substrate migration").
+_REVERT_INLINE_SHA_RE = re.compile(
+    r"^\s*Revert\s+([0-9a-f]{7,40})\s+\(",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 # Heuristic for "Fixes: XXX (...)" — NOT a supersession; we explicitly
 # do NOT use Fixes trailers as supersession signals because a fix
 # typically updates rather than reverts.
@@ -75,6 +89,11 @@ class KernelTrailerAdapter:
                 seen.add(sha)
                 out.append(sha)
         for m in _REVERTS_TRAILER_RE.finditer(text):
+            sha = m.group(1).lower()
+            if len(sha) >= self.min_prefix_len and sha not in seen:
+                seen.add(sha)
+                out.append(sha)
+        for m in _REVERT_INLINE_SHA_RE.finditer(text):
             sha = m.group(1).lower()
             if len(sha) >= self.min_prefix_len and sha not in seen:
                 seen.add(sha)

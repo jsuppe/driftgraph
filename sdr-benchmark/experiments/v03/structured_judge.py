@@ -224,7 +224,8 @@ class StructuredJudge:
                  strict: bool = True,
                  strict_min_token_overlap: int = 1,
                  backend=None,
-                 cache_system_prompt: bool = True):
+                 cache_system_prompt: bool = True,
+                 system_prompt: str = ""):
         # If `backend` is supplied, the model/endpoint/timeout/
         # keep_alive params are unused (the backend has its own).
         # When backend is None we construct a default OllamaBackend
@@ -250,6 +251,17 @@ class StructuredJudge:
         # it makes the extract/verify hot path roughly 2x faster on
         # Anthropic backends (a no-op on Ollama).
         self.cache_system_prompt = cache_system_prompt
+        # System prompt to prepend to every call. Default empty.
+        # IMPORTANT: leave this empty on Ollama backends — even a
+        # benign prefix like "You are a strict structured-output
+        # assistant. Return ONLY the JSON requested." collapsed V1
+        # kernel-eval per-pair precision from 92.9% to ~50% on
+        # llama3.1:8b (the prompts already specify "JSON only"
+        # themselves). Anthropic backends tolerate a system prompt
+        # AND benefit from prompt caching on it; set this to a
+        # stable instruction if you're using AnthropicBackend in a
+        # latency-sensitive hot path.
+        self.system_prompt = system_prompt
         self._cache: dict[str, dict] = {}
         self.calls = 0
         self.extract_calls = 0
@@ -262,18 +274,20 @@ class StructuredJudge:
         """Single-LLM-call helper.
 
         2026-05-26: the original cefece2 backend-abstraction commit
-        prepended a "You are a strict structured-output assistant…"
+        hard-coded a "You are a strict structured-output assistant…"
         system string. On llama3.1:8b that prefix shifted output
         behavior enough to collapse V1 kernel-revert eval per-pair
-        precision from 92.9% to ~50%. The two task-specific prompts
+        precision from 92.9% to ~50%. The task-specific prompts
         (EXTRACT_PROMPT, VERIFY_PROMPT) already specify "JSON only,
-        no prose, no markdown fences" at their tail, so the prefix
-        was both redundant and harmful. We now pass an empty system
-        string on Ollama; AnthropicBackend can still receive a
-        cacheable system message by overriding _call in a subclass.
+        no prose, no markdown fences" at their tail, so a redundant
+        prefix is harmful on small open-weights models.
+
+        We now thread ``self.system_prompt`` through (default ""):
+        Ollama callers leave it empty; Anthropic callers can opt in
+        to a stable, cacheable system message for latency.
         """
         return self.backend.complete(
-            system="",
+            system=self.system_prompt,
             prompt=prompt,
             max_tokens=num_predict,
             temperature=0.0,

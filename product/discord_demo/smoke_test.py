@@ -28,12 +28,16 @@ from experiments.v03.schema import connect, init_schema, drop_all  # noqa
 from driftgraph_bot import build_ingestor, DriftgraphBot           # noqa
 
 
+SMOKE_PROJECT = "smoke_test"
+
+
 def main():
     drv = connect()
-    print("[smoke] dropping data + reinitializing schema...")
-    drop_all(drv)
-    init_schema(drv)
-    ingestor = build_ingestor(drv)
+    print("[smoke] dropping data + reinitializing schema "
+          f"(project={SMOKE_PROJECT})...")
+    drop_all(drv, SMOKE_PROJECT)
+    init_schema(drv, SMOKE_PROJECT)
+    ingestor = build_ingestor(drv, database=SMOKE_PROJECT)
 
     # Three simulated Discord messages spanning the same topic across
     # speakers + time. The third should fire an alert with a 1-deep
@@ -88,7 +92,7 @@ def main():
         )
 
         # Run the bot's alert query against this episode.
-        with drv.session() as s:
+        with drv.session(graph=SMOKE_PROJECT) as s:
             rows = s.run(
                 """
                 MATCH (ep:Episode {episode_id:$eid})-[:OBSERVED]->(new:Claim)
@@ -149,10 +153,10 @@ def main():
             print(f"    rationale:{(r.get('rationale') or '')[:120]}")
 
     # Final state report.
-    with drv.session() as s:
+    with drv.session(graph=SMOKE_PROJECT) as s:
         n_eps = s.run("MATCH (e:Episode) RETURN count(e) AS n").single()["n"]
         n_supersedes = s.run(
-            "MATCH ()-[:SUPERSEDES]->() RETURN count(*) AS n"
+            "MATCH ()-[r:SUPERSEDES]->() RETURN count(r) AS n"
         ).single()["n"]
     print(f"\n[smoke] final: {n_eps} episodes, {n_supersedes} SUPERSEDES")
     print("[smoke] OK" if n_supersedes >= 1 else "[smoke] WARNING: no SUPERSEDES fired")

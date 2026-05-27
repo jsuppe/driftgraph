@@ -77,6 +77,11 @@ DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN") or ""
 DRIFTGRAPH_DB_URL = os.environ.get("DRIFTGRAPH_DB_URL")
 EXTRACT_MODEL = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
+# OLLAMA_URL lets the bot run on a host that doesn't have Ollama
+# (e.g. caspar) by pointing at a remote daemon or SSH tunnel
+# (e.g. http://localhost:11435 for `ssh -L 11435:localhost:11434
+# <linux-host>`). Threaded through every Ollama-talking constructor below.
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 RESET_GRAPH = os.environ.get("RESET_GRAPH_ON_START", "0") == "1"
 PROJECTS_YAML = Path(os.environ.get("PROJECTS_YAML", str(DEFAULT_PROJECTS_YAML)))
 
@@ -2333,6 +2338,7 @@ class DriftgraphBot(discord.Client):
                 aboutness_mod.extract_topics,
                 turns,
                 model=EXTRACT_MODEL,
+                endpoint=OLLAMA_URL,
             )
         except Exception:
             log.exception(f"aboutness: extract_topics crashed "
@@ -2771,9 +2777,16 @@ class DriftgraphBot(discord.Client):
 # ────────────────────────────────────────────────────────────────────
 
 def build_ingestor(drv, *, database: str) -> Ingestor:
-    embedder = Embedder(model=EMBED_MODEL) if EMBED_MODEL else Embedder()
-    extractor = ClaimExtractor(model=EXTRACT_MODEL)
-    judge = StructuralPlusOllama(model=EXTRACT_MODEL)
+    # All three Ollama clients point at OLLAMA_URL so the bot can run
+    # on a host without a local daemon (caspar with SSH tunnel to
+    # <linux-host>). The Ingestor's auto-built entity_embedder (mxbai)
+    # inherits the same endpoint via embedder.endpoint.
+    embedder = (
+        Embedder(model=EMBED_MODEL, endpoint=OLLAMA_URL)
+        if EMBED_MODEL else Embedder(endpoint=OLLAMA_URL)
+    )
+    extractor = ClaimExtractor(model=EXTRACT_MODEL, endpoint=OLLAMA_URL)
+    judge = StructuralPlusOllama(model=EXTRACT_MODEL, endpoint=OLLAMA_URL)
     return Ingestor(
         drv,
         embedder=embedder,
@@ -2853,7 +2866,8 @@ def main():
     # vector-searching that project's graph. Same model as extraction
     # so we don't pull a second model.
     answer_engines = {
-        name: AnswerEngine(ing, project_name=name, model=EXTRACT_MODEL)
+        name: AnswerEngine(ing, project_name=name, model=EXTRACT_MODEL,
+                           endpoint=OLLAMA_URL)
         for name, ing in ingestors.items()
     }
     # One RelevanceFinder per Ingestor for the proactive FYI layer.

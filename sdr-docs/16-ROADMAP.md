@@ -1081,6 +1081,20 @@ Longer-horizon candidates not yet turned into tasks:
 - Camera-ready paper changes: deanonymise author, update repo URL,
   add TinyImageNet section once its run finishes.
 
+## Shelved initiatives
+
+Separate research/product directions that share the substrate but
+aren't on the active timeline. Captured so the framing isn't lost.
+
+- **Truth-verification** (proposal in `17-TRUTH-VERIFICATION-PROPOSAL.md`,
+  shelved 2026-05-27). A sibling lens on the same graph: instead of
+  "what changed about X?" (drift mode), score live posts on
+  (relevance, factuality) against a topic-scoped authoritative corpus.
+  Reuses the existing AGE substrate, claim/episode model, and provenance
+  edges. Scoped as a ~2–3 week validation against a single uncontested
+  topic (game patch notes is the suggested first pick) before any
+  product commitment.
+
 ## Related documents
 
 - Architecture details: `04-ARCHITECTURE-DEEP-DIVE.md`
@@ -1090,3 +1104,5 @@ Longer-horizon candidates not yet turned into tasks:
   `12-BIOLOGICAL-ENCODERS.md`, `14-BRAIN-ARCHITECTURE-VISION.md`
 - Earlier (pre-LoCoMo) next-steps thinking:
   `15-OPEN-QUESTIONS-AND-NEXT-STEPS.md`
+- Shelved truth-verification proposal:
+  `17-TRUTH-VERIFICATION-PROPOSAL.md`

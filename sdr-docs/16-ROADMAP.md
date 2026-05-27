@@ -708,10 +708,9 @@ landed on the judge tier:
 
 Fix: pass `system=""` on Ollama calls (commit `2047fed`).
 Confirmation eval produced 88.1% per_pair_precision, identical to
-the Apr-29-pinned-judge baseline. The remaining 4-point gap from
-the original 92.9% (74/84 vs 78/84) sits within noise of the
-embedder + substrate residuals and is the new operating ceiling
-for this eval until the embedder is replaced.
+the Apr-29-pinned-judge baseline. A follow-up diagnosis closed
+the residual 4-point gap to the original 92.9% — see "Trailer-
+adapter inline-SHA gap" below.
 
 **Substrate is validated.** Migration commits: `f77f625` (docker)
 through `2047fed` (judge fix).
@@ -730,10 +729,40 @@ diversity:
 | 0.65 | 72% | 88.1% | 66.7% | 88 | 44 ← cliff |
 
 `per_pair_precision` is τ-invariant on this eval (entity-tier
-changes don't propagate to the gate tier — see "remaining 4-point
-gap" above), but edge_precision peaks at 0.72 with FP at the
-sweep minimum. 0.65 starts to over-merge (FP creeps up). New
-default: **0.72**. Reuse rate matches the Apr-29 reference (56%).
+changes don't propagate to the gate tier), but edge_precision
+peaks at 0.72 with FP at the sweep minimum. 0.65 starts to
+over-merge (FP creeps up). New default: **0.72**. Reuse rate
+matches the Apr-29 reference (56%).
+
+**Trailer-adapter inline-SHA gap — closed (commit `980a048`).**
+A separate diagnosis identified the remaining 4-pair gap from
+the original 92.9%. Wrote `probe_recall_gap.py` to compute the
+true nomic cosine between each of the 84 (orig, rev) commit
+pairs and bucket by `failure_mode`. The 35 recall failures
+cluster at median cosine 0.78 — just below the 0.80 gate
+threshold and dominated by 5 multi-target reverts. Three
+gate-parameter sweeps confirmed per_pair_precision was locked
+at 88.1% across `gate ∈ {0.80, 0.75, 0.70, 0.65}` and
+`topk ∈ {3, 10, 20}` — even with 17× the candidate pool and 4×
+the judge cost, the count of correctly identified pairs didn't
+move. The root cause was structural, not parametric: the kernel
+trailer adapter recognized `This reverts commit X.` and
+`Reverts: X (…)` but not the inline-SHA form
+
+    Revert 6916e461e793 ("net: phy: Introduce ethernet …")
+
+used by the `5c167270` revert series. Adding a third regex
+parses all 5 declared targets, 4 of which resolve in-corpus.
+
+Final V1 eval result: **78/84 = 92.9% per_pair_precision**,
+matching Apr-29 exactly. per_unique_precision 89.1% (slightly
+above Apr-29's 87.3%); edge_precision 68.1% (well above
+Apr-29's 32.4% — the substrate-era fixes throw fewer FP
+supersedes edges in the gate+judge tier).
+
+Substrate-migration full-loop validation **complete** —
+AGE substrate + hybrid embedder + judge-prefix removal +
+ENTITY_MERGE_TAU=0.72 + trailer-adapter inline-SHA support.
 
 **Operational notes.**
 

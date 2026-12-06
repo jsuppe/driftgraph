@@ -83,3 +83,6 @@ sdr-benchmark/experiments/v03/docker/.env
 # ─────────────────────────────────────────────────────────────────
 sdr-benchmark/pip_log.txt
 docs/WHITEPAPER_for_pdf.md
+
+# local claude-resume helper, not part of the project
+session.ps1

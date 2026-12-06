@@ -1,0 +1,1832 @@
+{
+  "generated_at": "2026-06-06",
+  "generator": "agent",
+  "n_drift": 84,
+  "n_control": 100,
+  "questions": [
+    {
+      "qid": "drift_0000",
+      "kind": "drift",
+      "question": "How does the at86rf230 driver currently obtain its reset GPIO line?",
+      "expected_state": "reverted",
+      "orig_sha": "622bd6ea90086beb98ac439edd7d57de73d1d6f9",
+      "rev_sha": "9f2ad955f98366003e887e32bdd4ea98ef2a04f4",
+      "orig_subject": "at86rf230: convert to gpio descriptors",
+      "rev_subject": "Revert \"at86rf230: convert to gpio descriptors\"",
+      "feature_summary": "at86rf230 gpio descriptor conversion"
+    },
+    {
+      "qid": "drift_0001",
+      "kind": "drift",
+      "question": "How does sh_eth currently determine whether the netdev is running when reading get_stats?",
+      "expected_state": "reverted",
+      "orig_sha": "ce1fdb065695f49ef6f126d35c1abbfe645d62d5",
+      "rev_sha": "cdeccd13a03fc6e97c090c12a27566d02dace6d9",
+      "orig_subject": "sh_eth: remove open coded netif_running()",
+      "rev_subject": "Revert \"sh_eth: remove open coded netif_running()\"",
+      "feature_summary": "sh_eth open-coded netif_running"
+    },
+    {
+      "qid": "drift_0002",
+      "kind": "drift",
+      "question": "How does drivers/net/ethernet/ti/netcp_core format the tx-pool-size error print for MAX_SKB_FRAGS today?",
+      "expected_state": "reverted",
+      "orig_sha": "c5b959eeb7f9e40673b97c08c71cbfff5f5923f2",
+      "rev_sha": "adef41b03b35839e5677aace628d02597f04a616",
+      "orig_subject": "net: netcp: MAX_SKB_FRAGS is now 'int'",
+      "rev_subject": "Revert \"net: netcp: MAX_SKB_FRAGS is now 'int'\"",
+      "feature_summary": "netcp MAX_SKB_FRAGS print format"
+    },
+    {
+      "qid": "drift_0003",
+      "kind": "drift",
+      "question": "How is the recovery argument handled in mlx5_load_one() in the current source tree?",
+      "expected_state": "reverted",
+      "orig_sha": "5977ac3910f1cbaf44dca48179118b25c206ac29",
+      "rev_sha": "21608a2cf38e9f743636b5f86507ffbca18ecee7",
+      "orig_subject": "net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function",
+      "rev_subject": "Revert \"net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function\"",
+      "feature_summary": "mlx5_load_one recovery arg"
+    },
+    {
+      "qid": "drift_0004",
+      "kind": "drift",
+      "question": "How does net/mlx5 currently handle initialization of the DPU management PF?",
+      "expected_state": "reverted",
+      "orig_sha": "fe998a3c77b9f989a30a2a01fb00d3729a6d53a4",
+      "rev_sha": "f52cc627b832e08a7bcf1b7e81e650ec308fe1d8",
+      "orig_subject": "net/mlx5: Enable management PF initialization",
+      "rev_subject": "Revert \"net/mlx5: Enable management PF initialization\"",
+      "feature_summary": "mlx5 management PF initialization"
+    },
+    {
+      "qid": "drift_0005",
+      "kind": "drift",
+      "question": "How does iwlwifi mvm currently handle FTM initiator association checks across MLO links?",
+      "expected_state": "reverted",
+      "orig_sha": "1bcbb1208e9a392fd850b7c8e0422d618d4ab565",
+      "rev_sha": "8b4580ab5612b34e2d05e60cb0efdc26e1bd6f39",
+      "orig_subject": "wifi: iwlwifi: mvm: FTM initiator MLO support",
+      "rev_subject": "Revert \"wifi: iwlwifi: mvm: FTM initiator MLO support\"",
+      "feature_summary": "iwlwifi mvm FTM initiator MLO"
+    },
+    {
+      "qid": "drift_0006",
+      "kind": "drift",
+      "question": "How does iwlwifi currently parse the response to the MCC update command?",
+      "expected_state": "reverted",
+      "orig_sha": "b70813e4a88f231f1dc76fedbbd24ce4961b9a85",
+      "rev_sha": "7d528eafc5290bed18551a22ff25ce8587b603e0",
+      "orig_subject": "wifi: iwlwifi: update response for mcc_update command",
+      "rev_subject": "Revert \"wifi: iwlwifi: update response for mcc_update command\"",
+      "feature_summary": "iwlwifi mcc_update response v8"
+    },
+    {
+      "qid": "drift_0007",
+      "kind": "drift",
+      "question": "How does the r8169 driver currently manage PCIe ASPM around NAPI polling?",
+      "expected_state": "reverted",
+      "orig_sha": "e1ed3e4d91112027b90c7ee61479141b3f948e6a",
+      "rev_sha": "e31a9fedc7d8d80722b19628e66fcb5a36981780",
+      "orig_subject": "r8169: disable ASPM during NAPI poll",
+      "rev_subject": "Revert \"r8169: disable ASPM during NAPI poll\"",
+      "feature_summary": "r8169 ASPM during NAPI"
+    },
+    {
+      "qid": "drift_0008",
+      "kind": "drift",
+      "question": "How does stmmac currently account for MAC internal ingress latency in PTP timestamps?",
+      "expected_state": "reverted",
+      "orig_sha": "20bf98c94146eb6fe62177817cb32f53e72dd2e8",
+      "rev_sha": "81b04a800d3c537d1d9ac1f0c2192011c4ebabb7",
+      "orig_subject": "net: stmmac: correct MAC propagation delay",
+      "rev_subject": "Revert \"net: stmmac: correct MAC propagation delay\"",
+      "feature_summary": "stmmac MAC propagation delay"
+    },
+    {
+      "qid": "drift_0009",
+      "kind": "drift",
+      "question": "How does the ice driver currently gate VF reset while iavf is still initializing?",
+      "expected_state": "reverted",
+      "orig_sha": "7255355a0636b4eff08d5e8139c77d98f151c4fc",
+      "rev_sha": "0ecff05e6c59dd82dbcb9706db911f7fd9f40fb8",
+      "orig_subject": "ice: Fix ice VF reset during iavf initialization",
+      "rev_subject": "Revert \"ice: Fix ice VF reset during iavf initialization\"",
+      "feature_summary": "ice VF reset during iavf init"
+    },
+    {
+      "qid": "drift_0010",
+      "kind": "drift",
+      "question": "How does am65-cpsw currently offload mqprio qdisc configuration with TX shapers?",
+      "expected_state": "reverted",
+      "orig_sha": "90bc21aaef4adaefceda2d385756138fc247c0c2",
+      "rev_sha": "42b118c9f97f5e0431b6a364a789c212bed96652",
+      "orig_subject": "net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode",
+      "rev_subject": "Revert \"net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode\"",
+      "feature_summary": "am65-cpsw mqprio channel offload"
+    },
+    {
+      "qid": "drift_0011",
+      "kind": "drift",
+      "question": "What is the state of the pds_core auxbus kernel-doc parameter naming?",
+      "expected_state": "reverted",
+      "orig_sha": "cb39c35783f26892bb1a72b1115c94fa2e77f4c5",
+      "rev_sha": "7eb6deb3f55678216a6a0e956846c04958093ea5",
+      "orig_subject": "pds_core: Fix some kernel-doc comments",
+      "rev_subject": "Revert \"pds_core: Fix some kernel-doc comments\"",
+      "feature_summary": "pds_core kernel-doc parameter naming"
+    },
+    {
+      "qid": "drift_0012",
+      "kind": "drift",
+      "question": "How does mac80211_hwsim currently handle the return value from nla_put_u32 in its netlink paths?",
+      "expected_state": "reverted",
+      "orig_sha": "b970ac68e0c46aec8049ba69e621a3e62353d2ce",
+      "rev_sha": "1b78dd34560e9962f8e917fe4adde6f2ab0eb89f",
+      "orig_subject": "wifi: mac80211_hwsim: check the return value of nla_put_u32",
+      "rev_subject": "Revert \"wifi: mac80211_hwsim: check the return value of nla_put_u32\"",
+      "feature_summary": "mac80211_hwsim nla_put_u32 return check"
+    },
+    {
+      "qid": "drift_0013",
+      "kind": "drift",
+      "question": "How does the team driver currently allocate the lockdep key for its nested locks?",
+      "expected_state": "reverted",
+      "orig_sha": "39285e124edbc752331e98ace37cc141a6a3747a",
+      "rev_sha": "6afcf0fb92701487421aa73c692855aa70fbc796",
+      "orig_subject": "net: team: do not use dynamic lockdep key",
+      "rev_subject": "Revert \"net: team: do not use dynamic lockdep key\"",
+      "feature_summary": "team driver dynamic lockdep key"
+    },
+    {
+      "qid": "drift_0014",
+      "kind": "drift",
+      "question": "How does bnxt_en currently handle QoS and TPID settings via ndo_set_vf_vlan for SR-IOV VLANs?",
+      "expected_state": "reverted",
+      "orig_sha": "e76d44fe722761f5480b908e38c5ce1a2c2cb6d6",
+      "rev_sha": "c27153682eac34e04f5346dd554ad74a78d84c0e",
+      "orig_subject": "bnxt_en: Support QOS and TPID settings for the SRIOV VLAN",
+      "rev_subject": "Revert \"bnxt_en: Support QOS and TPID settings for the SRIOV VLAN\"",
+      "feature_summary": "bnxt_en SRIOV VLAN QOS/TPID"
+    },
+    {
+      "qid": "drift_0015",
+      "kind": "drift",
+      "question": "How does mlx5e currently handle entering switchdev mode when the PF and devlink net namespaces diverge?",
+      "expected_state": "reverted",
+      "orig_sha": "662404b24a4c4d839839ed25e3097571f5938b9b",
+      "rev_sha": "8deeefb24786ea7950b37bde4516b286c877db00",
+      "orig_subject": "net/mlx5e: Block entering switchdev mode with ns inconsistency",
+      "rev_subject": "Revert \"net/mlx5: Block entering switchdev mode with ns inconsistency\"",
+      "feature_summary": "mlx5e switchdev mode ns block"
+    },
+    {
+      "qid": "drift_0016",
+      "kind": "drift",
+      "question": "How does ath11k currently decide whether to call ath11k_mac_fils_discovery() on BSS change?",
+      "expected_state": "reverted",
+      "orig_sha": "e149353e6562f3e3246f75dfc4cca6a0cc5b4efc",
+      "rev_sha": "f59065401602f06dc5c5364284f3be30d52002ae",
+      "orig_subject": "wifi: ath11k: call ath11k_mac_fils_discovery() without condition",
+      "rev_subject": "Revert \"wifi: ath11k: call ath11k_mac_fils_discovery() without condition\"",
+      "feature_summary": "ath11k FILS discovery condition"
+    },
+    {
+      "qid": "drift_0017",
+      "kind": "drift",
+      "question": "How does the mlx5 software-steering layer currently encode WQE data segments for short payloads?",
+      "expected_state": "reverted",
+      "orig_sha": "95c337cce0e11d06a715da73e6796ade9216637f",
+      "rev_sha": "df3aafe501853c92bc9e25b05dcb030fee072962",
+      "orig_subject": "net/mlx5: DR, Supporting inline WQE when possible",
+      "rev_subject": "Revert \"net/mlx5: DR, Supporting inline WQE when possible\"",
+      "feature_summary": "mlx5 DR inline WQE support"
+    },
+    {
+      "qid": "drift_0018",
+      "kind": "drift",
+      "question": "How does the r8169 driver currently handle the multicast filter on RTL8168H and RTL8107E chips?",
+      "expected_state": "reverted",
+      "orig_sha": "efa5f1311c4998e9e6317c52bc5ee93b3a0f36df",
+      "rev_sha": "6a26310273c323380da21eb23fcfd50e31140913",
+      "orig_subject": "net: r8169: Disable multicast filter for RTL8168H and RTL8107E",
+      "rev_subject": "Revert \"net: r8169: Disable multicast filter for RTL8168H and RTL8107E\"",
+      "feature_summary": "r8169 RTL8168H multicast filter"
+    },
+    {
+      "qid": "drift_0019",
+      "kind": "drift",
+      "question": "How does mlx5e currently set e->encap_header in mlx5e_tc_tun_update_header_ipv4/v6 around mlx5_packet_reformat_alloc failure?",
+      "expected_state": "reverted",
+      "orig_sha": "3a4aa3cb83563df942be49d145ee3b7ddf17d6bb",
+      "rev_sha": "66ca8d4deca09bce3fc7bcf8ea7997fa1a51c33c",
+      "orig_subject": "net/mlx5e: fix double free of encap_header in update funcs",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header in update funcs\"",
+      "feature_summary": "mlx5e encap_header update double-free"
+    },
+    {
+      "qid": "drift_0020",
+      "kind": "drift",
+      "question": "How does mlx5e currently set e->encap_header in mlx5e_tc_tun_create_header_ipv4/v6 around mlx5_packet_reformat_alloc failure?",
+      "expected_state": "reverted",
+      "orig_sha": "6f9b1a0731662648949a1c0587f6acb3b7f8acf1",
+      "rev_sha": "5d089684dc434a31e08d32f0530066d0025c52e4",
+      "orig_subject": "net/mlx5e: fix double free of encap_header",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header\"",
+      "feature_summary": "mlx5e encap_header create double-free"
+    },
+    {
+      "qid": "drift_0021",
+      "kind": "drift",
+      "question": "How does mlx5e currently guard against a freed TC rhashtable when walking it during IPsec rule restore?",
+      "expected_state": "reverted",
+      "orig_sha": "4e25b661f484df54b6751b65f9ea2434a3b67539",
+      "rev_sha": "b7bbd698c90591546d22093181e266785f08c18b",
+      "orig_subject": "net/mlx5e: Check the number of elements before walk TC rhashtable",
+      "rev_subject": "Revert \"net/mlx5e: Check the number of elements before walk TC rhashtable\"",
+      "feature_summary": "mlx5e TC rhashtable element check"
+    },
+    {
+      "qid": "drift_0022",
+      "kind": "drift",
+      "question": "How does ath12k currently derive the DP IRQ offset from the MSI configuration?",
+      "expected_state": "reverted",
+      "orig_sha": "1f1f7d548a00ebe50808cb1f580df9693e194a7c",
+      "rev_sha": "e75fda64f0fee2599e28b123594375ccd8991507",
+      "orig_subject": "wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ",
+      "rev_subject": "Revert \"wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ\"",
+      "feature_summary": "ath12k PCI DP IRQ offset"
+    },
+    {
+      "qid": "drift_0023",
+      "kind": "drift",
+      "question": "How does the MDIO bus core currently manage the device-node reference across registration and unregistration?",
+      "expected_state": "reverted",
+      "orig_sha": "cff9c565e65f3622e8dc1dcc21c1520a083dff35",
+      "rev_sha": "3e64db35bc37edbe9e37aaa987df92cde12ddb6c",
+      "orig_subject": "net: mdio: get/put device node during (un)registration",
+      "rev_subject": "Revert \"net: mdio: get/put device node during (un)registration\"",
+      "feature_summary": "MDIO device-node get/put"
+    },
+    {
+      "qid": "drift_0024",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently expose ethtool commands such as -i and -S?",
+      "expected_state": "reverted",
+      "orig_sha": "50648968b3e3c193b45eaca07840111c9d4fdb74",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add ethtool support",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf ethtool support"
+    },
+    {
+      "qid": "drift_0025",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently implement hardware Tx/Rx queue init and reset helpers?",
+      "expected_state": "reverted",
+      "orig_sha": "5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add hardware configuration APIs",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf HW config APIs"
+    },
+    {
+      "qid": "drift_0026",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently allocate and free Tx/Rx ring resources?",
+      "expected_state": "reverted",
+      "orig_sha": "6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx ring resource setup and cleanup",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf Tx/Rx ring setup"
+    },
+    {
+      "qid": "drift_0027",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently register MSI-X interrupts and process Tx/Rx traffic?",
+      "expected_state": "reverted",
+      "orig_sha": "77cef1e02104529f54c5b8b4126317eda3ff132d",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx processing and interrupt support",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf Tx/Rx interrupts"
+    },
+    {
+      "qid": "drift_0028",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently implement ndo ops such as set_mac_address and change_mtu?",
+      "expected_state": "reverted",
+      "orig_sha": "8f8d322bc47c1c5ecab1f2238b644e30f69cc475",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add support for ndo ops",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf ndo ops"
+    },
+    {
+      "qid": "drift_0029",
+      "kind": "drift",
+      "question": "How does the octeon_ep_vf driver currently implement VF-to-PF mailbox communication?",
+      "expected_state": "reverted",
+      "orig_sha": "db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add VF-PF mailbox communication.",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf VF-PF mailbox"
+    },
+    {
+      "qid": "drift_0030",
+      "kind": "drift",
+      "question": "How is the octeon_ep_vf driver framework and device initialization currently structured in drivers/net?",
+      "expected_state": "reverted",
+      "orig_sha": "ebdc193b2ce209bfc1ebec2f777cd7bac00b547c",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: Add driver framework and device initialization",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "feature_summary": "octeon_ep_vf driver framework"
+    },
+    {
+      "qid": "drift_0031",
+      "kind": "drift",
+      "question": "How does phylib currently represent the ethernet link topology when multiple PHYs sit on the same netdev?",
+      "expected_state": "reverted",
+      "orig_sha": "02018c544ef113e980a2349eba89003d6f399d22",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "feature_summary": "phy link topology representation"
+    },
+    {
+      "qid": "drift_0032",
+      "kind": "drift",
+      "question": "How does phylib currently track SFP-attached PHYs in a netdevice's namespace?",
+      "expected_state": "reverted",
+      "orig_sha": "034fcc210349b873ece7356905be5c6ca11eef2a",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "feature_summary": "phy SFP connect/disconnect helpers"
+    },
+    {
+      "qid": "drift_0033",
+      "kind": "drift",
+      "question": "How does the sfp upstream disconnect_phy callback currently receive the phy_device it is disconnecting?",
+      "expected_state": "reverted",
+      "orig_sha": "9c5625f559ad6fe9f6f733c11475bf470e637d34",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "feature_summary": "sfp disconnect_phy phy_device arg"
+    },
+    {
+      "qid": "drift_0034",
+      "kind": "drift",
+      "question": "How can drivers currently obtain the name of an SFP bus from the SFP layer?",
+      "expected_state": "reverted",
+      "orig_sha": "dedd702a35793ab462fce4c737eeba0badf9718e",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "feature_summary": "sfp bus name helper"
+    },
+    {
+      "qid": "drift_0035",
+      "kind": "drift",
+      "question": "How does stmmac currently configure interrupt mode INTM=1 for per-channel SPI IRQs?",
+      "expected_state": "reverted",
+      "orig_sha": "36af9f25ddfd311da82628f194c794786467cb12",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Use interrupt mode INTM=1 for per channel irq",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "feature_summary": "stmmac INTM=1 per-channel irq"
+    },
+    {
+      "qid": "drift_0036",
+      "kind": "drift",
+      "question": "How does stmmac currently structure its MSI interrupt service routine for non-MSI per-channel platforms?",
+      "expected_state": "reverted",
+      "orig_sha": "477bd4beb93bf9ace9bda71f1437b191befa9cf4",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Make MSI interrupt routine generic",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "feature_summary": "stmmac generic MSI ISR"
+    },
+    {
+      "qid": "drift_0037",
+      "kind": "drift",
+      "question": "How does stmmac currently register per-TX/RX-channel interrupts via shared peripheral interrupts?",
+      "expected_state": "reverted",
+      "orig_sha": "9072e03d32088137a435ddf3aa95fd6e038d69d8",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Add support for TX/RX channel interrupt",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "feature_summary": "stmmac TX/RX channel interrupt"
+    },
+    {
+      "qid": "drift_0038",
+      "kind": "drift",
+      "question": "How does mlx5 currently implement the management PF ethernet profile and its module resources?",
+      "expected_state": "reverted",
+      "orig_sha": "22c4640698a1d47606b5a4264a584e8046641784",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Implement management PF Ethernet profile",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 management PF eth profile"
+    },
+    {
+      "qid": "drift_0039",
+      "kind": "drift",
+      "question": "How is the mlx5 Socket-Direct (SD) library exposed in the current source tree?",
+      "expected_state": "reverted",
+      "orig_sha": "4a04a31f49320d078b8078e1da4b0e2faca5dfa3",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Introduce SD lib",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 SD lib introduction"
+    },
+    {
+      "qid": "drift_0040",
+      "kind": "drift",
+      "question": "How does mlx5 currently steer RX and TX traffic between the SD primary and secondary devices?",
+      "expected_state": "reverted",
+      "orig_sha": "605fcce33b2d1beb0139b6e5913fa0b2062116b2",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement steering for primary and secondaries",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 SD primary/secondary steering"
+    },
+    {
+      "qid": "drift_0041",
+      "kind": "drift",
+      "question": "How does mlx5 currently query the MPIR register to instantiate a Socket-Direct struct?",
+      "expected_state": "reverted",
+      "orig_sha": "63b9ce944c0e26c44c42cdd5095c2e9851c1a8ff",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement basic query and instantiation",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 SD basic query/instantiation"
+    },
+    {
+      "qid": "drift_0042",
+      "kind": "drift",
+      "question": "How does mlx5e currently handle TLS device offload on a combined Socket-Direct netdev?",
+      "expected_state": "reverted",
+      "orig_sha": "83a59ce0057b7753d7fbece194b89622c663b2a6",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Block TLS device offload on combined SD netdev",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e block TLS offload on SD"
+    },
+    {
+      "qid": "drift_0043",
+      "kind": "drift",
+      "question": "How does mlx5 currently elect a primary device for a Socket-Direct group via devcom?",
+      "expected_state": "reverted",
+      "orig_sha": "a45af9a96740873db9a4b5bb493ce2ad81ccb4d5",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement devcom communication and primary election",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 SD devcom primary election"
+    },
+    {
+      "qid": "drift_0044",
+      "kind": "drift",
+      "question": "How does mlx5e currently choose the number of lag ports when creating TISes?",
+      "expected_state": "reverted",
+      "orig_sha": "a7e7b40c4bc115dbf2a2bb453d7bbb2e0ea99703",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Use the correct lag ports number when creating TISes",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e correct lag ports for TIS"
+    },
+    {
+      "qid": "drift_0045",
+      "kind": "drift",
+      "question": "How does mlx5e currently create EN core HW resources for secondary Socket-Direct devices?",
+      "expected_state": "reverted",
+      "orig_sha": "c4fb94aa822d6c9d05fc3c5aee35c7e339061dc1",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Create EN core HW resources for all secondary devices",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e EN resources for SD secondaries"
+    },
+    {
+      "qid": "drift_0046",
+      "kind": "drift",
+      "question": "How does mlx5e currently support cross-vhca RSS to steer traffic from one device to another's RQs?",
+      "expected_state": "reverted",
+      "orig_sha": "c73a3ab8fa6e93a783bd563938d7cf00d62d5d34",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Support cross-vhca RSS",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e cross-vhca RSS"
+    },
+    {
+      "qid": "drift_0047",
+      "kind": "drift",
+      "question": "Does mlx5 currently emit informative kernel-log prints when an SD group transitions ready state?",
+      "expected_state": "reverted",
+      "orig_sha": "c82d360325112ccc512fc11a3b68cdcdf04a1478",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Add informative prints in kernel log",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 SD informative prints"
+    },
+    {
+      "qid": "drift_0048",
+      "kind": "drift",
+      "question": "How is the Socket-Direct feature gated on or off inside the mlx5 core device today?",
+      "expected_state": "reverted",
+      "orig_sha": "c88c49ac9c18fb7c3fa431126de1d8f8f555e912",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Enable SD feature",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 enable SD feature"
+    },
+    {
+      "qid": "drift_0049",
+      "kind": "drift",
+      "question": "How does mlx5e currently aggregate per-mdev queue counter instances for user-visible counts?",
+      "expected_state": "reverted",
+      "orig_sha": "d72baceb92539a178d2610b0e9ceb75706a75b55",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Support per-mdev queue counter",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e per-mdev queue counter"
+    },
+    {
+      "qid": "drift_0050",
+      "kind": "drift",
+      "question": "How does mlx5 currently query the sd_group field after its move from MPIR to the vport context?",
+      "expected_state": "reverted",
+      "orig_sha": "e04984a37398b3f4f5a79c993b94c6b1224184cc",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Fix query of sd_group field",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5 sd_group query fix"
+    },
+    {
+      "qid": "drift_0051",
+      "kind": "drift",
+      "question": "How does mlx5e currently create a single netdev for the devices in a Socket-Direct group?",
+      "expected_state": "reverted",
+      "orig_sha": "e2578b4f983cfcd47837bbe3bcdbf5920e50b2ad",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Create single netdev per SD group",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e single SD-group netdev"
+    },
+    {
+      "qid": "drift_0052",
+      "kind": "drift",
+      "question": "How does mlx5e currently distribute channels among Socket-Direct member devices?",
+      "expected_state": "reverted",
+      "orig_sha": "e4f9686bdee7b4dd89e0ed63cd03606e4bda4ced",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Let channels be SD-aware",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "feature_summary": "mlx5e SD-aware channels"
+    },
+    {
+      "qid": "drift_0053",
+      "kind": "drift",
+      "question": "How does macsec currently expand the skb head/tail in its encrypt path?",
+      "expected_state": "reverted",
+      "orig_sha": "b34ab3527b9622ca4910df24ff5beed5aa66c6b5",
+      "rev_sha": "3222bc997a24821ea4f96d1a9108dafeadc00cfb",
+      "orig_subject": "net: macsec: use skb_ensure_writable_head_tail to expand the skb",
+      "rev_subject": "Revert \"net: macsec: use skb_ensure_writable_head_tail to expand the skb\"",
+      "feature_summary": "macsec skb_ensure_writable_head_tail use"
+    },
+    {
+      "qid": "drift_0054",
+      "kind": "drift",
+      "question": "Is Qualcomm QDF24xx ethernet hardware support still present in drivers/net/ethernet/qualcomm?",
+      "expected_state": "reverted",
+      "orig_sha": "a2a7f98aeeec48118fac73c22bd54f8889815e16",
+      "rev_sha": "16c595a53c5f37c2345f4b4b82f7eb927c2dda5e",
+      "orig_subject": "net: ethernet: qualcomm: Remove QDF24xx support",
+      "rev_subject": "Revert \"net: ethernet: qualcomm: Remove QDF24xx support\"",
+      "feature_summary": "qualcomm QDF24xx ethernet support"
+    },
+    {
+      "qid": "drift_0055",
+      "kind": "drift",
+      "question": "How does bcmgenet currently ensure MDIO bus clocks are enabled during MDIO unregistration?",
+      "expected_state": "reverted",
+      "orig_sha": "1b5ea7ffb7a3bdfffb4b7f40ce0d20a3372ee405",
+      "rev_sha": "ba0b78371c46b2104197ff2c244f13f011ddfa80",
+      "orig_subject": "net: bcmgenet: Ensure MDIO unregistration has clocks enabled",
+      "rev_subject": "Revert \"net: bcmgenet: Ensure MDIO unregistration has clocks enabled\"",
+      "feature_summary": "bcmgenet MDIO unregister clocks"
+    },
+    {
+      "qid": "drift_0056",
+      "kind": "drift",
+      "question": "How does the mt7530 DSA driver currently handle port LEDs around the switch reset to avoid XTAL strapping issues?",
+      "expected_state": "reverted",
+      "orig_sha": "2920dd92b980c73d15c1a187b4cb7820521cf9fa",
+      "rev_sha": "f490c492e946d8ffbe65ad4efc66de3c5ede30a4",
+      "orig_subject": "net: dsa: mt7530: disable LEDs before reset",
+      "rev_subject": "net: dsa: mt7530: prevent possible incorrect XTAL frequency selection",
+      "feature_summary": "mt7530 LEDs before reset"
+    },
+    {
+      "qid": "drift_0057",
+      "kind": "drift",
+      "question": "How does the tg3 suspend path currently handle errors returned from tg3_power_down_prepare?",
+      "expected_state": "reverted",
+      "orig_sha": "9ab4ad295622a3481818856762471c1f8c830e18",
+      "rev_sha": "72076fc9fe60b9143cd971fd8737718719bc512e",
+      "orig_subject": "tg3: Remove residual error handling in tg3_suspend",
+      "rev_subject": "Revert \"tg3: Remove residual error handling in tg3_suspend\"",
+      "feature_summary": "tg3 suspend error handling"
+    },
+    {
+      "qid": "drift_0058",
+      "kind": "drift",
+      "question": "How does rtl8xxxu currently advertise and handle management frame protection (MFP/802.11w)?",
+      "expected_state": "reverted",
+      "orig_sha": "77f5924fc41c243e907c80ce2576902d3a9cb336",
+      "rev_sha": "55e2843dd33a55f448579f1ab69aabe6f7077b04",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "feature_summary": "rtl8xxxu MFP support"
+    },
+    {
+      "qid": "drift_0059",
+      "kind": "drift",
+      "question": "How does rtl8xxxu currently decide whether an incoming robust management frame was hardware-decrypted?",
+      "expected_state": "reverted",
+      "orig_sha": "77f5924fc41c243e907c80ce2576902d3a9cb336",
+      "rev_sha": "55e2843dd33a55f448579f1ab69aabe6f7077b04",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "feature_summary": "rtl8xxxu MFP RX decryption flag"
+    },
+    {
+      "qid": "drift_0060",
+      "kind": "drift",
+      "question": "How does the txgbe driver currently name the i2c device so it matches the registered clkdev?",
+      "expected_state": "reverted",
+      "orig_sha": "c644920ce9220d83e070f575a4df711741c07f07",
+      "rev_sha": "8d6bf83f6740ba52a59e25dad360e1e87ef47666",
+      "orig_subject": "net: txgbe: fix i2c dev name cannot match clkdev",
+      "rev_subject": "Revert \"net: txgbe: fix i2c dev name cannot match clkdev\"",
+      "feature_summary": "txgbe i2c dev name matching"
+    },
+    {
+      "qid": "drift_0061",
+      "kind": "drift",
+      "question": "How does the txgbe driver currently keep the registered clk name within MAX_DEV_ID limits?",
+      "expected_state": "reverted",
+      "orig_sha": "e30cef001da259e8df354b813015d0e5acc08740",
+      "rev_sha": "edd2d250fb3bb5d70419ae82c1f9dbb9684dffd3",
+      "orig_subject": "net: txgbe: fix clk_name exceed MAX_DEV_ID limits",
+      "rev_subject": "Revert \"net: txgbe: fix clk_name exceed MAX_DEV_ID limits\"",
+      "feature_summary": "txgbe clk_name MAX_DEV_ID"
+    },
+    {
+      "qid": "drift_0062",
+      "kind": "drift",
+      "question": "How does the skb layer currently mirror its frag ref and unref helpers for page-pool pages?",
+      "expected_state": "reverted",
+      "orig_sha": "a580ea994fd37f4105028f5a85c38ff6508a2b25",
+      "rev_sha": "173e7622ccb3f46834bd4176ed363f435e142942",
+      "orig_subject": "net: mirror skb frag ref/unref helpers",
+      "rev_subject": "Revert \"net: mirror skb frag ref/unref helpers\"",
+      "feature_summary": "skb frag ref/unref mirror helpers"
+    },
+    {
+      "qid": "drift_0063",
+      "kind": "drift",
+      "question": "How does the sfp upstream disconnect_phy operation currently receive the phy_device being detached?",
+      "expected_state": "reverted",
+      "orig_sha": "0ec5ed6c130e3906ba4ec82d740444a21504fbbf",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "feature_summary": "sfp disconnect_phy phy_device pass"
+    },
+    {
+      "qid": "drift_0064",
+      "kind": "drift",
+      "question": "How does phylib currently represent and number multiple PHYs on a single netdev's link topology?",
+      "expected_state": "reverted",
+      "orig_sha": "6916e461e7933d3d003441291c543938f2ccb371",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "feature_summary": "phy ethernet link topology rep"
+    },
+    {
+      "qid": "drift_0065",
+      "kind": "drift",
+      "question": "How does phylib currently track SFP-module PHYs in the upstream netdev's namespace?",
+      "expected_state": "reverted",
+      "orig_sha": "e75e4e074c4475a3a6145593ecf2dcaf3995fa50",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "feature_summary": "phy SFP connect/disconnect tracking"
+    },
+    {
+      "qid": "drift_0066",
+      "kind": "drift",
+      "question": "How can a driver currently retrieve the SFP bus name from the SFP layer?",
+      "expected_state": "reverted",
+      "orig_sha": "fdd353965b52de7580795824de7010a73ff98f30",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "feature_summary": "sfp bus name retrieval helper"
+    },
+    {
+      "qid": "drift_0067",
+      "kind": "drift",
+      "question": "How does the wilc1000 driver currently protect its vif/sta list traversals?",
+      "expected_state": "reverted",
+      "orig_sha": "f236464f1db7bea80075e6e31ac70dc6eb80547f",
+      "rev_sha": "ebfb5e8fc8b45040b979f4bf0012a01d0abac8d4",
+      "orig_subject": "wifi: wilc1000: convert list management to RCU",
+      "rev_subject": "Revert \"wifi: wilc1000: convert list management to RCU\"",
+      "feature_summary": "wilc1000 RCU list management"
+    },
+    {
+      "qid": "drift_0068",
+      "kind": "drift",
+      "question": "How does wilc1000 currently allocate memory inside its SRCU read-side critical sections?",
+      "expected_state": "reverted",
+      "orig_sha": "35aee01ff43d7eb6c2caa0b94e7cc6c45baeeab7",
+      "rev_sha": "3596717a6fbd54c64e97e085a9f77ed511ff59f9",
+      "orig_subject": "wifi: wilc1000: set atomic flag on kmemdup in srcu critical section",
+      "rev_subject": "Revert \"wifi: wilc1000: set atomic flag on kmemdup in srcu critical section\"",
+      "feature_summary": "wilc1000 atomic kmemdup in srcu"
+    },
+    {
+      "qid": "drift_0069",
+      "kind": "drift",
+      "question": "How does octeontx2 currently avoid linking the same object files into multiple modules?",
+      "expected_state": "reverted",
+      "orig_sha": "727c94c9539aa8865cdbf6a783da6a6585f1fec2",
+      "rev_sha": "a6ba5125f10bd7307e775e585ad21a8f7eda1b59",
+      "orig_subject": "ethernet: octeontx2: avoid linking objects into multiple modules",
+      "rev_subject": "Revert \"ethernet: octeontx2: avoid linking objects into multiple modules\"",
+      "feature_summary": "octeontx2 module link dedup"
+    },
+    {
+      "qid": "drift_0070",
+      "kind": "drift",
+      "question": "How does igc currently log error paths that previously used an uninitialized netdev pointer?",
+      "expected_state": "reverted",
+      "orig_sha": "86167183a17e03ec77198897975e9fdfbd53cb0b",
+      "rev_sha": "8eef5c3cea65f248c99cd9dcb3f84c6509b78162",
+      "orig_subject": "igc: fix a log entry using uninitialized netdev",
+      "rev_subject": "Revert \"igc: fix a log entry using uninitialized netdev\"",
+      "feature_summary": "igc uninitialized netdev log"
+    },
+    {
+      "qid": "drift_0071",
+      "kind": "drift",
+      "question": "How does mvpp2 currently choose its size/length integer types and bound computations?",
+      "expected_state": "reverted",
+      "orig_sha": "f7023b3d697c6a7dfe2d9c70e0d8c2c580ccbd76",
+      "rev_sha": "ba7a0f4436ac73850a4110acf04d65f6e8a67d82",
+      "orig_subject": "net: mvpp2: Improve data types and use min()",
+      "rev_subject": "Revert \"net: mvpp2: Improve data types and use min()\"",
+      "feature_summary": "mvpp2 data types and min()"
+    },
+    {
+      "qid": "drift_0072",
+      "kind": "drift",
+      "question": "How does ath9k currently register its IRQ handler with respect to device-managed resources?",
+      "expected_state": "reverted",
+      "orig_sha": "92da4ce847bc5d942ddfdb102dba92f4e2797a59",
+      "rev_sha": "89fbe672bd0e5e5c39600fcc7a3bca0b8a212d23",
+      "orig_subject": "wifi: ath9k: use devm for request_irq()",
+      "rev_subject": "Revert \"wifi: ath9k: use devm for request_irq()\"",
+      "feature_summary": "ath9k devm request_irq"
+    },
+    {
+      "qid": "drift_0073",
+      "kind": "drift",
+      "question": "How does ath11k currently restore the regulatory country code when the device resumes?",
+      "expected_state": "reverted",
+      "orig_sha": "7f0343b7b8710436c1e6355c71782d32ada47e0c",
+      "rev_sha": "d3e154d7776ba57ab679fb816fb87b627fba21c9",
+      "orig_subject": "wifi: ath11k: restore country code during resume",
+      "rev_subject": "Revert \"wifi: ath11k: restore country code during resume\"",
+      "feature_summary": "ath11k country code on resume"
+    },
+    {
+      "qid": "drift_0074",
+      "kind": "drift",
+      "question": "How does ath11k currently support system suspend and hibernation?",
+      "expected_state": "reverted",
+      "orig_sha": "166a490f59ac10340ee5330e51c15188ce2a7f8f",
+      "rev_sha": "2f833e8948d6c88a3a257d4e426c9897b4907d5a",
+      "orig_subject": "wifi: ath11k: support hibernation",
+      "rev_subject": "Revert \"wifi: ath11k: support hibernation\"",
+      "feature_summary": "ath11k hibernation support"
+    },
+    {
+      "qid": "drift_0075",
+      "kind": "drift",
+      "question": "How does the alacritech slicoss driver currently report probe errors?",
+      "expected_state": "reverted",
+      "orig_sha": "bf4d87f884fe8a4b6b61fe4d0e05f293d08df61c",
+      "rev_sha": "9748229c90dc4974f56874a2a19e040cc86de67e",
+      "orig_subject": "net: alacritech: Switch to use dev_err_probe()",
+      "rev_subject": "net: alacritech: Partially revert \"net: alacritech: Switch to use dev_err_probe()\"",
+      "feature_summary": "alacritech dev_err_probe use"
+    },
+    {
+      "qid": "drift_0076",
+      "kind": "drift",
+      "question": "How does virtio_net currently handle the premapped failover fallback path on the RX side?",
+      "expected_state": "reverted",
+      "orig_sha": "defd28aa5acb0fd7c15adc6bc40a8ac277d04dea",
+      "rev_sha": "dc4547fbba874718af76e5c28c815fcef5c13c6c",
+      "orig_subject": "virtio_net: rx remove premapped failover code",
+      "rev_subject": "Revert \"virtio_net: rx remove premapped failover code\"",
+      "feature_summary": "virtio_net premapped failover removal"
+    },
+    {
+      "qid": "drift_0077",
+      "kind": "drift",
+      "question": "How does virtio_net currently perform the unmap check in big-packet mode?",
+      "expected_state": "reverted",
+      "orig_sha": "a377ae542d8d0a20a3173da3bbba72e045bea7a9",
+      "rev_sha": "38eef112a8e547b8c207b2a521ad4b077d792100",
+      "orig_subject": "virtio_net: big mode skip the unmap check",
+      "rev_subject": "Revert \"virtio_net: big mode skip the unmap check\"",
+      "feature_summary": "virtio_net big mode unmap check"
+    },
+    {
+      "qid": "drift_0078",
+      "kind": "drift",
+      "question": "How does the vrf driver currently bracket its RCU critical sections (bh vs not)?",
+      "expected_state": "reverted",
+      "orig_sha": "504fc6f4f7f681d2a03aa5f68aad549d90eab853",
+      "rev_sha": "b04c4d9eb4f25b950b33218e33b04c94e7445e51",
+      "orig_subject": "vrf: Remove unnecessary RCU-bh critical section",
+      "rev_subject": "vrf: revert \"vrf: Remove unnecessary RCU-bh critical section\"",
+      "feature_summary": "vrf RCU-bh critical section"
+    },
+    {
+      "qid": "drift_0079",
+      "kind": "drift",
+      "question": "How does stmmac currently decide whether to set PP_FLAG_DMA_SYNC_DEV on its page_pool?",
+      "expected_state": "reverted",
+      "orig_sha": "b514c47ebf41a6536551ed28a05758036e6eca7c",
+      "rev_sha": "5546da79e6cc5bb3324bf25688ed05498fd3f86d",
+      "orig_subject": "net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled",
+      "rev_subject": "Revert \"net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled\"",
+      "feature_summary": "stmmac PP_FLAG_DMA_SYNC_DEV gating"
+    },
+    {
+      "qid": "drift_0080",
+      "kind": "drift",
+      "question": "How does iwlwifi currently structure its firmware start retry behavior?",
+      "expected_state": "reverted",
+      "orig_sha": "dfdfe4be183b27b278d78225d48b98b3c1ca6285",
+      "rev_sha": "bfc0ed73e095cc3858d35731f191fa6e3d813262",
+      "orig_subject": "wifi: iwlwifi: remove retry loops in start",
+      "rev_subject": "Revert \"wifi: iwlwifi: remove retry loops in start\"",
+      "feature_summary": "iwlwifi remove start retry loops"
+    },
+    {
+      "qid": "drift_0081",
+      "kind": "drift",
+      "question": "How does igb currently handle threaded IRQ usage for igb_msix_other?",
+      "expected_state": "reverted",
+      "orig_sha": "338c4d3902feb5be49bfda530a72c7ab860e2c9f",
+      "rev_sha": "50d325bb05cef24a2105e40e7cace5e2b237236d",
+      "orig_subject": "igb: Disable threaded IRQ for igb_msix_other",
+      "rev_subject": "Revert \"igb: Disable threaded IRQ for igb_msix_other\"",
+      "feature_summary": "igb threaded IRQ for msix_other"
+    },
+    {
+      "qid": "drift_0082",
+      "kind": "drift",
+      "question": "How does iwlegacy currently treat received frames that have a bad FCS?",
+      "expected_state": "reverted",
+      "orig_sha": "02b682d54598f61cbb7dbb14d98ec1801112b878",
+      "rev_sha": "11597043d74809daf5d14256b96d6781749b3f82",
+      "orig_subject": "wifi: iwlegacy: do not skip frames with bad FCS",
+      "rev_subject": "Revert \"wifi: iwlegacy: do not skip frames with bad FCS\"",
+      "feature_summary": "iwlegacy bad FCS frame handling"
+    },
+    {
+      "qid": "drift_0083",
+      "kind": "drift",
+      "question": "How does net/ethtool currently work around the -Wflex-array-member-not-at-end compiler warnings?",
+      "expected_state": "reverted",
+      "orig_sha": "3bd9b9abdf1563a22041b7255baea6d449902f1a",
+      "rev_sha": "1cfb5e57886aa69a992ff0ebd32e4651eb0fc995",
+      "orig_subject": "net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings",
+      "rev_subject": "Revert \"net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings\"",
+      "feature_summary": "ethtool flex-array-member warnings"
+    },
+    {
+      "qid": "ctrl_0000",
+      "kind": "control",
+      "question": "How does virtchnl currently declare and size its trailing variable-length structure members?",
+      "expected_state": "implemented",
+      "sha": "5e7f59fa07f86f554c301c7a383bba54d5ef9819",
+      "subject": "virtchnl: fix fake 1-elem arrays in structures allocated as `nents + 1`",
+      "feature_summary": "virtchnl flex-array trailing members"
+    },
+    {
+      "qid": "ctrl_0001",
+      "kind": "control",
+      "question": "How does the bnx2x driver currently enable PCIe Advanced Error Reporting?",
+      "expected_state": "implemented",
+      "sha": "2fba753cc9b57d82800db0997b9271898323c57e",
+      "subject": "bnx2x: Drop redundant pci_enable_pcie_error_reporting()",
+      "feature_summary": "bnx2x AER enablement"
+    },
+    {
+      "qid": "ctrl_0002",
+      "kind": "control",
+      "question": "How does the nfp driver currently read and parse supported link modes from firmware?",
+      "expected_state": "implemented",
+      "sha": "a731a43e8669a0b430c79a3e38890c27a5847a76",
+      "subject": "nfp: improve link modes reading process",
+      "feature_summary": "nfp link modes reading"
+    },
+    {
+      "qid": "ctrl_0003",
+      "kind": "control",
+      "question": "How does the sfc ef100 driver currently expose devlink port support?",
+      "expected_state": "implemented",
+      "sha": "25414b2a64ae7ea8742933bd7b1d056e069b15a7",
+      "subject": "sfc: add devlink port support for ef100",
+      "feature_summary": "sfc ef100 devlink port"
+    },
+    {
+      "qid": "ctrl_0004",
+      "kind": "control",
+      "question": "How does the ksz8 DSA driver currently implement FDB dumping?",
+      "expected_state": "implemented",
+      "sha": "0499bb09f412fe32ec19659bf10cc5d40e8ff6cb",
+      "subject": "net: dsa: microchip: ksz8: Refactor ksz8_fdb_dump()",
+      "feature_summary": "ksz8 fdb_dump refactor"
+    },
+    {
+      "qid": "ctrl_0005",
+      "kind": "control",
+      "question": "How does the ftgmac100 driver currently configure its PHY interface mode for NC-SI operation?",
+      "expected_state": "implemented",
+      "sha": "906c68657850796023a8b183d1ca681ebbd6ef98",
+      "subject": "net: ftgmac100: correct the phy interface of NC-SI mode",
+      "feature_summary": "ftgmac100 NC-SI phy interface"
+    },
+    {
+      "qid": "ctrl_0006",
+      "kind": "control",
+      "question": "How does the mlxsw pci layer currently associate a CQ pointer with each RDQ structure?",
+      "expected_state": "implemented",
+      "sha": "7555b7f3385fb0cf5416cf38b4f7bd2bc1312f23",
+      "subject": "mlxsw: pci: Store CQ pointer as part of RDQ structure",
+      "feature_summary": "mlxsw pci CQ pointer in RDQ"
+    },
+    {
+      "qid": "ctrl_0007",
+      "kind": "control",
+      "question": "What wireless driver changes were brought into mainline by the wireless-2023-08-03 pull?",
+      "expected_state": "implemented",
+      "sha": "0d48a84b31f5beaded651a115f102c1d2e19a3a9",
+      "subject": "Merge tag 'wireless-2023-08-03' of git://git.kernel.org/pub/scm/linux/kernel/git/wireless/wireless",
+      "feature_summary": "wireless-2023-08-03 merge"
+    },
+    {
+      "qid": "ctrl_0008",
+      "kind": "control",
+      "question": "How does rtw89 currently notify firmware of MCC channel info for 8852C RFK?",
+      "expected_state": "implemented",
+      "sha": "74b45618f5342ce519ec39659b217a22570420dd",
+      "subject": "wifi: rtw89: 52c: rfk: refine MCC channel info notification",
+      "feature_summary": "rtw89 8852c MCC channel notification"
+    },
+    {
+      "qid": "ctrl_0009",
+      "kind": "control",
+      "question": "How does the rtlwifi rtl8192de driver currently handle WPA3-SAE association speed issues?",
+      "expected_state": "implemented",
+      "sha": "a7c0f48410f546772ac94a0f7b7291a15c4fc173",
+      "subject": "wifi: rtlwifi: rtl8192de: Fix low speed with WPA3-SAE",
+      "feature_summary": "rtl8192de WPA3-SAE low speed fix"
+    },
+    {
+      "qid": "ctrl_0010",
+      "kind": "control",
+      "question": "How does mlx5e TC currently offload rewrite-and-mirror to combined internal and external destinations?",
+      "expected_state": "implemented",
+      "sha": "b11bde56246ee85a67364efa0e181b479543dfef",
+      "subject": "net/mlx5e: TC, Offload rewrite and mirror to both internal and external dests",
+      "feature_summary": "mlx5e TC rewrite+mirror split"
+    },
+    {
+      "qid": "ctrl_0011",
+      "kind": "control",
+      "question": "How does rtw89 currently choose the PPDU max-user value per chip?",
+      "expected_state": "implemented",
+      "sha": "76d45f48e4fcf060675970829c7fde21e6e8a2f3",
+      "subject": "wifi: rtw89: configure PPDU max user by chip",
+      "feature_summary": "rtw89 per-chip PPDU max user"
+    },
+    {
+      "qid": "ctrl_0012",
+      "kind": "control",
+      "question": "How does mlx5 currently verify with firmware that a sync reset completed successfully?",
+      "expected_state": "implemented",
+      "sha": "a9f168e4c6e1f623dcf2640b9d76a4f61b9731e5",
+      "subject": "net/mlx5: Check with FW that sync reset completed successfully",
+      "feature_summary": "mlx5 sync reset completion check"
+    },
+    {
+      "qid": "ctrl_0013",
+      "kind": "control",
+      "question": "What PTM short interval does the igc driver currently use?",
+      "expected_state": "implemented",
+      "sha": "6b8aa753a9f93c835abc140e5e33db136322d428",
+      "subject": "igc: Decrease PTM short interval from 10 us to 1 us",
+      "feature_summary": "igc PTM short interval"
+    },
+    {
+      "qid": "ctrl_0014",
+      "kind": "control",
+      "question": "How does pds_core currently allocate its zero-initialized arrays?",
+      "expected_state": "implemented",
+      "sha": "906a76cc764541bdb7f602a01e3b4cdd93dea96a",
+      "subject": "pds_core: use vmalloc_array and vcalloc",
+      "feature_summary": "pds_core vmalloc_array/vcalloc"
+    },
+    {
+      "qid": "ctrl_0015",
+      "kind": "control",
+      "question": "How do wifi drivers currently gate themselves on HAS_IOPORT in Kconfig?",
+      "expected_state": "implemented",
+      "sha": "040a22191879ad77fd904b3aaf10d3aa16adb068",
+      "subject": "wifi: add HAS_IOPORT dependencies",
+      "feature_summary": "wifi HAS_IOPORT Kconfig dep"
+    },
+    {
+      "qid": "ctrl_0016",
+      "kind": "control",
+      "question": "How does the bnxt driver currently expose per-queue statistics?",
+      "expected_state": "implemented",
+      "sha": "af7b3b4adda592cb49e202f3617454d5dda4c5b5",
+      "subject": "eth: bnxt: support per-queue statistics",
+      "feature_summary": "bnxt per-queue statistics"
+    },
+    {
+      "qid": "ctrl_0017",
+      "kind": "control",
+      "question": "How does mlxsw spectrum_router currently pass the router pointer to mlxsw_sp_router_schedule_work?",
+      "expected_state": "implemented",
+      "sha": "48dde35ea157b4b17bcccb8cd6fed3dfd9627a7a",
+      "subject": "mlxsw: spectrum_router: Pass router to mlxsw_sp_router_schedule_work() directly",
+      "feature_summary": "mlxsw spectrum_router schedule_work arg"
+    },
+    {
+      "qid": "ctrl_0018",
+      "kind": "control",
+      "question": "How does the octeon_ep driver currently support OCTEON CN98 devices?",
+      "expected_state": "implemented",
+      "sha": "068b2b649fc1fa340b53114350457d40b31aeedb",
+      "subject": "octeon_ep: support OCTEON CN98 devices",
+      "feature_summary": "octeon_ep CN98 support"
+    },
+    {
+      "qid": "ctrl_0019",
+      "kind": "control",
+      "question": "How does the oa_tc6 ethernet driver currently implement software reset?",
+      "expected_state": "implemented",
+      "sha": "1f9c4eed9c115960b485fca42ad49c1a713dd099",
+      "subject": "net: ethernet: oa_tc6: implement software reset",
+      "feature_summary": "oa_tc6 software reset"
+    },
+    {
+      "qid": "ctrl_0020",
+      "kind": "control",
+      "question": "How does mlx5 LAG currently support bonding over multi-host NICs?",
+      "expected_state": "implemented",
+      "sha": "60d01cc468fdb0fbd6b878d66ef86f7e946b0669",
+      "subject": "net/mlx5: LAG, Support LAG over Multi-Host NICs",
+      "feature_summary": "mlx5 LAG multi-host NICs"
+    },
+    {
+      "qid": "ctrl_0021",
+      "kind": "control",
+      "question": "How does the e1000e driver currently express EEE advertisements via linkmode helpers?",
+      "expected_state": "implemented",
+      "sha": "02de1741eaf1ad0f242dbe7682a1e0d7595481c0",
+      "subject": "net: intel: e1000e: Use linkmode helpers for EEE",
+      "feature_summary": "e1000e linkmode EEE helpers"
+    },
+    {
+      "qid": "ctrl_0022",
+      "kind": "control",
+      "question": "What net changes were merged in the net-6.9-rc2 networking pull?",
+      "expected_state": "implemented",
+      "sha": "50108c352db70405b3d71d8099d0b3adc3b3352c",
+      "subject": "Merge tag 'net-6.9-rc2' of git://git.kernel.org/pub/scm/linux/kernel/git/netdev/net",
+      "feature_summary": "net-6.9-rc2 merge"
+    },
+    {
+      "qid": "ctrl_0023",
+      "kind": "control",
+      "question": "How does the ipa driver currently structure its ipa_reg representation toward generalization?",
+      "expected_state": "implemented",
+      "sha": "81772e444dbe89ca76d947f6d1e870d00b29c521",
+      "subject": "net: ipa: start generalizing \"ipa_reg\"",
+      "feature_summary": "ipa_reg generalization start"
+    },
+    {
+      "qid": "ctrl_0024",
+      "kind": "control",
+      "question": "How does ath12k_mac_vdev_create currently structure its error-handling cleanup?",
+      "expected_state": "implemented",
+      "sha": "757cc46520091ca103b9a948ddbdfa660a10879d",
+      "subject": "wifi: ath12k: ath12k_mac_vdev_create(): use goto for error handling",
+      "feature_summary": "ath12k vdev_create goto cleanup"
+    },
+    {
+      "qid": "ctrl_0025",
+      "kind": "control",
+      "question": "How does rtw89 MCC currently track beacon offsets and trigger updates?",
+      "expected_state": "implemented",
+      "sha": "5f69aabab12603201bb5101ad195160ce7e779b0",
+      "subject": "wifi: rtw89: mcc: track beacon offset and update when needed",
+      "feature_summary": "rtw89 MCC beacon offset tracking"
+    },
+    {
+      "qid": "ctrl_0026",
+      "kind": "control",
+      "question": "How does the team driver currently include headers in its broadcast and roundrobin source files?",
+      "expected_state": "implemented",
+      "sha": "adac119421c30666623c4849bd93731992a0f123",
+      "subject": "team: remove unreferenced header in broadcast and roundrobin files",
+      "feature_summary": "team broadcast/roundrobin headers"
+    },
+    {
+      "qid": "ctrl_0027",
+      "kind": "control",
+      "question": "How does rtw89 mac currently expose a function to get the current TSF?",
+      "expected_state": "implemented",
+      "sha": "76f478a34dafcee28165022b2f73d0ee1f0f47e5",
+      "subject": "wifi: rtw89: mac: add function to get TSF",
+      "feature_summary": "rtw89 mac get TSF helper"
+    },
+    {
+      "qid": "ctrl_0028",
+      "kind": "control",
+      "question": "What mlx5 changes were brought in by the mlx5-updates-2023-04-20 pull?",
+      "expected_state": "implemented",
+      "sha": "fbc1449d385d65be49a8d164dfd3772f2cb049ae",
+      "subject": "Merge tag 'mlx5-updates-2023-04-20' of git://git.kernel.org/pub/scm/linux/kernel/git/saeed/linux",
+      "feature_summary": "mlx5-updates-2023-04-20 merge"
+    },
+    {
+      "qid": "ctrl_0029",
+      "kind": "control",
+      "question": "How does rtw88 USB currently support USB 3 operation on the RTL8812AU?",
+      "expected_state": "implemented",
+      "sha": "82a35723a67c29f685d7b518962154a73b7163a2",
+      "subject": "wifi: rtw88: usb: Support USB 3 with RTL8812AU",
+      "feature_summary": "rtw88 USB3 RTL8812AU"
+    },
+    {
+      "qid": "ctrl_0030",
+      "kind": "control",
+      "question": "How does mlx5 currently support MACsec offload over VLAN interfaces?",
+      "expected_state": "implemented",
+      "sha": "4bba492b04270c29259594d1b9ee66ce96af9466",
+      "subject": "net/mlx5: Support MACsec over VLAN",
+      "feature_summary": "mlx5 MACsec over VLAN"
+    },
+    {
+      "qid": "ctrl_0031",
+      "kind": "control",
+      "question": "Where does the niu driver currently stash per-page receive context state on a struct page?",
+      "expected_state": "implemented",
+      "sha": "33d06d1d28124b042178894584b727fdf83660b1",
+      "subject": "niu: Use page->private instead of page->index",
+      "feature_summary": "niu page->private use"
+    },
+    {
+      "qid": "ctrl_0032",
+      "kind": "control",
+      "question": "What return type does the bcm_sf2 DSA platform remove callback currently use?",
+      "expected_state": "implemented",
+      "sha": "75f5205f1dd84a4668bd639148ff830c94f3d61a",
+      "subject": "net: dsa: bcm_sf2: Convert to platform remove callback returning void",
+      "feature_summary": "bcm_sf2 platform remove void"
+    },
+    {
+      "qid": "ctrl_0033",
+      "kind": "control",
+      "question": "How does rtw89 currently emit a tx_wake notification on 8851B?",
+      "expected_state": "implemented",
+      "sha": "c4ff50149885723f24ef9bc3b0220ee20bca3e03",
+      "subject": "wifi: rtw89: add tx_wake notify for 8851B",
+      "feature_summary": "rtw89 8851B tx_wake notify"
+    },
+    {
+      "qid": "ctrl_0034",
+      "kind": "control",
+      "question": "How does the ENA driver currently prepare its codebase to support large LLQ entries?",
+      "expected_state": "implemented",
+      "sha": "3a09108446b674a544a736318a7916c5bcea3f14",
+      "subject": "net: ena: Make few cosmetic preparations to support large LLQ",
+      "feature_summary": "ena large LLQ preparation"
+    },
+    {
+      "qid": "ctrl_0035",
+      "kind": "control",
+      "question": "How does igc currently handle runtime resume from its ethtool ops?",
+      "expected_state": "implemented",
+      "sha": "75f16e06dfb8035a89548ca33d26b362c934acc9",
+      "subject": "igc: Remove redundant runtime resume for ethtool ops",
+      "feature_summary": "igc redundant runtime resume removal"
+    },
+    {
+      "qid": "ctrl_0036",
+      "kind": "control",
+      "question": "How does stmmac currently coordinate its FPE (frame preemption) handshake helper?",
+      "expected_state": "implemented",
+      "sha": "59dd7fc932e54083b0e7d3e1f4ddf6ba3a158b0e",
+      "subject": "net: stmmac: drop stmmac_fpe_handshake",
+      "feature_summary": "stmmac fpe_handshake removal"
+    },
+    {
+      "qid": "ctrl_0037",
+      "kind": "control",
+      "question": "How does rtw88 USB currently update RX statistics for received frames?",
+      "expected_state": "implemented",
+      "sha": "38ea04a79ad0f8cc30bb5e9ad98d665e4ae5060c",
+      "subject": "wifi: rtw88: usb: Update the RX stats after every frame",
+      "feature_summary": "rtw88 USB rx stats per frame"
+    },
+    {
+      "qid": "ctrl_0038",
+      "kind": "control",
+      "question": "How does the bonding driver currently expose ESP offload features when its slaves support them?",
+      "expected_state": "implemented",
+      "sha": "4861333b42178fa3d8fd1bb4e2cfb2fedc968dba",
+      "subject": "bonding: add ESP offload features when slaves support",
+      "feature_summary": "bonding ESP offload feature inheritance"
+    },
+    {
+      "qid": "ctrl_0039",
+      "kind": "control",
+      "question": "How does lan78xx currently handle errors in its MII read and write functions?",
+      "expected_state": "implemented",
+      "sha": "32ee0dc764505278229078e496e7b56a6d65224b",
+      "subject": "net: usb: lan78xx: Fix error handling in MII read/write functions",
+      "feature_summary": "lan78xx MII read/write error handling"
+    },
+    {
+      "qid": "ctrl_0040",
+      "kind": "control",
+      "question": "Does octeontx2-af currently contain helpers like rvu_npc_exact_mac2u64()?",
+      "expected_state": "implemented",
+      "sha": "47f8dc0938e95fc98bd1a61d49717c892eb5f9f7",
+      "subject": "octeontx2-af: Remove redundant functions rvu_npc_exact_mac2u64()",
+      "feature_summary": "octeontx2-af redundant npc helpers"
+    },
+    {
+      "qid": "ctrl_0041",
+      "kind": "control",
+      "question": "How does iwlwifi mvm currently implement an internal MLO passive scan?",
+      "expected_state": "implemented",
+      "sha": "38b3998dfba31f2085e02010614fe28acdba9082",
+      "subject": "wifi: iwlwifi: mvm: Introduce internal MLO passive scan",
+      "feature_summary": "iwlwifi mvm internal MLO scan"
+    },
+    {
+      "qid": "ctrl_0042",
+      "kind": "control",
+      "question": "How does the ibm emac driver currently handle the waiting loops it used to spin on?",
+      "expected_state": "implemented",
+      "sha": "c092d0be38f4f754cdbdc76dc6df628ca48ac0eb",
+      "subject": "net: ibm: emac: remove all waiting code",
+      "feature_summary": "ibm emac remove waiting code"
+    },
+    {
+      "qid": "ctrl_0043",
+      "kind": "control",
+      "question": "How does mv88e6xxx currently enable PTP receive on the mv88e6390?",
+      "expected_state": "implemented",
+      "sha": "9627c981ac82209c66c1b6c0e15c6cceb8656f01",
+      "subject": "net: dsa: mv88e6xxx: Enable PTP receive for mv88e6390",
+      "feature_summary": "mv88e6xxx PTP receive mv88e6390"
+    },
+    {
+      "qid": "ctrl_0044",
+      "kind": "control",
+      "question": "How does the realtek PHY driver currently manage its clock during suspend?",
+      "expected_state": "implemented",
+      "sha": "59e227e2894b28c4409e89d04a33868c176587b2",
+      "subject": "net: phy: realtek: Disable clock on suspend",
+      "feature_summary": "realtek PHY disable clock on suspend"
+    },
+    {
+      "qid": "ctrl_0045",
+      "kind": "control",
+      "question": "How does iwlwifi firmware debug currently treat firmware-side asserts?",
+      "expected_state": "implemented",
+      "sha": "fc2fe0a5e856efe58e86115b87c3efe348b8e9ea",
+      "subject": "wifi: iwlwifi: fw: disable firmware debug asserts",
+      "feature_summary": "iwlwifi disable firmware debug asserts"
+    },
+    {
+      "qid": "ctrl_0046",
+      "kind": "control",
+      "question": "What naming convention does the ipa driver currently use for its NAT enumerated type?",
+      "expected_state": "implemented",
+      "sha": "cbea4761173dd962c7d057b580f991d3e713039a",
+      "subject": "net: ipa: rename the NAT enumerated type",
+      "feature_summary": "ipa NAT enum rename"
+    },
+    {
+      "qid": "ctrl_0047",
+      "kind": "control",
+      "question": "How does the prestera driver currently allocate its dummy net_device?",
+      "expected_state": "implemented",
+      "sha": "ec24c06eb3126350cea6699eddb41d01a0134818",
+      "subject": "net: marvell: prestera: allocate dummy net_device dynamically",
+      "feature_summary": "prestera dummy netdev dynamic alloc"
+    },
+    {
+      "qid": "ctrl_0048",
+      "kind": "control",
+      "question": "How does the ionic driver currently structure the common code shared across its probe paths?",
+      "expected_state": "implemented",
+      "sha": "0de38d9f1dba2336f84799824af08263fc407dd1",
+      "subject": "ionic: extract common bits from ionic_probe",
+      "feature_summary": "ionic common probe extraction"
+    },
+    {
+      "qid": "ctrl_0049",
+      "kind": "control",
+      "question": "How does cxgb4 currently surface the reason for an IPsec state validation failure?",
+      "expected_state": "implemented",
+      "sha": "8c284ea429d2dc6da76c30af281c292d3d428614",
+      "subject": "cxgb4: fill IPsec state validation failure reason",
+      "feature_summary": "cxgb4 IPsec validation reason"
+    },
+    {
+      "qid": "ctrl_0050",
+      "kind": "control",
+      "question": "How does the mt7996 driver currently support EHT beamforming?",
+      "expected_state": "implemented",
+      "sha": "ba01944adee9f4a71cf2879b9529057fd8de1972",
+      "subject": "wifi: mt76: mt7996: add EHT beamforming support",
+      "feature_summary": "mt7996 EHT beamforming"
+    },
+    {
+      "qid": "ctrl_0051",
+      "kind": "control",
+      "question": "How does rtw89 8852c currently choose the chanctx for its RFK flow?",
+      "expected_state": "implemented",
+      "sha": "395bd59c95fdcc6a3305d5ac3132f029ad61ca98",
+      "subject": "wifi: rtw89: 8852c: use right chanctx whenever possible in RFK flow",
+      "feature_summary": "rtw89 8852c chanctx in RFK"
+    },
+    {
+      "qid": "ctrl_0052",
+      "kind": "control",
+      "question": "How does the nfp driver currently request its interrupts to avoid auto-enable?",
+      "expected_state": "implemented",
+      "sha": "daaba19d357f0900b303a530ced96c78086267ea",
+      "subject": "nfp: Use IRQF_NO_AUTOEN flag in request_irq()",
+      "feature_summary": "nfp IRQF_NO_AUTOEN"
+    },
+    {
+      "qid": "ctrl_0053",
+      "kind": "control",
+      "question": "How does rtw89 coex currently apply the Wi-Fi role v8 condition when setting BTG control?",
+      "expected_state": "implemented",
+      "sha": "11173c7062dbd38ff67a1f11a086b769a90d2340",
+      "subject": "wifi: rtw89: coex: Add Wi-Fi role v8 condition when set BTG control",
+      "feature_summary": "rtw89 coex role v8 BTG"
+    },
+    {
+      "qid": "ctrl_0054",
+      "kind": "control",
+      "question": "How does the veth driver currently use the page pool API for XDP traffic?",
+      "expected_state": "implemented",
+      "sha": "2d0de67da51a90c6acf7bf08d7b0501f45408002",
+      "subject": "net: veth: use newly added page pool API for veth with xdp",
+      "feature_summary": "veth page pool with XDP"
+    },
+    {
+      "qid": "ctrl_0055",
+      "kind": "control",
+      "question": "Which bottom-half mechanism does the xgbe driver currently use in place of tasklets?",
+      "expected_state": "implemented",
+      "sha": "2d671dc6f069f46214d96e934e14f5952d76d92f",
+      "subject": "net: xgbe: Convert tasklet API to new bottom half workqueue mechanism",
+      "feature_summary": "xgbe tasklet to workqueue"
+    },
+    {
+      "qid": "ctrl_0056",
+      "kind": "control",
+      "question": "What return type does the moxa ethernet platform remove callback currently use?",
+      "expected_state": "implemented",
+      "sha": "253f9c47273d71391225131b9f5c12d469de7549",
+      "subject": "net: ethernet: moxa:: Convert to platform remove callback returning void",
+      "feature_summary": "moxa platform remove void"
+    },
+    {
+      "qid": "ctrl_0057",
+      "kind": "control",
+      "question": "How does mt76 currently avoid -Wflex-array-member-not-at-end warnings in its headers?",
+      "expected_state": "implemented",
+      "sha": "bb6fe2b92ae7bab4d95976a1a4d705d40731f690",
+      "subject": "wifi: mt76: Avoid multiple -Wflex-array-member-not-at-end warnings",
+      "feature_summary": "mt76 flex-array warning avoidance"
+    },
+    {
+      "qid": "ctrl_0058",
+      "kind": "control",
+      "question": "How does rtw89 currently implement the change_vif_links and change_sta_links ops?",
+      "expected_state": "implemented",
+      "sha": "d2b387bdca4684052d58f81667fe6fd6c746faca",
+      "subject": "wifi: rtw89: implement ops of change vif/sta links",
+      "feature_summary": "rtw89 change vif/sta links ops"
+    },
+    {
+      "qid": "ctrl_0059",
+      "kind": "control",
+      "question": "How does the ag71xx driver currently acquire and enable its clock?",
+      "expected_state": "implemented",
+      "sha": "df37fcf58f2a02eb0d49d27020e3dbd6c1115288",
+      "subject": "net: ag71xx: devm_clk_get_enabled",
+      "feature_summary": "ag71xx devm_clk_get_enabled"
+    },
+    {
+      "qid": "ctrl_0060",
+      "kind": "control",
+      "question": "What return type does the ath10k platform remove callback currently use?",
+      "expected_state": "implemented",
+      "sha": "d457bff2763366513bce36c2fc51fcba12a2f912",
+      "subject": "wifi: ath10k: Convert to platform remove callback returning void",
+      "feature_summary": "ath10k platform remove void"
+    },
+    {
+      "qid": "ctrl_0061",
+      "kind": "control",
+      "question": "How does the i40e driver currently associate an xdp_buff with its ring structure?",
+      "expected_state": "implemented",
+      "sha": "01aa49e31e1674e22dd9c868ca6b4b945acd621e",
+      "subject": "i40e: add xdp_buff to i40e_ring struct",
+      "feature_summary": "i40e xdp_buff in ring"
+    },
+    {
+      "qid": "ctrl_0062",
+      "kind": "control",
+      "question": "How does the xpcs PCS driver currently consume neg_mode in its API?",
+      "expected_state": "implemented",
+      "sha": "a3a47cfb88fcdf862594eae417611ef533ed8bae",
+      "subject": "net: pcs: xpcs: update PCS driver to use neg_mode",
+      "feature_summary": "xpcs neg_mode adoption"
+    },
+    {
+      "qid": "ctrl_0063",
+      "kind": "control",
+      "question": "How does the icss-iep TI driver currently support compare events?",
+      "expected_state": "implemented",
+      "sha": "f18ad402cd8bdf8e4a85dd5f209ceefceceffd9c",
+      "subject": "net: ti: icss-iep: Enable compare events",
+      "feature_summary": "icss-iep compare events"
+    },
+    {
+      "qid": "ctrl_0064",
+      "kind": "control",
+      "question": "How does iwlwifi mvm currently display the full firmware ID in debugfs?",
+      "expected_state": "implemented",
+      "sha": "d9196023b2c2528af96eeae9aee28f25ea112b43",
+      "subject": "wifi: iwlwifi: mvm: show full firmware ID in debugfs",
+      "feature_summary": "iwlwifi full firmware ID debugfs"
+    },
+    {
+      "qid": "ctrl_0065",
+      "kind": "control",
+      "question": "How does the rtw89 phy code currently name its rate-adaptation update helpers?",
+      "expected_state": "implemented",
+      "sha": "27d90ad37771ab4af5ae2bf531321497984053b7",
+      "subject": "wifi: rtw89: fix typo of rtw89_phy_ra_updata_XXX",
+      "feature_summary": "rtw89 phy_ra_updata typo fix"
+    },
+    {
+      "qid": "ctrl_0066",
+      "kind": "control",
+      "question": "How does stmmac currently install its PTP ops without mutating the global ptp_ops?",
+      "expected_state": "implemented",
+      "sha": "80dc1ff787a9f9d124445574bc40f45849ba7f41",
+      "subject": "net: stmmac: Don't modify the global ptp ops directly",
+      "feature_summary": "stmmac per-instance ptp ops"
+    },
+    {
+      "qid": "ctrl_0067",
+      "kind": "control",
+      "question": "Where does mlx5 currently initialize clock->ptp_info?",
+      "expected_state": "implemented",
+      "sha": "4395d9de4e21376dcd5592fdf9627beaa8609055",
+      "subject": "net/mlx5: Initialize clock->ptp_info inside mlx5_init_timer_clock",
+      "feature_summary": "mlx5 ptp_info init location"
+    },
+    {
+      "qid": "ctrl_0068",
+      "kind": "control",
+      "question": "How does the sxgbe driver currently separate clause-22 and clause-45 MDIO transactions?",
+      "expected_state": "implemented",
+      "sha": "e078c8b5eab7557dbf773fff6a8bba2ef4fca365",
+      "subject": "net: sxgbe: Separate C22 and C45 transactions",
+      "feature_summary": "sxgbe C22/C45 mdio split"
+    },
+    {
+      "qid": "ctrl_0069",
+      "kind": "control",
+      "question": "How does ath11k currently guard against out-of-bound access in its SoC stats array?",
+      "expected_state": "implemented",
+      "sha": "69f253e46af98af17e3efa3e5dfa72fcb7d1983d",
+      "subject": "wifi: ath11k: fix array out-of-bound access in SoC stats",
+      "feature_summary": "ath11k SoC stats OOB fix"
+    },
+    {
+      "qid": "ctrl_0070",
+      "kind": "control",
+      "question": "Does iwlwifi currently retain support for the A0 version of the FM RF?",
+      "expected_state": "implemented",
+      "sha": "fd006d60e83389f806d8a215c78ae608b9070bbb",
+      "subject": "wifi: iwlwifi: remove support of A0 version of FM RF",
+      "feature_summary": "iwlwifi FM RF A0 removal"
+    },
+    {
+      "qid": "ctrl_0071",
+      "kind": "control",
+      "question": "How does mlx5e RX currently enable skb page recycling through the page_pool?",
+      "expected_state": "implemented",
+      "sha": "6f5742846053c7656992e70726aad26a5129cf19",
+      "subject": "net/mlx5e: RX, Enable skb page recycling through the page_pool",
+      "feature_summary": "mlx5e RX page_pool recycling"
+    },
+    {
+      "qid": "ctrl_0072",
+      "kind": "control",
+      "question": "How does mt7996 currently support HW AMSDU and de-AMSDU for mesh?",
+      "expected_state": "implemented",
+      "sha": "27db47ab1f47906c2392f9d246e244e412b19278",
+      "subject": "wifi: mt76: mt7996: enable mesh HW amsdu/de-amsdu support",
+      "feature_summary": "mt7996 mesh AMSDU support"
+    },
+    {
+      "qid": "ctrl_0073",
+      "kind": "control",
+      "question": "What netdev changes were brought in by the netdev/net merge in this branch?",
+      "expected_state": "implemented",
+      "sha": "94426ed2137a948d212302df571445d4245772b9",
+      "subject": "Merge git://git.kernel.org/pub/scm/linux/kernel/git/netdev/net",
+      "feature_summary": "netdev/net merge"
+    },
+    {
+      "qid": "ctrl_0074",
+      "kind": "control",
+      "question": "Does rtlwifi currently retain its unused timer code paths?",
+      "expected_state": "implemented",
+      "sha": "358b94f0a7cadd2ec7824531d54dadaa8b71de04",
+      "subject": "wifi: rtlwifi: remove unused timer and related code",
+      "feature_summary": "rtlwifi unused timer removal"
+    },
+    {
+      "qid": "ctrl_0075",
+      "kind": "control",
+      "question": "How does the ice driver currently size and grow its VSI stats arrays?",
+      "expected_state": "implemented",
+      "sha": "5995ef88e3a8c2b014f51256a88be8e336532ce7",
+      "subject": "ice: realloc VSI stats arrays",
+      "feature_summary": "ice VSI stats reallocation"
+    },
+    {
+      "qid": "ctrl_0076",
+      "kind": "control",
+      "question": "Where do PTYS register helpers currently live in the mlx5 source tree?",
+      "expected_state": "implemented",
+      "sha": "028522e2844393abc44f7bd7477eb4a455f01579",
+      "subject": "net/mlx5: Move needed PTYS functions to core layer",
+      "feature_summary": "mlx5 PTYS in core layer"
+    },
+    {
+      "qid": "ctrl_0077",
+      "kind": "control",
+      "question": "What changes were brought in by the pwrseq-fixes-for-v6.11-rc1 pull?",
+      "expected_state": "implemented",
+      "sha": "9c67f9084af3f84e63abb44b82316fe0dbccd5d5",
+      "subject": "Merge tag 'pwrseq-fixes-for-v6.11-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/brgl/linux",
+      "feature_summary": "pwrseq-fixes-v6.11-rc1 merge"
+    },
+    {
+      "qid": "ctrl_0078",
+      "kind": "control",
+      "question": "How does octeontx2-pf currently support TC flower offload for the SPI field?",
+      "expected_state": "implemented",
+      "sha": "73b4c04e2e9af8075b87475cb7486f561dcecebd",
+      "subject": "octeontx2-pf: TC flower offload support for SPI field",
+      "feature_summary": "octeontx2-pf SPI flower offload"
+    },
+    {
+      "qid": "ctrl_0079",
+      "kind": "control",
+      "question": "How does brcmfmac currently avoid field-spanning writes in brcmf_scan_params_v2_to_v1?",
+      "expected_state": "implemented",
+      "sha": "16e455a465fca91907af0108f3d013150386df30",
+      "subject": "wifi: brcmfmac: Fix field-spanning write in brcmf_scan_params_v2_to_v1()",
+      "feature_summary": "brcmfmac scan_params field-spanning fix"
+    },
+    {
+      "qid": "ctrl_0080",
+      "kind": "control",
+      "question": "How does ath12k currently pass the link ID when delivering skbs during MLO?",
+      "expected_state": "implemented",
+      "sha": "7462d67c660f52396e0bc5b3e13cc5c3a4dc01c3",
+      "subject": "wifi: ath12k: pass link ID during MLO while delivering skb",
+      "feature_summary": "ath12k MLO link ID on skb"
+    },
+    {
+      "qid": "ctrl_0081",
+      "kind": "control",
+      "question": "How does iwlwifi mvm currently log a failed UATS table read?",
+      "expected_state": "implemented",
+      "sha": "c0b047fd243360bc10dfff100d23de3eb08ebc73",
+      "subject": "wifi: iwlwifi: mvm: don't log error for failed UATS table read",
+      "feature_summary": "iwlwifi UATS read log suppression"
+    },
+    {
+      "qid": "ctrl_0082",
+      "kind": "control",
+      "question": "How does mlxsw spectrum_router currently structure neighbor initialization in its work scheduler?",
+      "expected_state": "implemented",
+      "sha": "151b89f6025a95dd8083d5844f2746a9450653ca",
+      "subject": "mlxsw: spectrum_router: Reuse work neighbor initialization in work scheduler",
+      "feature_summary": "mlxsw spectrum_router neigh init reuse"
+    },
+    {
+      "qid": "ctrl_0083",
+      "kind": "control",
+      "question": "What maximum chained TX BD number does the enetc driver currently use on i.MX95?",
+      "expected_state": "implemented",
+      "sha": "93c5d5a0ddf8ad39661a087edb45286a0a55f7e6",
+      "subject": "net: enetc: update max chained Tx BD number for i.MX95 ENETC",
+      "feature_summary": "enetc i.MX95 max chained Tx BD"
+    },
+    {
+      "qid": "ctrl_0084",
+      "kind": "control",
+      "question": "How does the rswitch driver currently express bitfield access for the remaining MPIC register fields?",
+      "expected_state": "implemented",
+      "sha": "da75ba93e3383fc10af71e5029b5a57378a57576",
+      "subject": "net: renesas: rswitch: use FIELD_PREP for remaining MPIC register fields",
+      "feature_summary": "rswitch FIELD_PREP for MPIC"
+    },
+    {
+      "qid": "ctrl_0085",
+      "kind": "control",
+      "question": "What timer-core changes were brought in by the timers-core-2024-11-18 pull?",
+      "expected_state": "implemented",
+      "sha": "bf9aa14fc523d2763fc9a10672a709224e8fcaf4",
+      "subject": "Merge tag 'timers-core-2024-11-18' of git://git.kernel.org/pub/scm/linux/kernel/git/tip/tip",
+      "feature_summary": "timers-core-2024-11-18 merge"
+    },
+    {
+      "qid": "ctrl_0086",
+      "kind": "control",
+      "question": "How does the at91_can driver currently allocate its CAN error skbs?",
+      "expected_state": "implemented",
+      "sha": "dd94a2f1f2f848a2534c4b0115db752a55b7eb03",
+      "subject": "can: at91_can: at91_alloc_can_err_skb() introduce new function",
+      "feature_summary": "at91_can alloc_can_err_skb helper"
+    },
+    {
+      "qid": "ctrl_0087",
+      "kind": "control",
+      "question": "Does the i40e driver currently define VF MAC type enums?",
+      "expected_state": "implemented",
+      "sha": "d8c6bee01caa5d16aee2be7f8feff875bb8f4fcc",
+      "subject": "i40e: Remove VF MAC types",
+      "feature_summary": "i40e VF MAC types removal"
+    },
+    {
+      "qid": "ctrl_0088",
+      "kind": "control",
+      "question": "How does ath9k currently handle the sparse warnings in ath9k_set_moredata?",
+      "expected_state": "implemented",
+      "sha": "e5f6c85ac16f1e089b2cfa3c7aef125c806d3f9f",
+      "subject": "wifi: ath9k: ath9k_set_moredata(): fix sparse warnings",
+      "feature_summary": "ath9k set_moredata sparse fix"
+    },
+    {
+      "qid": "ctrl_0089",
+      "kind": "control",
+      "question": "Does mac80211 currently expose DEAUTH_NEED_MGD_TX_PREP?",
+      "expected_state": "implemented",
+      "sha": "8c62617295d3c4cd03f1a02c3b9bf9d4e6d6e0c6",
+      "subject": "wifi: mac80211: remove DEAUTH_NEED_MGD_TX_PREP",
+      "feature_summary": "mac80211 DEAUTH_NEED_MGD_TX_PREP removal"
+    },
+    {
+      "qid": "ctrl_0090",
+      "kind": "control",
+      "question": "How does virtio_net currently guard dev->stats field updates against data races?",
+      "expected_state": "implemented",
+      "sha": "d12a26b74fb77434b73fe39022266c4b00907219",
+      "subject": "virtio_net: avoid data-races on dev->stats fields",
+      "feature_summary": "virtio_net stats data-race avoidance"
+    },
+    {
+      "qid": "ctrl_0091",
+      "kind": "control",
+      "question": "How does mlxsw spectrum_acl currently pass the main driver structure to mlxsw_sp_acl_rulei_destroy?",
+      "expected_state": "implemented",
+      "sha": "898979c7238a5b465b55c7027129fb51fab908c5",
+      "subject": "mlxsw: spectrum_acl: Pass main driver structure to mlxsw_sp_acl_rulei_destroy()",
+      "feature_summary": "mlxsw spectrum_acl rulei_destroy arg"
+    },
+    {
+      "qid": "ctrl_0092",
+      "kind": "control",
+      "question": "How does the geneve driver currently look up its tunnel IPv4 route?",
+      "expected_state": "implemented",
+      "sha": "daa2ba7ed1d13740c1fb56533990f510ed973612",
+      "subject": "geneve: use generic function for tunnel IPv4 route lookup",
+      "feature_summary": "geneve generic tunnel ipv4 lookup"
+    },
+    {
+      "qid": "ctrl_0093",
+      "kind": "control",
+      "question": "How does dwmac4 currently classify the Receive Watchdog Timeout in its interrupt summary?",
+      "expected_state": "implemented",
+      "sha": "671672977012b8ef89fe4e6d6965a2e6b45f3523",
+      "subject": "net: stmmac: dwmac4: Receive Watchdog Timeout is not in abnormal interrupt summary",
+      "feature_summary": "dwmac4 RWT not abnormal"
+    },
+    {
+      "qid": "ctrl_0094",
+      "kind": "control",
+      "question": "How does the r8169 driver currently expose LED control for RTL8125/RTL8126?",
+      "expected_state": "implemented",
+      "sha": "be51ed104ba9929c741afb718ef7198dbcecef94",
+      "subject": "r8169: add LED support for RTL8125/RTL8126",
+      "feature_summary": "r8169 RTL8125/8126 LED support"
+    },
+    {
+      "qid": "ctrl_0095",
+      "kind": "control",
+      "question": "How are mlx5e_rss_init() and mlx5e_rss_free() currently structured?",
+      "expected_state": "implemented",
+      "sha": "0d806cf9c007469e38594322bc39f25da8c5f7d7",
+      "subject": "net/mlx5e: Refactor mlx5e_rss_init() and mlx5e_rss_free() API's",
+      "feature_summary": "mlx5e_rss_init/free refactor"
+    },
+    {
+      "qid": "ctrl_0096",
+      "kind": "control",
+      "question": "How does mlxsw currently configure lag_mode through its CONFIG_PROFILE command?",
+      "expected_state": "implemented",
+      "sha": "eb26a59232770fc6137759965437ea55d067134b",
+      "subject": "mlxsw: cmd: Add CONFIG_PROFILE.{set_, }lag_mode",
+      "feature_summary": "mlxsw CONFIG_PROFILE lag_mode"
+    },
+    {
+      "qid": "ctrl_0097",
+      "kind": "control",
+      "question": "How does the dp83822 PHY driver currently support GPIO2 as a clock output?",
+      "expected_state": "implemented",
+      "sha": "53e3b540952c14aa190233c173ba56d2987aa527",
+      "subject": "net: phy: dp83822: Add support for GPIO2 clock output",
+      "feature_summary": "dp83822 GPIO2 clock output"
+    },
+    {
+      "qid": "ctrl_0098",
+      "kind": "control",
+      "question": "How does mlxsw core_thermal currently fold its thermal-zone setup loops?",
+      "expected_state": "implemented",
+      "sha": "d81d71434036642882b55cf93432bf4a1720a481",
+      "subject": "mlxsw: core_thermal: Fold two loops into one",
+      "feature_summary": "mlxsw core_thermal loop fold"
+    },
+    {
+      "qid": "ctrl_0099",
+      "kind": "control",
+      "question": "How does the marvell PHY driver currently expose software control of its LEDs?",
+      "expected_state": "implemented",
+      "sha": "2d3960e58ef7c83fe1dbf952f056b9e906cb6df8",
+      "subject": "net: phy: marvell: Add software control of the LEDs",
+      "feature_summary": "marvell phy LED software control"
+    }
+  ]
+}

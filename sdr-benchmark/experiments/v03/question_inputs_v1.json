@@ -1,0 +1,1364 @@
+{
+  "drift_pairs": [
+    {
+      "pair_idx": 0,
+      "orig_sha": "622bd6ea90086beb98ac439edd7d57de73d1d6f9",
+      "rev_sha": "9f2ad955f98366003e887e32bdd4ea98ef2a04f4",
+      "orig_subject": "at86rf230: convert to gpio descriptors",
+      "orig_body_excerpt": "There are no remaining in-tree users of the platform_data,\nso this driver can be converted to using the simpler gpiod\ninterfaces.\n\nAny out-of-tree users that rely on the platform data can\nprovide the data using the device_property and gpio_lookup\ninterfaces instead.\n\nReviewed-by: Miquel Raynal <miquel.raynal@bootlin.com>\nReviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>\nSigned-off-by: Arnd Bergmann <arnd@arndb.de>\nLink: https://lore.kernel.org/r/20230126162323.2986682-1-arnd@kernel.org\nSigned-off-by: Stefan Schmidt <stefan@datenfreihafen.org>",
+      "rev_subject": "Revert \"at86rf230: convert to gpio descriptors\"",
+      "rev_body_excerpt": "This reverts commit 622bd6ea90086beb98ac439edd7d57de73d1d6f9.\n\nDmitry Torokhov points out that this conversion leaves an existing board\nin reset state due to not properly handled polarity. Additionally, the\nGPIO name inadvertenly changes from \"reset-gpio\" to \"rstn-gpios\".\nRevert to avoid these regressions.\n\nFollow up patches for a better conversion are applied as well.\n\nSigned-off-by: Stefan Schmidt <stefan@datenfreihafen.org>"
+    },
+    {
+      "pair_idx": 1,
+      "orig_sha": "ce1fdb065695f49ef6f126d35c1abbfe645d62d5",
+      "rev_sha": "cdeccd13a03fc6e97c090c12a27566d02dace6d9",
+      "orig_subject": "sh_eth: remove open coded netif_running()",
+      "orig_body_excerpt": "It had a purpose back in the days, but today we have a handy helper.\n\nReported-by: Geert Uytterhoeven <geert+renesas@glider.be>\nSigned-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>\nReviewed-by: Leon Romanovsky <leonro@nvidia.com>\nReviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>\nTested-by: Geert Uytterhoeven <geert+renesas@glider.be>\nReviewed-by: Florian Fainelli <f.fainelli@gmail.com>\nLink: https://lore.kernel.org/r/20230321065826.2044-1-wsa+renesas@sang-engineering.com\nSigned-off-by: Paolo Abeni <pabeni@redhat.com>",
+      "rev_subject": "Revert \"sh_eth: remove open coded netif_running()\"",
+      "rev_body_excerpt": "This reverts commit ce1fdb065695f49ef6f126d35c1abbfe645d62d5. It turned\nout this actually introduces a race condition. netif_running() is not a\nsuitable check for get_stats.\n\nReported-by: Sergey Shtylyov <s.shtylyov@omp.ru>\nSigned-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>\nReviewed-by: Sergey Shtylyov <s.shtylyov@omp.ru>\nReviewed-by: Simon Horman <simon.horman@corigine.com>\nLink: https://lore.kernel.org/r/20230327152112.15635-1-wsa+renesas@sang-engineering.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 2,
+      "orig_sha": "c5b959eeb7f9e40673b97c08c71cbfff5f5923f2",
+      "rev_sha": "adef41b03b35839e5677aace628d02597f04a616",
+      "orig_subject": "net: netcp: MAX_SKB_FRAGS is now 'int'",
+      "orig_body_excerpt": "The type of MAX_SKB_FRAGS has changed recently, so the debug printk\nneeds to be updated:\n\ndrivers/net/ethernet/ti/netcp_core.c: In function 'netcp_create_interface':\ndrivers/net/ethernet/ti/netcp_core.c:2084:30: error: format '%ld' expects argument of type 'long int', but argument 3 has type 'int' [-Werror=format=]\n 2084 |                 dev_err(dev, \"tx-pool size too small, must be at least %ld\\n\",\n      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\nFixes: 3948b05950fd (\"net: introduce a config option to tweak MAX_SKB_FRAGS\")\nSigned-off-by: Arnd Bergmann <a\u2026",
+      "rev_subject": "Revert \"net: netcp: MAX_SKB_FRAGS is now 'int'\"",
+      "rev_body_excerpt": "This reverts commit c5b959eeb7f9e40673b97c08c71cbfff5f5923f2.\n\nReverted change is required after commit 3948b05950fd (\"net: introduce\na config option to tweak MAX_SKB_FRAGS\") which does not exist\nin this tree, yet. It's only present in -next trees at the time\nof writing.\n\nReported-by: Nathan Chancellor <nathan@kernel.org>\nLink: https://lore.kernel.org/all/20230331214444.GA1426512@dev-arch.thelio-3990X/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 3,
+      "orig_sha": "5977ac3910f1cbaf44dca48179118b25c206ac29",
+      "rev_sha": "21608a2cf38e9f743636b5f86507ffbca18ecee7",
+      "orig_subject": "net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function",
+      "orig_body_excerpt": "mlx5_load_one() is always called with recovery==false, so remove the\nunneeded function arg.\n\nSigned-off-by: Jiri Pirko <jiri@nvidia.com>\nReviewed-by: Moshe Shemesh <moshe@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"net/mlx5: Remove \"recovery\" arg from mlx5_load_one() function\"",
+      "rev_body_excerpt": "This reverts commit 5977ac3910f1cbaf44dca48179118b25c206ac29.\n\nRevert this patch as we need the \"recovery\" arg back in mlx5_load_one()\nfunction. This arg will be used in the next patch for using recovery\ntimeout during sync reset flow.\n\nSigned-off-by: Moshe Shemesh <moshe@nvidia.com>\nReviewed-by: Maher Sanalla <msanalla@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "pair_idx": 4,
+      "orig_sha": "fe998a3c77b9f989a30a2a01fb00d3729a6d53a4",
+      "rev_sha": "f52cc627b832e08a7bcf1b7e81e650ec308fe1d8",
+      "orig_subject": "net/mlx5: Enable management PF initialization",
+      "orig_body_excerpt": "Enable initialization of DPU Management PF, which is a new loopback PF\ndesigned for communication with BMC.\nFor now Management PF doesn't support nor require most upper layer\nprotocols so avoid them.\n\nSigned-off-by: Shay Drory <shayd@nvidia.com>\nReviewed-by: Eran Ben Elisha <eranbe@nvidia.com>\nReviewed-by: Moshe Shemesh <moshe@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"net/mlx5: Enable management PF initialization\"",
+      "rev_body_excerpt": "This reverts commit fe998a3c77b9f989a30a2a01fb00d3729a6d53a4.\n\nPaul reports that it causes a regression with IB on CX4\nand FW 12.18.1000. In addition I think that the concept\nof \"management PF\" is not fully accepted and requires\na discussion.\n\nFixes: fe998a3c77b9 (\"net/mlx5: Enable management PF initialization\")\nReported-by: Paul Moore <paul@paul-moore.com>\nLink: https://lore.kernel.org/all/CAHC9VhQ7A4+msL38WpbOMYjAqLp0EtOjeLh4Dc6SQtD6OUvCQg@mail.gmail.com/\nLink: https://lore.kernel.org/r/20230413222547.56901-1-kuba@kernel.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 5,
+      "orig_sha": "1bcbb1208e9a392fd850b7c8e0422d618d4ab565",
+      "rev_sha": "8b4580ab5612b34e2d05e60cb0efdc26e1bd6f39",
+      "orig_subject": "wifi: iwlwifi: mvm: FTM initiator MLO support",
+      "orig_body_excerpt": "When checking if the initiator is associated to the responder,\niterate over all active links.\n\nSigned-off-by: Avraham Stern <avraham.stern@intel.com>\nSigned-off-by: Gregory Greenman <gregory.greenman@intel.com>\nLink: https://lore.kernel.org/r/20230531194629.a0d86655e7d2.I8f140ca55094da1d73c387fc036394fb2c148c85@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>",
+      "rev_subject": "Revert \"wifi: iwlwifi: mvm: FTM initiator MLO support\"",
+      "rev_body_excerpt": "This reverts commit 1bcbb1208e9a (\"wifi: iwlwifi: mvm: FTM\ninitiator MLO support\") as it causes a merge conflict, and\nwe can defer and re-do those changes later.\n\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "pair_idx": 6,
+      "orig_sha": "b70813e4a88f231f1dc76fedbbd24ce4961b9a85",
+      "rev_sha": "7d528eafc5290bed18551a22ff25ce8587b603e0",
+      "orig_subject": "wifi: iwlwifi: update response for mcc_update command",
+      "orig_body_excerpt": "Add support for the MCC update response version 8.\nVersions 5-6 are already covered by the existing\nflags conversion, and 7 isn't used.\n\nThe capabilities field in iwl_mcc_update_resp is 32 bits\nwide now, and the flags moved, so some more changes are\nneeded.\n\nWhile at it, convert the flags to bool (to avoid having\nto deal with BIT(16) specially etc.) and use the\nstruct_size() macro for the memory allocation.\n\nSigned-off-by: Abhishek Naik <abhishek.naik@intel.com>\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>\nSigned-off-by: Gregory Greenman <gregory.greenman@intel.com>\nLink: https://lor\u2026",
+      "rev_subject": "Revert \"wifi: iwlwifi: update response for mcc_update command\"",
+      "rev_body_excerpt": "This reverts commit b70813e4a88f (\"wifi: iwlwifi: update response\nfor mcc_update command\") since it causes a merge conflict, and it\nseems easier to redo the patch later.\n\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "pair_idx": 7,
+      "orig_sha": "e1ed3e4d91112027b90c7ee61479141b3f948e6a",
+      "rev_sha": "e31a9fedc7d8d80722b19628e66fcb5a36981780",
+      "orig_subject": "r8169: disable ASPM during NAPI poll",
+      "orig_body_excerpt": "Several chip versions have problems with ASPM, what may result in\nrx_missed errors or tx timeouts. The root cause isn't known but\nexperience shows that disabling ASPM during NAPI poll can avoid\nthese problems.\n\nSuggested-by: Kai-Heng Feng <kai.heng.feng@canonical.com>\nReviewed-by: Simon Horman <simon.horman@corigine.com>\nTested-by: Kai-Heng Feng <kai.heng.feng@canonical.com>\nTested-by: Holger Hoffst\u00e4tte <holger@applied-asynchrony.com>\nSigned-off-by: Heiner Kallweit <hkallweit1@gmail.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"r8169: disable ASPM during NAPI poll\"",
+      "rev_body_excerpt": "This reverts commit e1ed3e4d91112027b90c7ee61479141b3f948e6a.\n\nTurned out the change causes a performance regression.\n\nLink: https://lore.kernel.org/netdev/20230713124914.GA12924@green245/T/\nCc: stable@vger.kernel.org\nSigned-off-by: Heiner Kallweit <hkallweit1@gmail.com>\nLink: https://lore.kernel.org/r/055c6bc2-74fa-8c67-9897-3f658abb5ae7@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 8,
+      "orig_sha": "20bf98c94146eb6fe62177817cb32f53e72dd2e8",
+      "rev_sha": "81b04a800d3c537d1d9ac1f0c2192011c4ebabb7",
+      "orig_subject": "net: stmmac: correct MAC propagation delay",
+      "orig_body_excerpt": "The IEEE1588 Standard specifies that the timestamps of Packets must be\ncaptured when the PTP message timestamp point (leading edge of first\noctet after the start of frame delimiter) crosses the boundary between\nthe node and the network. As the MAC latches the timestamp at an\ninternal point, the captured timestamp must be corrected for the\nadditional path latency, as described in the publicly available\ndatasheet [1].\n\nThis patch only corrects for the MAC-Internal delay, which can be read\nout from the MAC_Ingress_Timestamp_Latency register, since the Phy\nframework currently does not support quer\u2026",
+      "rev_subject": "Revert \"net: stmmac: correct MAC propagation delay\"",
+      "rev_body_excerpt": "This reverts commit 20bf98c94146eb6fe62177817cb32f53e72dd2e8.\n\nRichard raised concerns about correctness of the code on previous\ngenerations of the HW.\n\nFixes: 20bf98c94146 (\"net: stmmac: correct MAC propagation delay\")\nLink: https://lore.kernel.org/all/ZMGIuKVP7BEotbrn@hoboy.vegasvil.org/\nLink: https://lore.kernel.org/r/20230726224054.3241127-1-kuba@kernel.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 9,
+      "orig_sha": "7255355a0636b4eff08d5e8139c77d98f151c4fc",
+      "rev_sha": "0ecff05e6c59dd82dbcb9706db911f7fd9f40fb8",
+      "orig_subject": "ice: Fix ice VF reset during iavf initialization",
+      "orig_body_excerpt": "Fix the current implementation that causes ice_trigger_vf_reset()\nto start resetting the VF even when the VF-NIC is still initializing.\n\nWhen we reset NIC with ice driver it can interfere with\niavf-vf initialization e.g. during consecutive resets induced by ice\n\niavf                ice\n  |                  |\n  |<-----------------|\n  |            ice resets vf\n iavf                |\n reset               |\n start               |\n  |<-----------------|\n  |             ice resets vf\n  |             causing iavf\n  |             initialization\n  |             error\n  |                  |\n iavf\n rese\u2026",
+      "rev_subject": "Revert \"ice: Fix ice VF reset during iavf initialization\"",
+      "rev_body_excerpt": "This reverts commit 7255355a0636b4eff08d5e8139c77d98f151c4fc.\n\nAfter this commit we are not able to attach VF to VM:\nvirsh attach-interface v0 hostdev --managed 0000:41:01.0 --mac 52:52:52:52:52:52\nerror: Failed to attach interface\nerror: Cannot set interface MAC to 52:52:52:52:52:52 for ifname enp65s0f0np0 vf 0: Resource temporarily unavailable\n\nice_check_vf_ready_for_cfg() already contain waiting for reset.\nNew condition in ice_check_vf_ready_for_reset() causing only problems.\n\nFixes: 7255355a0636 (\"ice: Fix ice VF reset during iavf initialization\")\nSigned-off-by: Petr Oros <poros@redhat.com\u2026"
+    },
+    {
+      "pair_idx": 10,
+      "orig_sha": "90bc21aaef4adaefceda2d385756138fc247c0c2",
+      "rev_sha": "42b118c9f97f5e0431b6a364a789c212bed96652",
+      "orig_subject": "net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode",
+      "orig_body_excerpt": "This patch adds MQPRIO Qdisc offload in full 'channel' mode which allows\nnot only setting up pri:tc mapping, but also configuring TX shapers on\nexternal port FIFOs. The K3 CPSW MQPRIO Qdisc offload is expected to work\nwith VLAN/priority tagged packets. Non-tagged packets have to be mapped\nonly to TC0.\n\n- TX traffic classes must be rated starting from TC that has highest\npriority and with no gaps\n- Traffic classes are used starting from 0, that has highest priority\n- min_rate defines Committed Information Rate (guaranteed)\n- max_rate defines Excess Information Rate (non guaranteed) and offloade\u2026",
+      "rev_subject": "Revert \"net: ethernet: ti: am65-cpsw: add mqprio qdisc offload in channel mode\"",
+      "rev_body_excerpt": "This reverts commit 90bc21aaef4adaefceda2d385756138fc247c0c2.\n\nPatch was merged too hastily, Vladimir requested changes in:\nhttps://lore.kernel.org/all/20230816121305.5dio5tk3chge2ndh@skbuf/\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 11,
+      "orig_sha": "cb39c35783f26892bb1a72b1115c94fa2e77f4c5",
+      "rev_sha": "7eb6deb3f55678216a6a0e956846c04958093ea5",
+      "orig_subject": "pds_core: Fix some kernel-doc comments",
+      "orig_body_excerpt": "Fix some kernel-doc comments to silence the warnings:\n\ndrivers/net/ethernet/amd/pds_core/auxbus.c:18: warning: Function parameter or member 'pf' not described in 'pds_client_register'\ndrivers/net/ethernet/amd/pds_core/auxbus.c:18: warning: Excess function parameter 'pf_pdev' description in 'pds_client_register'\ndrivers/net/ethernet/amd/pds_core/auxbus.c:58: warning: Function parameter or member 'pf' not described in 'pds_client_unregister'\ndrivers/net/ethernet/amd/pds_core/auxbus.c:58: warning: Excess function parameter 'pf_pdev' description in 'pds_client_unregister'\n\nSigned-off-by: Yang Li <\u2026",
+      "rev_subject": "Revert \"pds_core: Fix some kernel-doc comments\"",
+      "rev_body_excerpt": "This reverts commit cb39c35783f26892bb1a72b1115c94fa2e77f4c5.\nPatch was applied to hastily, the problem is already fixed\nin Alex's vfio tree:\nhttps://lore.kernel.org/all/20230821112237.105872b5.alex.williamson@redhat.com/\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 12,
+      "orig_sha": "b970ac68e0c46aec8049ba69e621a3e62353d2ce",
+      "rev_sha": "1b78dd34560e9962f8e917fe4adde6f2ab0eb89f",
+      "orig_subject": "wifi: mac80211_hwsim: check the return value of nla_put_u32",
+      "orig_body_excerpt": "Check the return value of nla_put_u32() and handle it accordingly.\n\nSigned-off-by: Mukesh Sisodiya <mukesh.sisodiya@intel.com>\nSigned-off-by: Gregory Greenman <gregory.greenman@intel.com>\nLink: https://lore.kernel.org/r/20230604120651.de5168568cf6.Ie16442af9be879fd835506ba5dade780edecfb60@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>",
+      "rev_subject": "Revert \"wifi: mac80211_hwsim: check the return value of nla_put_u32\"",
+      "rev_body_excerpt": "This reverts commit b970ac68e0c4 (\"wifi: mac80211_hwsim: check the\nreturn value of nla_put_u32\") since it introduced a memory leak in\nthe error path, which seems worse than sending an incomplete skb,\nand the put can't fail anyway since the SKB was just allocated.\n\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "pair_idx": 13,
+      "orig_sha": "39285e124edbc752331e98ace37cc141a6a3747a",
+      "rev_sha": "6afcf0fb92701487421aa73c692855aa70fbc796",
+      "orig_subject": "net: team: do not use dynamic lockdep key",
+      "orig_body_excerpt": "team interface has used a dynamic lockdep key to avoid false-positive\nlockdep deadlock detection. Virtual interfaces such as team usually\nhave their own lock for protecting private data.\nThese interfaces can be nested.\nteam0\n  |\nteam1\n\nEach interface's lock is actually different(team0->lock and team1->lock).\nSo,\nmutex_lock(&team0->lock);\nmutex_lock(&team1->lock);\nmutex_unlock(&team1->lock);\nmutex_unlock(&team0->lock);\nThe above case is absolutely safe. But lockdep warns about deadlock.\nBecause the lockdep understands these two locks are same. This is a\nfalse-positive lockdep warning.\n\nSo, in o\u2026",
+      "rev_subject": "Revert \"net: team: do not use dynamic lockdep key\"",
+      "rev_body_excerpt": "This reverts commit 39285e124edbc752331e98ace37cc141a6a3747a.\n\nLooks like the change has unintended consequences in exposing\nobjects before they are initialized. Let's drop this patch\nand try again in net-next.\n\nReported-by: syzbot+44ae022028805f4600fc@syzkaller.appspotmail.com\nFixes: 39285e124edb (\"net: team: do not use dynamic lockdep key\")\nLink: https://lore.kernel.org/all/20230907103124.6adb7256@kernel.org/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 14,
+      "orig_sha": "e76d44fe722761f5480b908e38c5ce1a2c2cb6d6",
+      "rev_sha": "c27153682eac34e04f5346dd554ad74a78d84c0e",
+      "orig_subject": "bnxt_en: Support QOS and TPID settings for the SRIOV VLAN",
+      "orig_body_excerpt": "Add these missing settings in the .ndo_set_vf_vlan() method.\nOlder firmware does not support the TPID setting so check for\nproper support.\n\nRemove the unused BNXT_VF_QOS flag.\n\nSigned-off-by: Sreekanth Reddy <sreekanth.reddy@broadcom.com>\nSigned-off-by: Michael Chan <michael.chan@broadcom.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"bnxt_en: Support QOS and TPID settings for the SRIOV VLAN\"",
+      "rev_body_excerpt": "This reverts commit e76d44fe722761f5480b908e38c5ce1a2c2cb6d6.\n\nWe no longer accept drivers extending their use of the legacy\nSR-IOV configuration APIs. Users should move to bridge offload.\n\nLink: https://lore.kernel.org/r/20231004112243.41cb6351@kernel.org/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 15,
+      "orig_sha": "662404b24a4c4d839839ed25e3097571f5938b9b",
+      "rev_sha": "8deeefb24786ea7950b37bde4516b286c877db00",
+      "orig_subject": "net/mlx5e: Block entering switchdev mode with ns inconsistency",
+      "orig_body_excerpt": "Upon entering switchdev mode, VF/SF representors are spawned in the\ndevlink instance's net namespace, whereas the PF net device transforms\ninto the uplink representor, remaining in the net namespace the PF net\ndevice was in. Therefore, if a PF net device's namespace is different from\nits parent devlink net namespace, entering switchdev mode can create an\nillegal situation where all representors sharing the same core device\nare NOT in the same net namespace.\n\nTo avoid this issue, block entering switchdev mode for devices whose child\nnetdev net namespace has diverged from the parent devlink's.\n\n\u2026",
+      "rev_subject": "Revert \"net/mlx5: Block entering switchdev mode with ns inconsistency\"",
+      "rev_body_excerpt": "This reverts commit 662404b24a4c4d839839ed25e3097571f5938b9b.\nThe revert is required due to the suspicion it is not good for anything\nand cause crash.\n\nFixes: 662404b24a4c (\"net/mlx5e: Block entering switchdev mode with ns inconsistency\")\nSigned-off-by: Gavin Li <gavinl@nvidia.com>\nReviewed-by: Jiri Pirko <jiri@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "pair_idx": 16,
+      "orig_sha": "e149353e6562f3e3246f75dfc4cca6a0cc5b4efc",
+      "rev_sha": "f59065401602f06dc5c5364284f3be30d52002ae",
+      "orig_subject": "wifi: ath11k: call ath11k_mac_fils_discovery() without condition",
+      "orig_body_excerpt": "Mac80211 does not set flags BSS_CHANGED_FILS_DISCOVERY and\nBSS_CHANGED_UNSOL_BCAST_PROBE_RESP if there are no updates to\nFILS discovery and unsolicited broadcast probe response transmission\nconfigurations respectively. This results in the transmissions getting\nstopped during BSS change operations which do not include these\nattributes. Remove the checks for the flags and always send the existing\nconfiguration to firmware.\n\nTested-on: IPQ8074 hw2.0 AHB WLAN.HK.2.7.0.1-01744-QCAHKSWPL_SILICONZ-1\n\nSigned-off-by: Aloka Dixit <quic_alokad@quicinc.com>\nAcked-by: Jeff Johnson <quic_jjohnson@quicinc.co\u2026",
+      "rev_subject": "Revert \"wifi: ath11k: call ath11k_mac_fils_discovery() without condition\"",
+      "rev_body_excerpt": "This reverts commit e149353e6562f3e3246f75dfc4cca6a0cc5b4efc. The commit caused\nQCA6390 hw2.0 firmware WLAN.HST.1.0.1-05266-QCAHSTSWPLZ_V2_TO_X86-1 to crash\nduring disconnect:\n\n[71990.787525] ath11k_pci 0000:72:00.0: firmware crashed: MHI_CB_EE_RDDM\n\nCloses: https://lore.kernel.org/all/87edhu3550.fsf@kernel.org/\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nReviewed-by: Jeff Johnson <quic_jjohnson@quicinc.com>\nLink: https://lore.kernel.org/r/20231023164120.651151-1-kvalo@kernel.org"
+    },
+    {
+      "pair_idx": 17,
+      "orig_sha": "95c337cce0e11d06a715da73e6796ade9216637f",
+      "rev_sha": "df3aafe501853c92bc9e25b05dcb030fee072962",
+      "orig_subject": "net/mlx5: DR, Supporting inline WQE when possible",
+      "orig_body_excerpt": "In WQE (Work Queue Entry), the two types of data segments memories are\npointers and inline data, where inline data is passed directly as\npart of the WQE.\nFor software steering, the maximal inline size should be less than\n2*MLX5_SEND_WQE_BB, i.e., the potential data must fit with the required\ninline WQE headers.\n\nTwo consecutive blocks (MLX5_SEND_WQE_BB) are not guaranteed to reside\non the same memory page. Hence, writes to MLX5_SEND_WQE_BB should be\ndone separately, i.e., each MLX5_SEND_WQE_BB  should be obtained using\nthe mlx5_wq_cyc_get_wqe macro.\n\nSigned-off-by: Itamar Gozlan <igozlan@nvidi\u2026",
+      "rev_subject": "Revert \"net/mlx5: DR, Supporting inline WQE when possible\"",
+      "rev_body_excerpt": "This reverts commit 95c337cce0e11d06a715da73e6796ade9216637f.\nThe revert is required due to the suspicion it cause some tests\nfail and will be moved to further investigation.\n\nFixes: 95c337cce0e1 (\"net/mlx5: DR, Supporting inline WQE when possible\")\nSigned-off-by: Itamar Gozlan <igozlan@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>\nLink: https://lore.kernel.org/r/20231114215846.5902-2-saeed@kernel.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 18,
+      "orig_sha": "efa5f1311c4998e9e6317c52bc5ee93b3a0f36df",
+      "rev_sha": "6a26310273c323380da21eb23fcfd50e31140913",
+      "orig_subject": "net: r8169: Disable multicast filter for RTL8168H and RTL8107E",
+      "orig_body_excerpt": "RTL8168H and RTL8107E ethernet adapters erroneously filter unicast\neapol packets unless allmulti is enabled. These devices correspond to\nRTL_GIGA_MAC_VER_46 and VER_48. Add an exception for VER_46 and VER_48\nin the same way that VER_35 has an exception.\n\nFixes: 6e1d0b898818 (\"r8169:add support for RTL8168H and RTL8107E\")\nSigned-off-by: Patrick Thompson <ptf@google.com>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nReviewed-by: Heiner Kallweit <hkallweit1@gmail.com>\nLink: https://lore.kernel.org/r/20231030205031.177855-1-ptf@google.com\nSigned-off-by: Paolo Abeni <pabeni@redhat.com>",
+      "rev_subject": "Revert \"net: r8169: Disable multicast filter for RTL8168H and RTL8107E\"",
+      "rev_body_excerpt": "This reverts commit efa5f1311c4998e9e6317c52bc5ee93b3a0f36df.\n\nI couldn't reproduce the reported issue. What I did, based on a pcap\npacket log provided by the reporter:\n- Used same chip version (RTL8168h)\n- Set MAC address to the one used on the reporters system\n- Replayed the EAPOL unicast packet that, according to the reporter,\n  was filtered out by the mc filter.\nThe packet was properly received.\n\nTherefore the root cause of the reported issue seems to be somewhere\nelse. Disabling mc filtering completely for the most common chip\nversion is a quite big hammer. Therefore revert the change and\u2026"
+    },
+    {
+      "pair_idx": 19,
+      "orig_sha": "3a4aa3cb83563df942be49d145ee3b7ddf17d6bb",
+      "rev_sha": "66ca8d4deca09bce3fc7bcf8ea7997fa1a51c33c",
+      "orig_subject": "net/mlx5e: fix double free of encap_header in update funcs",
+      "orig_body_excerpt": "Follow up to the previous patch to fix the same issue for\nmlx5e_tc_tun_update_header_ipv4{6} when mlx5_packet_reformat_alloc()\nfails.\n\nWhen mlx5_packet_reformat_alloc() fails, the encap_header allocated in\nmlx5e_tc_tun_update_header_ipv4{6} will be released within it. However,\ne->encap_header is already set to the previously freed encap_header\nbefore mlx5_packet_reformat_alloc(). As a result, the later\nmlx5e_encap_put() will free e->encap_header again, causing a double free\nissue.\n\nmlx5e_encap_put()\n     --> mlx5e_encap_dealloc()\n         --> kfree(e->encap_header)\n\nThis patch fix it by not se\u2026",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header in update funcs\"",
+      "rev_body_excerpt": "This reverts commit 3a4aa3cb83563df942be49d145ee3b7ddf17d6bb.\n\nThis patch is causing a null ptr issue, the proper fix is in the next\npatch.\n\nFixes: 3a4aa3cb8356 (\"net/mlx5e: fix double free of encap_header in update funcs\")\nSigned-off-by: Vlad Buslov <vladbu@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "pair_idx": 20,
+      "orig_sha": "6f9b1a0731662648949a1c0587f6acb3b7f8acf1",
+      "rev_sha": "5d089684dc434a31e08d32f0530066d0025c52e4",
+      "orig_subject": "net/mlx5e: fix double free of encap_header",
+      "orig_body_excerpt": "When mlx5_packet_reformat_alloc() fails, the encap_header allocated in\nmlx5e_tc_tun_create_header_ipv4{6} will be released within it. However,\ne->encap_header is already set to the previously freed encap_header\nbefore mlx5_packet_reformat_alloc(). As a result, the later\nmlx5e_encap_put() will free e->encap_header again, causing a double free\nissue.\n\nmlx5e_encap_put()\n    --> mlx5e_encap_dealloc()\n        --> kfree(e->encap_header)\n\nThis happens when cmd: MLX5_CMD_OP_ALLOC_PACKET_REFORMAT_CONTEXT fail.\n\nThis patch fix it by not setting e->encap_header until\nmlx5_packet_reformat_alloc() success.\u2026",
+      "rev_subject": "Revert \"net/mlx5e: fix double free of encap_header\"",
+      "rev_body_excerpt": "This reverts commit 6f9b1a0731662648949a1c0587f6acb3b7f8acf1.\n\nThis patch is causing a null ptr issue, the proper fix is in the next\npatch.\n\nFixes: 6f9b1a073166 (\"net/mlx5e: fix double free of encap_header\")\nSigned-off-by: Vlad Buslov <vladbu@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "pair_idx": 21,
+      "orig_sha": "4e25b661f484df54b6751b65f9ea2434a3b67539",
+      "rev_sha": "b7bbd698c90591546d22093181e266785f08c18b",
+      "orig_subject": "net/mlx5e: Check the number of elements before walk TC rhashtable",
+      "orig_body_excerpt": "After IPSec TX tables are destroyed, the flow rules in TC rhashtable,\nwhich have the destination to IPSec, are restored to the original\none, the uplink.\n\nHowever, when the device is in switchdev mode and unload driver with\nIPSec rules configured, TC rhashtable cleanup is done before IPSec\ncleanup, which means tc_ht->tbl is already freed when walking TC\nrhashtable, in order to restore the destination. So add the checking\nbefore walking to avoid unexpected behavior.\n\nFixes: d1569537a837 (\"net/mlx5e: Modify and restore TC rules for IPSec TX rules\")\nSigned-off-by: Jianbo Liu <jianbol@nvidia.com>\nS\u2026",
+      "rev_subject": "Revert \"net/mlx5e: Check the number of elements before walk TC rhashtable\"",
+      "rev_body_excerpt": "This reverts commit 4e25b661f484df54b6751b65f9ea2434a3b67539.\n\nThis Commit was mistakenly applied by pulling the wrong tag, remove it.\n\nFixes: 4e25b661f484 (\"net/mlx5e: Check the number of elements before walk TC rhashtable\")\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "pair_idx": 22,
+      "orig_sha": "1f1f7d548a00ebe50808cb1f580df9693e194a7c",
+      "rev_sha": "e75fda64f0fee2599e28b123594375ccd8991507",
+      "orig_subject": "wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ",
+      "orig_body_excerpt": "Like ATH12K_PCI_IRQ_CE0_OFFSET, define ATH12K_PCI_IRQ_DP_OFFSET for\nDP to save the IRQ instead of base_vector from MSI config.\n\nTested-on: WCN7850 hw2.0 PCI WLAN.HMT.1.0-03427-QCAHMTSWPL_V1.0_V2.0_SILICONZ-1.15378.4\n\nSigned-off-by: Kang Yang <quic_kangyang@quicinc.com>\nAcked-by: Jeff Johnson <quic_jjohnson@quicinc.com>\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nLink: https://lore.kernel.org/r/20231121021304.12966-4-quic_kangyang@quicinc.com",
+      "rev_subject": "Revert \"wifi: ath12k: use ATH12K_PCI_IRQ_DP_OFFSET for DP IRQ\"",
+      "rev_body_excerpt": "This reverts commit 1f1f7d548a00ebe50808cb1f580df9693e194a7c. The commit\ncaused bootup failure on QCN9274 hw2.0 platform. Incorrect hardcode DP\nirq offset overwrite the CE irq, which caused the driver to miss the\nmandatory bootup message from the firmware through the CE interrupt. This\noccurs because the CE count differs between platforms. The revert has no\nimpact since the original change was based on an incorrect assumption.\n\nLog:\n\nath12k_pci 0000:06:00.0: fw_version 0x1011001d fw_build_timestamp 2022-12-02 01:16 fw_build_id QC_IMAGE_VERSION_STRING=WLAN.WBE.1.0.1-00029-QCAHKSWPL_SILICONZ-1\na\u2026"
+    },
+    {
+      "pair_idx": 23,
+      "orig_sha": "cff9c565e65f3622e8dc1dcc21c1520a083dff35",
+      "rev_sha": "3e64db35bc37edbe9e37aaa987df92cde12ddb6c",
+      "orig_subject": "net: mdio: get/put device node during (un)registration",
+      "orig_body_excerpt": "The __of_mdiobus_register() function was storing the device node in\ndev.of_node without increasing its reference count. It implicitly relied\non the caller to maintain the allocated node until the mdiobus was\nunregistered.\n\nNow, __of_mdiobus_register() will acquire the node before assigning it,\nand of_mdiobus_unregister_callback() will be called at the end of\nmdio_unregister().\n\nDrivers can now release the node immediately after MDIO registration.\nSome of them are already doing that even before this patch.\n\nSigned-off-by: Luiz Angelo Daros de Luca <luizluca@gmail.com>\nSigned-off-by: David S. Mi\u2026",
+      "rev_subject": "Revert \"net: mdio: get/put device node during (un)registration\"",
+      "rev_body_excerpt": "This reverts commit cff9c565e65f3622e8dc1dcc21c1520a083dff35.\n\nRevert based on feedback from Russell.\n\nLink: https://lore.kernel.org/all/ZZPtUIRerqTI2%2Fyh@shell.armlinux.org.uk/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 24,
+      "orig_sha": "50648968b3e3c193b45eaca07840111c9d4fdb74",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add ethtool support",
+      "orig_body_excerpt": "Add support for the following ethtool commands:\n\nethtool -i|--driver devname\nethtool devname\nethtool -S|--statistics devname\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 25,
+      "orig_sha": "5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add hardware configuration APIs",
+      "orig_body_excerpt": "Implement hardware resource init and shutdown helper APIs, like\nhardware Tx/Rx queue init/enable/disable/reset.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 26,
+      "orig_sha": "6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx ring resource setup and cleanup",
+      "orig_body_excerpt": "Implement Tx/Rx ring resource allocation and cleanup.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 27,
+      "orig_sha": "77cef1e02104529f54c5b8b4126317eda3ff132d",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add Tx/Rx processing and interrupt support",
+      "orig_body_excerpt": "Add support to enable MSI-x and register interrupts.\nAdd support to process Tx and Rx traffic. Includes processing\nTx completions and Rx refill.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 28,
+      "orig_sha": "8f8d322bc47c1c5ecab1f2238b644e30f69cc475",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add support for ndo ops",
+      "orig_body_excerpt": "Add support for ndo ops to set MAC address, change MTU, get stats.\nAdd control path support to set MAC address, change MTU, get stats,\nset speed, get and set link mode.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 29,
+      "orig_sha": "db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: add VF-PF mailbox communication.",
+      "orig_body_excerpt": "Implement VF-PF mailbox to send all control commands from VF to PF\nand receive responses and notifications from PF to VF.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 30,
+      "orig_sha": "ebdc193b2ce209bfc1ebec2f777cd7bac00b547c",
+      "rev_sha": "63c7234f50e8e760fb6b0abdc2bfb6ce83d56cc9",
+      "orig_subject": "octeon_ep_vf: Add driver framework and device initialization",
+      "orig_body_excerpt": "Add driver framework and device setup and initialization for Octeon\nPCI Endpoint NIC VF.\n\nAdd implementation to load module, initialize, register network device,\ncleanup and unload module.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"octeon_ep_vf: add octeon_ep_vf driver\"",
+      "rev_body_excerpt": "This reverts commit c902ba322cfda8ebe54ffd53392ef7e2ef5d1c65.\nThis reverts commit 50648968b3e3c193b45eaca07840111c9d4fdb74.\nThis reverts commit 77cef1e02104529f54c5b8b4126317eda3ff132d.\nThis reverts commit 8f8d322bc47c1c5ecab1f2238b644e30f69cc475.\nThis reverts commit 6ca7b5486ebd5e7985f0c98a2ac7ae49078043a4.\nThis reverts commit db468f92c3b9437dfeb1dcf55d9b7d1b97769a6c.\nThis reverts commit 5f8c64c2344c888a03fa4b7fd8c3b5e0c235d879.\nThis reverts commit ebdc193b2ce209bfc1ebec2f777cd7bac00b547c.\n\nThe driver needs more work.\n\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 31,
+      "orig_sha": "02018c544ef113e980a2349eba89003d6f399d22",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "orig_body_excerpt": "Link topologies containing multiple network PHYs attached to the same\nnet_device can be found when using a PHY as a media converter for use\nwith an SFP connector, on which an SFP transceiver containing a PHY can\nbe used.\n\nWith the current model, the transceiver's PHY can't be used for\noperations such as cable testing, timestamping, macsec offload, etc.\n\nThe reason being that most of the logic for these configuration, coming\nfrom either ethtool netlink or ioctls tend to use netdev->phydev, which\nin multi-phy systems will reference the PHY closest to the MAC.\n\nIntroduce a numbering scheme allowi\u2026",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "rev_body_excerpt": "This reverts commit 32bb4515e34469975abc936deb0a116c4a445817.\nThis reverts commit d078d480639a4f3b5fc2d56247afa38e0956483a.\nThis reverts commit fcc4b105caa4b844bf043375bf799c20a9c99db1.\nThis reverts commit 345237dbc1bdbb274c9fb9ec38976261ff4a40b8.\nThis reverts commit 7db69ec9cfb8b4ab50420262631fb2d1908b25bf.\nThis reverts commit 95132a018f00f5dad38bdcfd4180d1af955d46f6.\nThis reverts commit 63d5eaf35ac36cad00cfb3809d794ef0078c822b.\nThis reverts commit c29451aefcb42359905d18678de38e52eccb3bb5.\nThis reverts commit 2ab0edb505faa9ac90dee1732571390f074e8113.\nThis reverts commit dedd702a35793ab462fce4\u2026"
+    },
+    {
+      "pair_idx": 32,
+      "orig_sha": "034fcc210349b873ece7356905be5c6ca11eef2a",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "orig_body_excerpt": "There are a few PHY drivers that can handle SFP modules through their\nsfp_upstream_ops. Introduce Phylib helpers to keep track of connected\nSFP PHYs in a netdevice's namespace, by adding the SFP PHY to the\nupstream PHY's netdev's namespace.\n\nBy doing so, these SFP PHYs can be enumerated and exposed to users,\nwhich will be able to use their capabilities.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "rev_body_excerpt": "This reverts commit 32bb4515e34469975abc936deb0a116c4a445817.\nThis reverts commit d078d480639a4f3b5fc2d56247afa38e0956483a.\nThis reverts commit fcc4b105caa4b844bf043375bf799c20a9c99db1.\nThis reverts commit 345237dbc1bdbb274c9fb9ec38976261ff4a40b8.\nThis reverts commit 7db69ec9cfb8b4ab50420262631fb2d1908b25bf.\nThis reverts commit 95132a018f00f5dad38bdcfd4180d1af955d46f6.\nThis reverts commit 63d5eaf35ac36cad00cfb3809d794ef0078c822b.\nThis reverts commit c29451aefcb42359905d18678de38e52eccb3bb5.\nThis reverts commit 2ab0edb505faa9ac90dee1732571390f074e8113.\nThis reverts commit dedd702a35793ab462fce4\u2026"
+    },
+    {
+      "pair_idx": 33,
+      "orig_sha": "9c5625f559ad6fe9f6f733c11475bf470e637d34",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "orig_body_excerpt": "Pass the phy_device as a parameter to the sfp upstream .disconnect_phy\noperation. This is preparatory work to help track phy devices across\na net_device's link.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "rev_body_excerpt": "This reverts commit 32bb4515e34469975abc936deb0a116c4a445817.\nThis reverts commit d078d480639a4f3b5fc2d56247afa38e0956483a.\nThis reverts commit fcc4b105caa4b844bf043375bf799c20a9c99db1.\nThis reverts commit 345237dbc1bdbb274c9fb9ec38976261ff4a40b8.\nThis reverts commit 7db69ec9cfb8b4ab50420262631fb2d1908b25bf.\nThis reverts commit 95132a018f00f5dad38bdcfd4180d1af955d46f6.\nThis reverts commit 63d5eaf35ac36cad00cfb3809d794ef0078c822b.\nThis reverts commit c29451aefcb42359905d18678de38e52eccb3bb5.\nThis reverts commit 2ab0edb505faa9ac90dee1732571390f074e8113.\nThis reverts commit dedd702a35793ab462fce4\u2026"
+    },
+    {
+      "pair_idx": 34,
+      "orig_sha": "dedd702a35793ab462fce4c737eeba0badf9718e",
+      "rev_sha": "fe1eb24bd5ade085914248c527044e942f75e06a",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "orig_body_excerpt": "Knowing the bus name is helpful when we want to expose the link topology\nto userspace, add a helper to return the SFP bus name.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"Introduce PHY listing and link_topology tracking\"",
+      "rev_body_excerpt": "This reverts commit 32bb4515e34469975abc936deb0a116c4a445817.\nThis reverts commit d078d480639a4f3b5fc2d56247afa38e0956483a.\nThis reverts commit fcc4b105caa4b844bf043375bf799c20a9c99db1.\nThis reverts commit 345237dbc1bdbb274c9fb9ec38976261ff4a40b8.\nThis reverts commit 7db69ec9cfb8b4ab50420262631fb2d1908b25bf.\nThis reverts commit 95132a018f00f5dad38bdcfd4180d1af955d46f6.\nThis reverts commit 63d5eaf35ac36cad00cfb3809d794ef0078c822b.\nThis reverts commit c29451aefcb42359905d18678de38e52eccb3bb5.\nThis reverts commit 2ab0edb505faa9ac90dee1732571390f074e8113.\nThis reverts commit dedd702a35793ab462fce4\u2026"
+    },
+    {
+      "pair_idx": 35,
+      "orig_sha": "36af9f25ddfd311da82628f194c794786467cb12",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Use interrupt mode INTM=1 for per channel irq",
+      "orig_body_excerpt": "Enable per DMA channel interrupt that uses shared peripheral\ninterrupt (SPI), so only per channel TX and RX intr (TI/RI)\nare handled by TX/RX ISR without calling common interrupt ISR.\n\nSigned-off-by: Teoh Ji Sheng <ji.sheng.teoh@intel.com>\nSigned-off-by: Swee Leong Ching <leong.ching.swee@intel.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "rev_body_excerpt": "Revert \"net: stmmac: Use interrupt mode INTM=1 for per channel irq\"\nThis reverts commit 36af9f25ddfd311da82628f194c794786467cb12.\nRevert \"net: stmmac: Add support for TX/RX channel interrupt\"\nThis reverts commit 9072e03d32088137a435ddf3aa95fd6e038d69d8.\nRevert \"net: stmmac: Make MSI interrupt routine generic\"\nThis reverts commit 477bd4beb93bf9ace9bda71f1437b191befa9cf4.\nRevert \"dt-bindings: net: snps,dwmac: per channel irq\"\nThis reverts commit 67d47c8ada0f8795bfcdb85cc8f2ad3ce556674b.\n\nDevice tree bindings need to be reviewed.\n\nLink: https://lore.kernel.org/all/2df9fe3e-7971-4aa2-89a9-0e085b3b\u2026"
+    },
+    {
+      "pair_idx": 36,
+      "orig_sha": "477bd4beb93bf9ace9bda71f1437b191befa9cf4",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Make MSI interrupt routine generic",
+      "orig_body_excerpt": "There is no support for per DMA channel interrupt for non-MSI platform,\nwhere the MAC's per channel interrupt hooks up to interrupt controller(GIC)\nthrough shared peripheral interrupt(SPI) to handle interrupt from TX/RX\ntransmit channel.\n\nThis patch generalize the existing MSI ISR to also support non-MSI\nplatform.\n\nSigned-off-by: Teoh Ji Sheng <ji.sheng.teoh@intel.com>\nSigned-off-by: Swee Leong Ching <leong.ching.swee@intel.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "rev_body_excerpt": "Revert \"net: stmmac: Use interrupt mode INTM=1 for per channel irq\"\nThis reverts commit 36af9f25ddfd311da82628f194c794786467cb12.\nRevert \"net: stmmac: Add support for TX/RX channel interrupt\"\nThis reverts commit 9072e03d32088137a435ddf3aa95fd6e038d69d8.\nRevert \"net: stmmac: Make MSI interrupt routine generic\"\nThis reverts commit 477bd4beb93bf9ace9bda71f1437b191befa9cf4.\nRevert \"dt-bindings: net: snps,dwmac: per channel irq\"\nThis reverts commit 67d47c8ada0f8795bfcdb85cc8f2ad3ce556674b.\n\nDevice tree bindings need to be reviewed.\n\nLink: https://lore.kernel.org/all/2df9fe3e-7971-4aa2-89a9-0e085b3b\u2026"
+    },
+    {
+      "pair_idx": 37,
+      "orig_sha": "9072e03d32088137a435ddf3aa95fd6e038d69d8",
+      "rev_sha": "e9ee910218ffd420454b52a052d6f1087354905b",
+      "orig_subject": "net: stmmac: Add support for TX/RX channel interrupt",
+      "orig_body_excerpt": "Enable TX/RX channel interrupt registration for MAC that interrupts CPU\nthrough shared peripheral interrupt (SPI).\n\nPer channel interrupts and interrupt-names are registered through,\nEg: 4 tx and 4 rx channels:\ninterrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>,\n             <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>,\n             <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>,\n             <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;\n             <GIC_SPI 104 IRQ_TYPE_LEVEL_HIGH>;\n             <GIC_SPI 105 IRQ_TYPE_LEVEL_HIGH>;\n             <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;\n             <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;\ninter\u2026",
+      "rev_subject": "Revert \"net: stmmac: Enable Per DMA Channel interrupt\"",
+      "rev_body_excerpt": "Revert \"net: stmmac: Use interrupt mode INTM=1 for per channel irq\"\nThis reverts commit 36af9f25ddfd311da82628f194c794786467cb12.\nRevert \"net: stmmac: Add support for TX/RX channel interrupt\"\nThis reverts commit 9072e03d32088137a435ddf3aa95fd6e038d69d8.\nRevert \"net: stmmac: Make MSI interrupt routine generic\"\nThis reverts commit 477bd4beb93bf9ace9bda71f1437b191befa9cf4.\nRevert \"dt-bindings: net: snps,dwmac: per channel irq\"\nThis reverts commit 67d47c8ada0f8795bfcdb85cc8f2ad3ce556674b.\n\nDevice tree bindings need to be reviewed.\n\nLink: https://lore.kernel.org/all/2df9fe3e-7971-4aa2-89a9-0e085b3b\u2026"
+    },
+    {
+      "pair_idx": 38,
+      "orig_sha": "22c4640698a1d47606b5a4264a584e8046641784",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Implement management PF Ethernet profile",
+      "orig_body_excerpt": "Add management PF modules, which introduce support for the structures\nneeded to create the resources for the MGMT PF to work.\nAlso, add the necessary calls and functions to establish this\nfunctionality.\n\nSigned-off-by: Armen Ratner <armeng@nvidia.com>\nReviewed-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>\nReviewed-by: Daniel Jurgens <danielj@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 39,
+      "orig_sha": "4a04a31f49320d078b8078e1da4b0e2faca5dfa3",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Introduce SD lib",
+      "orig_body_excerpt": "Add Socket-Direct API with empty/minimal implementation.\nWe fill-in the implementation gradually in downstream patches.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 40,
+      "orig_sha": "605fcce33b2d1beb0139b6e5913fa0b2062116b2",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement steering for primary and secondaries",
+      "orig_body_excerpt": "Implement the needed SD steering adjustments for the primary and\nsecondaries.\n\nWhile the SD multiple devices are used to avoid cross-numa memory, when\nit comes to chip level all traffic goes only through the primary device.\nThe secondaries are forced to silent mode, to guarantee they are not\ninvolved in any unexpected ingress/egress traffic.\n\nIn RX, secondary devices will not have steering objects. Traffic will be\nsteered from the primary device to the RQs of a secondary device using\nadvanced cross-vhca RX steering capabilities.\n\nIn TX, the primary creates a new TX flow table, which is aliased\u2026",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 41,
+      "orig_sha": "63b9ce944c0e26c44c42cdd5095c2e9851c1a8ff",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement basic query and instantiation",
+      "orig_body_excerpt": "Add implementation for querying the MPIR register for Socket-Direct\nattributes, and instantiating a SD struct accordingly.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 42,
+      "orig_sha": "83a59ce0057b7753d7fbece194b89622c663b2a6",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Block TLS device offload on combined SD netdev",
+      "orig_body_excerpt": "1) Each TX TLS device offloaded context has its own TIS object.  Extra work\nis needed to get it working in a SD environment, where a stream can move\nbetween different SQs (belonging to different mdevs).\n\n2) Each RX TLS device offloaded context needs a DEK object from the DEK\npool.\n\nExtra work is needed to get it working in a SD environment, as the DEK\npool currently falsely depends on TX cap, and is on the primary device\nonly.\n\nDisallow this combination for now.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvi\u2026",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 43,
+      "orig_sha": "a45af9a96740873db9a4b5bb493ce2ad81ccb4d5",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Implement devcom communication and primary election",
+      "orig_body_excerpt": "Use devcom to communicate between the different devices. Add a new\ndevcom component type for this.\n\nEach device registers itself to the devcom component <SD, group ID>.\nOnce all devices of a component are registered, the component becomes\nready, and a primary device is elected.\n\nIn principle, any of the devices can act as a primary, they are all\ncapable, and a random election would've worked. However, we aim to\nachieve predictability and consistency, hence each group always choses\nthe same device, with the lowest PCI BUS number, as primary.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nSign\u2026",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 44,
+      "orig_sha": "a7e7b40c4bc115dbf2a2bb453d7bbb2e0ea99703",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Use the correct lag ports number when creating TISes",
+      "orig_body_excerpt": "The cited commit moved the code of mlx5e_create_tises() and changed the\nloop to create TISes over MLX5_MAX_PORTS constant value, instead of\ngetting the correct lag ports supported by the device, which can cause\nFW errors on devices with less than MLX5_MAX_PORTS ports.\n\nChange that back to mlx5e_get_num_lag_ports(mdev).\n\nAlso IPoIB interfaces create there own TISes, they don't use the eth\nTISes, pass a flag to indicate that.\n\nFixes: b25bd37c859f (\"net/mlx5: Move TISes from priv to mdev HW resources\")\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 45,
+      "orig_sha": "c4fb94aa822d6c9d05fc3c5aee35c7e339061dc1",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Create EN core HW resources for all secondary devices",
+      "orig_body_excerpt": "Traffic queues will be created on all devices, including the\nsecondaries. Create the needed core layer resources for them as well.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 46,
+      "orig_sha": "c73a3ab8fa6e93a783bd563938d7cf00d62d5d34",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Support cross-vhca RSS",
+      "orig_body_excerpt": "Implement driver support for the HW feature that allows RX steering of\none device to target other device's RQs.\n\nIn SD multi-mdev netdev mode, we set the secondaries into silent mode,\ndisconnecting them from the network. This feature is then used to steer\ntraffic from the primary to the secondaries.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 47,
+      "orig_sha": "c82d360325112ccc512fc11a3b68cdcdf04a1478",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: SD, Add informative prints in kernel log",
+      "orig_body_excerpt": "Print to kernel log when an SD group moves from/to ready state.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 48,
+      "orig_sha": "c88c49ac9c18fb7c3fa431126de1d8f8f555e912",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Enable SD feature",
+      "orig_body_excerpt": "Have an actual mlx5_sd instance in the core device, and fix the getter\naccordingly. This allows SD stuff to flow, the feature becomes supported\nonly here.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 49,
+      "orig_sha": "d72baceb92539a178d2610b0e9ceb75706a75b55",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Support per-mdev queue counter",
+      "orig_body_excerpt": "Each queue counter object counts some events (in hardware) for the RQs\nthat are attached to it, like events of packet drops due to no receive\nWQE (rx_out_of_buffer).\n\nEach RQ can be attached to a queue counter only within the same vhca. To\nstill cover all RQs with these counters, we create multiple instances,\none per vhca.\n\nThe result that's shown to the user is now the sum of all instances.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 50,
+      "orig_sha": "e04984a37398b3f4f5a79c993b94c6b1224184cc",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5: Fix query of sd_group field",
+      "orig_body_excerpt": "The sd_group field moved in the HW spec from the MPIR register\nto the vport context.\nAlign the query accordingly.\n\nFixes: f5e956329960 (\"net/mlx5: Expose Management PCIe Index Register (MPIR)\")\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 51,
+      "orig_sha": "e2578b4f983cfcd47837bbe3bcdbf5920e50b2ad",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Create single netdev per SD group",
+      "orig_body_excerpt": "Integrate the SD library calls into the auxiliary_driver ops in\npreparation for creating a single netdev for the multiple devices\nbelonging to the same SD group.\n\nSD is still disabled at this stage. It is enabled by a downstream patch\nwhen all needed parts are implemented.\n\nThe netdev is created only when the SD group, with all its participants,\nare ready. It is later destroyed if any of the participating devices\ndrops.\n\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nReviewed-by: Gal Pressman <gal@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 52,
+      "orig_sha": "e4f9686bdee7b4dd89e0ed63cd03606e4bda4ced",
+      "rev_sha": "3fbf61207c66ff7ac9b60ab76d4bfd239f97e973",
+      "orig_subject": "net/mlx5e: Let channels be SD-aware",
+      "orig_body_excerpt": "Distribute the channels between the different SD-devices to acheive\nlocal numa node performance on multiple numas.\n\nEach channel works against one specific mdev, creating all datapath\nqueues against it.\n\nWe distribute channels to mdevs in a round-robin policy.\n\nExample for 2 mdevs and 6 channels:\n+-------+---------+\n| ch ix | mdev ix |\n+-------+---------+\n|   0   |    0    |\n|   1   |    1    |\n|   2   |    0    |\n|   3   |    1    |\n|   4   |    0    |\n|   5   |    1    |\n+-------+---------+\n\nThis round-robin distribution policy is preferred over another suggested\nintuitive distribution, in w\u2026",
+      "rev_subject": "Revert \"mlx5 updates 2023-12-20\"",
+      "rev_body_excerpt": "Revert \"net/mlx5: Implement management PF Ethernet profile\"\nThis reverts commit 22c4640698a1d47606b5a4264a584e8046641784.\nRevert \"net/mlx5: Enable SD feature\"\nThis reverts commit c88c49ac9c18fb7c3fa431126de1d8f8f555e912.\nRevert \"net/mlx5e: Block TLS device offload on combined SD netdev\"\nThis reverts commit 83a59ce0057b7753d7fbece194b89622c663b2a6.\nRevert \"net/mlx5e: Support per-mdev queue counter\"\nThis reverts commit d72baceb92539a178d2610b0e9ceb75706a75b55.\nRevert \"net/mlx5e: Support cross-vhca RSS\"\nThis reverts commit c73a3ab8fa6e93a783bd563938d7cf00d62d5d34.\nRevert \"net/mlx5e: Let channels \u2026"
+    },
+    {
+      "pair_idx": 53,
+      "orig_sha": "b34ab3527b9622ca4910df24ff5beed5aa66c6b5",
+      "rev_sha": "3222bc997a24821ea4f96d1a9108dafeadc00cfb",
+      "orig_subject": "net: macsec: use skb_ensure_writable_head_tail to expand the skb",
+      "orig_body_excerpt": "Use skb_ensure_writable_head_tail to expand the skb if needed instead of\nreimplementing a similar operation.\n\nSigned-off-by: Radu Pirea (NXP OSS) <radu-nicolae.pirea@oss.nxp.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "Revert \"net: macsec: use skb_ensure_writable_head_tail to expand the skb\"",
+      "rev_body_excerpt": "This reverts commit b34ab3527b9622ca4910df24ff5beed5aa66c6b5.\n\nUsing skb_ensure_writable_head_tail without a call to skb_unshare causes\nthe MACsec stack to operate on the original skb rather than a copy in the\nmacsec_encrypt path. This causes the buffer to be exceeded in space, and\nleads to warnings generated by skb_put operations. Opting to revert this\nchange since skb_copy_expand is more efficient than\nskb_ensure_writable_head_tail followed by a call to skb_unshare.\n\nLog:\n  ------------[ cut here ]------------\n  kernel BUG at net/core/skbuff.c:2464!\n  invalid opcode: 0000 [#1] SMP KASAN\n  CP\u2026"
+    },
+    {
+      "pair_idx": 54,
+      "orig_sha": "a2a7f98aeeec48118fac73c22bd54f8889815e16",
+      "rev_sha": "16c595a53c5f37c2345f4b4b82f7eb927c2dda5e",
+      "orig_subject": "net: ethernet: qualcomm: Remove QDF24xx support",
+      "orig_body_excerpt": "This SoC family was destined for server use, featuring Qualcomm's very\ninteresting Kryo cores (before \"Kryo\" became a marketing term for Arm\ncores with small modifications). It did however not leave the labs of\nQualcomm and presumably some partners, nor was it ever productized.\n\nRemove the related drivers, as they seem to be long obsolete.\n\nSigned-off-by: Konrad Dybcio <konrad.dybcio@linaro.org>\nAcked-by: Timur Tabi <timur@kernel.org>\nLink: https://lore.kernel.org/r/20240122-topic-qdf_cleanup_net-v1-1-caf0d9c4408a@linaro.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>",
+      "rev_subject": "Revert \"net: ethernet: qualcomm: Remove QDF24xx support\"",
+      "rev_body_excerpt": "This reverts commit a2a7f98aeeec48118fac73c22bd54f8889815e16.\n\nKonrad mentioned that Qualcomm appears to use these devices, still,\ninternally, even tho they never made it to the broader market.\n\nLink: https://lore.kernel.org/all/0679f568-60e7-47d8-b86e-052a9eb4c103@linaro.org/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 55,
+      "orig_sha": "1b5ea7ffb7a3bdfffb4b7f40ce0d20a3372ee405",
+      "rev_sha": "ba0b78371c46b2104197ff2c244f13f011ddfa80",
+      "orig_subject": "net: bcmgenet: Ensure MDIO unregistration has clocks enabled",
+      "orig_body_excerpt": "With support for Ethernet PHY LEDs having been added, while\nunregistering a MDIO bus and its child device liks PHYs there may be\n\"late\" accesses to the MDIO bus. One typical use case is setting the PHY\nLEDs brightness to OFF for instance.\n\nWe need to ensure that the MDIO bus controller remains entirely\nfunctional since it runs off the main GENET adapter clock.\n\nCc: stable@vger.kernel.org\nLink: https://lore.kernel.org/all/20230617155500.4005881-1-andrew@lunn.ch/\nFixes: 9a4e79697009 (\"net: bcmgenet: utilize generic Broadcom UniMAC MDIO controller driver\")\nSigned-off-by: Florian Fainelli <florian\u2026",
+      "rev_subject": "Revert \"net: bcmgenet: Ensure MDIO unregistration has clocks enabled\"",
+      "rev_body_excerpt": "This reverts commit 1b5ea7ffb7a3bdfffb4b7f40ce0d20a3372ee405 (\"net:\nbcmgenet: Ensure MDIO unregistration has clocks enabled\"). This is no\nlonger necessary now that the MDIO bus controller has a clock that it\ncan manage around the I/O accesses.\n\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nSigned-off-by: Florian Fainelli <florian.fainelli@broadcom.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "pair_idx": 56,
+      "orig_sha": "2920dd92b980c73d15c1a187b4cb7820521cf9fa",
+      "rev_sha": "f490c492e946d8ffbe65ad4efc66de3c5ede30a4",
+      "orig_subject": "net: dsa: mt7530: disable LEDs before reset",
+      "orig_body_excerpt": "Disable LEDs just before resetting the MT7530 to avoid\nsituations where the ESW_P4_LED_0 and ESW_P3_LED_0 pin\nstates may cause an unintended external crystal frequency\nto be selected.\n\nThe HT_XTAL_FSEL (External Crystal Frequency Selection)\nfield of HWTRAP (the Hardware Trap register) stores a\n2-bit value that represents the state of the ESW_P4_LED_0\nand ESW_P4_LED_0 pins (seemingly) sampled just after the\nMT7530 has been reset, as:\n\n    ESW_P4_LED_0    ESW_P3_LED_0    Frequency\n    -----------------------------------------\n    0               1               20MHz\n    1               0       \u2026",
+      "rev_subject": "net: dsa: mt7530: prevent possible incorrect XTAL frequency selection",
+      "rev_body_excerpt": "On MT7530, the HT_XTAL_FSEL field of the HWTRAP register stores a 2-bit\nvalue that represents the frequency of the crystal oscillator connected to\nthe switch IC. The field is populated by the state of the ESW_P4_LED_0 and\nESW_P4_LED_0 pins, which is done right after reset is deasserted.\n\n  ESW_P4_LED_0    ESW_P3_LED_0    Frequency\n  -----------------------------------------\n  0               0               Reserved\n  0               1               20MHz\n  1               0               40MHz\n  1               1               25MHz\n\nOn MT7531, the XTAL25 bit of the STRAP register stores this\u2026"
+    },
+    {
+      "pair_idx": 57,
+      "orig_sha": "9ab4ad295622a3481818856762471c1f8c830e18",
+      "rev_sha": "72076fc9fe60b9143cd971fd8737718719bc512e",
+      "orig_subject": "tg3: Remove residual error handling in tg3_suspend",
+      "orig_body_excerpt": "As of now, tg3_power_down_prepare always ends with success, but\nthe error handling code from former tg3_set_power_state call is still here.\n\nThis code became unreachable in commit c866b7eac073 (\"tg3: Do not use\nlegacy PCI power management\").\n\nRemove (now unreachable) error handling code for simplification and change\ntg3_power_down_prepare to a void function as its result is no more checked.\n\nSigned-off-by: Nikita Kiryushin <kiryushin@ancud.ru>\nReviewed-by: Michael Chan <michael.chan@broadcom.com>\nReviewed-by: Simon Horman <horms@kernel.org>\nLink: https://lore.kernel.org/r/20240401191418.361747\u2026",
+      "rev_subject": "Revert \"tg3: Remove residual error handling in tg3_suspend\"",
+      "rev_body_excerpt": "This reverts commit 9ab4ad295622a3481818856762471c1f8c830e18.\n\nI went out of coffee and applied it to the wrong tree. Blame on me.\n\nSigned-off-by: Paolo Abeni <pabeni@redhat.com>"
+    },
+    {
+      "pair_idx": 58,
+      "orig_sha": "77f5924fc41c243e907c80ce2576902d3a9cb336",
+      "rev_sha": "55e2843dd33a55f448579f1ab69aabe6f7077b04",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "orig_body_excerpt": "In order to connect to networks which require 802.11w, add the\nMFP_CAPABLE flag and let mac80211 do the actual crypto in software.\n\nWhen a robust management frames is received, rx_dec->swdec is not set,\neven though the HW did not decrypt it. Extend the check and don't set\nRX_FLAG_DECRYPTED for these frames in order to use SW decryption.\n\nSigned-off-by: Martin Kaistra <martin.kaistra@linutronix.de>\nReviewed-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/20240314164850.86432-1-martin.kaistra@linutronix.de",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "rev_body_excerpt": "This reverts commit 77f5924fc41c243e907c80ce2576902d3a9cb336.\n\nThere is a more elegant solution to check for not decrypted frames,\nwhich is to check the security flag in the RX descriptor.\n\nRevert commit 77f5924fc41c (\"wifi: rtl8xxxu: enable MFP support\") in\nfavor of this to be able to send it to stable.\n\nSigned-off-by: Martin Kaistra <martin.kaistra@linutronix.de>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/20240418071813.1883174-2-martin.kaistra@linutronix.de"
+    },
+    {
+      "pair_idx": 59,
+      "orig_sha": "77f5924fc41c243e907c80ce2576902d3a9cb336",
+      "rev_sha": "55e2843dd33a55f448579f1ab69aabe6f7077b04",
+      "orig_subject": "wifi: rtl8xxxu: enable MFP support",
+      "orig_body_excerpt": "In order to connect to networks which require 802.11w, add the\nMFP_CAPABLE flag and let mac80211 do the actual crypto in software.\n\nWhen a robust management frames is received, rx_dec->swdec is not set,\neven though the HW did not decrypt it. Extend the check and don't set\nRX_FLAG_DECRYPTED for these frames in order to use SW decryption.\n\nSigned-off-by: Martin Kaistra <martin.kaistra@linutronix.de>\nReviewed-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/20240314164850.86432-1-martin.kaistra@linutronix.de",
+      "rev_subject": "Revert \"wifi: rtl8xxxu: enable MFP support\"",
+      "rev_body_excerpt": "This reverts commit 77f5924fc41c243e907c80ce2576902d3a9cb336.\n\nThere is a more elegant solution to check for not decrypted frames,\nwhich is to check the security flag in the RX descriptor.\n\nRevert commit 77f5924fc41c (\"wifi: rtl8xxxu: enable MFP support\") in\nfavor of this to be able to send it to stable.\n\nSigned-off-by: Martin Kaistra <martin.kaistra@linutronix.de>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/20240418071813.1883174-2-martin.kaistra@linutronix.de"
+    },
+    {
+      "pair_idx": 60,
+      "orig_sha": "c644920ce9220d83e070f575a4df711741c07f07",
+      "rev_sha": "8d6bf83f6740ba52a59e25dad360e1e87ef47666",
+      "orig_subject": "net: txgbe: fix i2c dev name cannot match clkdev",
+      "orig_body_excerpt": "txgbe clkdev shortened clk_name, so i2c_dev info_name\nalso need to shorten. Otherwise, i2c_dev cannot initialize\nclock.\n\nFixes: e30cef001da2 (\"net: txgbe: fix clk_name exceed MAX_DEV_ID limits\")\nSigned-off-by: Duanqiang Wen <duanqiangwen@net-swift.com>\nLink: https://lore.kernel.org/r/20240402021843.126192-1-duanqiangwen@net-swift.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>",
+      "rev_subject": "Revert \"net: txgbe: fix i2c dev name cannot match clkdev\"",
+      "rev_body_excerpt": "This reverts commit c644920ce9220d83e070f575a4df711741c07f07.\nwhen register i2c dev, txgbe shorten \"i2c_designware\" to \"i2c_dw\",\nwill cause this i2c dev can't match platfom driver i2c_designware_platform.\n\nSigned-off-by: Duanqiang Wen <duanqiangwen@net-swift.com>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nLink: https://lore.kernel.org/r/20240422084109.3201-1-duanqiangwen@net-swift.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 61,
+      "orig_sha": "e30cef001da259e8df354b813015d0e5acc08740",
+      "rev_sha": "edd2d250fb3bb5d70419ae82c1f9dbb9684dffd3",
+      "orig_subject": "net: txgbe: fix clk_name exceed MAX_DEV_ID limits",
+      "orig_body_excerpt": "txgbe register clk which name is i2c_designware.pci_dev_id(),\nclk_name will be stored in clk_lookup_alloc. If PCIe bus number\nis larger than 0x39, clk_name size will be larger than 20 bytes.\nIt exceeds clk_lookup_alloc MAX_DEV_ID limits. So the driver\nshortened clk_name.\n\nFixes: b63f20485e43 (\"net: txgbe: Register fixed rate clock\")\nSigned-off-by: Duanqiang Wen <duanqiangwen@net-swift.com>\nReviewed-by: Michal Kubiak <michal.kubiak@intel.com>\nLink: https://lore.kernel.org/r/20240313080634.459523-1-duanqiangwen@net-swift.com\nSigned-off-by: Paolo Abeni <pabeni@redhat.com>",
+      "rev_subject": "Revert \"net: txgbe: fix clk_name exceed MAX_DEV_ID limits\"",
+      "rev_body_excerpt": "This reverts commit e30cef001da259e8df354b813015d0e5acc08740.\ncommit 99f4570cfba1 (\"clkdev: Update clkdev id usage to allow\nfor longer names\") can fix clk_name exceed MAX_DEV_ID limits,\nso this commit is meaningless.\n\nSigned-off-by: Duanqiang Wen <duanqiangwen@net-swift.com>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nLink: https://lore.kernel.org/r/20240422084109.3201-2-duanqiangwen@net-swift.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 62,
+      "orig_sha": "a580ea994fd37f4105028f5a85c38ff6508a2b25",
+      "rev_sha": "173e7622ccb3f46834bd4176ed363f435e142942",
+      "orig_subject": "net: mirror skb frag ref/unref helpers",
+      "orig_body_excerpt": "Refactor some of the skb frag ref/unref helpers for improved clarity.\n\nImplement napi_pp_get_page() to be the mirror counterpart of\nnapi_pp_put_page().\n\nImplement skb_page_ref() to be the mirror of skb_page_unref().\n\nImprove __skb_frag_ref() to become a mirror counterpart of\n__skb_frag_unref(). Previously unref could handle pp & non-pp pages,\nwhile the ref could only handle non-pp pages. Now both the ref & unref\nhelpers can correctly handle both pp & non-pp pages.\n\nNow that __skb_frag_ref() can handle both pp & non-pp pages, remove\nskb_pp_frag_ref(), and use __skb_frag_ref() instead.  This let\u2026",
+      "rev_subject": "Revert \"net: mirror skb frag ref/unref helpers\"",
+      "rev_body_excerpt": "This reverts commit a580ea994fd37f4105028f5a85c38ff6508a2b25.\n\nThis revert is to resolve Dragos's report of page_pool leak here:\nhttps://lore.kernel.org/lkml/20240424165646.1625690-2-dtatulea@nvidia.com/\n\nThe reverted patch interacts very badly with commit 2cc3aeb5eccc (\"skbuff:\nFix a potential race while recycling page_pool packets\"). The reverted\ncommit hopes that the pp_recycle + is_pp_page variables do not change\nbetween the skb_frag_ref and skb_frag_unref operation. If such a change\noccurs, the skb_frag_ref/unref will not operate on the same reference type.\nIn the case of Dragos's report,\u2026"
+    },
+    {
+      "pair_idx": 63,
+      "orig_sha": "0ec5ed6c130e3906ba4ec82d740444a21504fbbf",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: sfp: pass the phy_device when disconnecting an sfp module's PHY",
+      "orig_body_excerpt": "Pass the phy_device as a parameter to the sfp upstream .disconnect_phy\noperation. This is preparatory work to help track phy devices across\na net_device's link.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "rev_body_excerpt": "The series is causing issues with PHY drivers built as modules.\nSince it was only partially applied and the merge window has\nopened let's revert and try again for v6.11.\n\nRevert 6916e461e793 (\"net: phy: Introduce ethernet link topology representation\")\nRevert 0ec5ed6c130e (\"net: sfp: pass the phy_device when disconnecting an sfp module's PHY\")\nRevert e75e4e074c44 (\"net: phy: add helpers to handle sfp phy connect/disconnect\")\nRevert fdd353965b52 (\"net: sfp: Add helper to return the SFP bus name\")\nRevert 841942bc6212 (\"net: ethtool: Allow passing a phy index for some commands\")\n\nLink: https://lo\u2026"
+    },
+    {
+      "pair_idx": 64,
+      "orig_sha": "6916e461e7933d3d003441291c543938f2ccb371",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: phy: Introduce ethernet link topology representation",
+      "orig_body_excerpt": "Link topologies containing multiple network PHYs attached to the same\nnet_device can be found when using a PHY as a media converter for use\nwith an SFP connector, on which an SFP transceiver containing a PHY can\nbe used.\n\nWith the current model, the transceiver's PHY can't be used for\noperations such as cable testing, timestamping, macsec offload, etc.\n\nThe reason being that most of the logic for these configuration, coming\nfrom either ethtool netlink or ioctls tend to use netdev->phydev, which\nin multi-phy systems will reference the PHY closest to the MAC.\n\nIntroduce a numbering scheme allowi\u2026",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "rev_body_excerpt": "The series is causing issues with PHY drivers built as modules.\nSince it was only partially applied and the merge window has\nopened let's revert and try again for v6.11.\n\nRevert 6916e461e793 (\"net: phy: Introduce ethernet link topology representation\")\nRevert 0ec5ed6c130e (\"net: sfp: pass the phy_device when disconnecting an sfp module's PHY\")\nRevert e75e4e074c44 (\"net: phy: add helpers to handle sfp phy connect/disconnect\")\nRevert fdd353965b52 (\"net: sfp: Add helper to return the SFP bus name\")\nRevert 841942bc6212 (\"net: ethtool: Allow passing a phy index for some commands\")\n\nLink: https://lo\u2026"
+    },
+    {
+      "pair_idx": 65,
+      "orig_sha": "e75e4e074c4475a3a6145593ecf2dcaf3995fa50",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: phy: add helpers to handle sfp phy connect/disconnect",
+      "orig_body_excerpt": "There are a few PHY drivers that can handle SFP modules through their\nsfp_upstream_ops. Introduce Phylib helpers to keep track of connected\nSFP PHYs in a netdevice's namespace, by adding the SFP PHY to the\nupstream PHY's netdev's namespace.\n\nBy doing so, these SFP PHYs can be enumerated and exposed to users,\nwhich will be able to use their capabilities.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "rev_body_excerpt": "The series is causing issues with PHY drivers built as modules.\nSince it was only partially applied and the merge window has\nopened let's revert and try again for v6.11.\n\nRevert 6916e461e793 (\"net: phy: Introduce ethernet link topology representation\")\nRevert 0ec5ed6c130e (\"net: sfp: pass the phy_device when disconnecting an sfp module's PHY\")\nRevert e75e4e074c44 (\"net: phy: add helpers to handle sfp phy connect/disconnect\")\nRevert fdd353965b52 (\"net: sfp: Add helper to return the SFP bus name\")\nRevert 841942bc6212 (\"net: ethtool: Allow passing a phy index for some commands\")\n\nLink: https://lo\u2026"
+    },
+    {
+      "pair_idx": 66,
+      "orig_sha": "fdd353965b52de7580795824de7010a73ff98f30",
+      "rev_sha": "5c1672705a1a2389f5ad78e0fea6f08ed32d6f18",
+      "orig_subject": "net: sfp: Add helper to return the SFP bus name",
+      "orig_body_excerpt": "Knowing the bus name is helpful when we want to expose the link topology\nto userspace, add a helper to return the SFP bus name.\n\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>",
+      "rev_subject": "net: revert partially applied PHY topology series",
+      "rev_body_excerpt": "The series is causing issues with PHY drivers built as modules.\nSince it was only partially applied and the merge window has\nopened let's revert and try again for v6.11.\n\nRevert 6916e461e793 (\"net: phy: Introduce ethernet link topology representation\")\nRevert 0ec5ed6c130e (\"net: sfp: pass the phy_device when disconnecting an sfp module's PHY\")\nRevert e75e4e074c44 (\"net: phy: add helpers to handle sfp phy connect/disconnect\")\nRevert fdd353965b52 (\"net: sfp: Add helper to return the SFP bus name\")\nRevert 841942bc6212 (\"net: ethtool: Allow passing a phy index for some commands\")\n\nLink: https://lo\u2026"
+    },
+    {
+      "pair_idx": 67,
+      "orig_sha": "f236464f1db7bea80075e6e31ac70dc6eb80547f",
+      "rev_sha": "ebfb5e8fc8b45040b979f4bf0012a01d0abac8d4",
+      "orig_subject": "wifi: wilc1000: convert list management to RCU",
+      "orig_body_excerpt": "wilc1000 driver currently uses SRCU API to manage vif list. There is no\nreal reason to use SRCU API here, and it makes things slightly more\ncomplicated (we need to handle a SRCU index as well as a srcu_struct) than\nclassical RCU.\n\nSwitch SRCU APIs to RCU APIs.\n\nSigned-off-by: Alexis Lothor\u00e9 <alexis.lothore@bootlin.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://msgid.link/20240410-wilc_srcu_to_rcu-v1-2-a9ff5b10feaa@bootlin.com",
+      "rev_subject": "Revert \"wifi: wilc1000: convert list management to RCU\"",
+      "rev_body_excerpt": "This reverts commit f236464f1db7bea80075e6e31ac70dc6eb80547f\n\nCommit f236464f1db7 (\"wifi: wilc1000: convert list management to RCU\")\nreplaced SRCU with RCU, aiming to simplify RCU usage in the driver. No\ndocumentation or commit history hinted about why SRCU has been preferred\nin original design, so it has been assumed to be safe to do this\nconversion.\nUnfortunately, some static analyzers raised warnings, confirmed by runtime\nchecker, not long after the merge. At least three different issues arose\nwhen switching to RCU:\n- wilc_wlan_txq_filter_dup_tcp_ack is executed in a RCU read critical\n  sec\u2026"
+    },
+    {
+      "pair_idx": 68,
+      "orig_sha": "35aee01ff43d7eb6c2caa0b94e7cc6c45baeeab7",
+      "rev_sha": "3596717a6fbd54c64e97e085a9f77ed511ff59f9",
+      "orig_subject": "wifi: wilc1000: set atomic flag on kmemdup in srcu critical section",
+      "orig_body_excerpt": "In order to prepare wilc1000 driver switch from SRCU to RCU, make sure that\nallocators are provided with the GFP_ATOMIC flag when called in a critical\nread section.\n\nSigned-off-by: Alexis Lothor\u00e9 <alexis.lothore@bootlin.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://msgid.link/20240410-wilc_srcu_to_rcu-v1-1-a9ff5b10feaa@bootlin.com",
+      "rev_subject": "Revert \"wifi: wilc1000: set atomic flag on kmemdup in srcu critical section\"",
+      "rev_body_excerpt": "This reverts commit 35aee01ff43d7eb6c2caa0b94e7cc6c45baeeab7\n\nCommit 35aee01ff43d (\"wifi: wilc1000: set atomic flag on kmemdup in srcu\ncritical section\") was preparatory to the SRCU to RCU conversion done by\ncommit f236464f1db7 (\"wifi: wilc1000: convert list management to RCU\").\nThis conversion brought issues and so has been reverted, so the atomic flag\nis not needed anymore.\n\nSigned-off-by: Alexis Lothor\u00e9 <alexis.lothore@bootlin.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://msgid.link/20240528-wilc_revert_srcu_to_rcu-v1-2-bce096e0798c@bootlin.com"
+    },
+    {
+      "pair_idx": 69,
+      "orig_sha": "727c94c9539aa8865cdbf6a783da6a6585f1fec2",
+      "rev_sha": "a6ba5125f10bd7307e775e585ad21a8f7eda1b59",
+      "orig_subject": "ethernet: octeontx2: avoid linking objects into multiple modules",
+      "orig_body_excerpt": "Each object file contains information about which module it gets linked\ninto, so linking the same file into multiple modules now causes a warning:\n\nscripts/Makefile.build:254: drivers/net/ethernet/marvell/octeontx2/nic/Makefile: otx2_devlink.o is added to multiple modules: rvu_nicpf rvu_nicvf\n\nChange the way that octeontx2 ethernet is built by moving the common\nfile into a separate module with exported symbols instead.\n\nSigned-off-by: Arnd Bergmann <arnd@arndb.de>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nLink: https://lore.kernel.org/r/20240528152527.2148092-1-arnd@kernel.org\nSigne\u2026",
+      "rev_subject": "Revert \"ethernet: octeontx2: avoid linking objects into multiple modules\"",
+      "rev_body_excerpt": "This reverts commit 727c94c9539aa8865cdbf6a783da6a6585f1fec2.\n\nStephen reports that this commit causes a circular module dependency\nfor him. Revert, and we'll try to address the problem, again.\n\nReported-by: Stephen Rothwell <sfr@canb.auug.org.au>\nLink: https://lore.kernel.org/all/20240531152223.25591c8e@canb.auug.org.au\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 70,
+      "orig_sha": "86167183a17e03ec77198897975e9fdfbd53cb0b",
+      "rev_sha": "8eef5c3cea65f248c99cd9dcb3f84c6509b78162",
+      "orig_subject": "igc: fix a log entry using uninitialized netdev",
+      "orig_body_excerpt": "During successful probe, igc logs this:\n\n[    5.133667] igc 0000:01:00.0 (unnamed net_device) (uninitialized): PHC added\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nThe reason is that igc_ptp_init() is called very early, even before\nregister_netdev() has been called. So the netdev_info() call works\non a partially uninitialized netdev.\n\nFix this by calling igc_ptp_init() after register_netdev(), right\nafter the media autosense check, just as in igb.  Add a comment,\njust as in igb.\n\nNow the log message is fine:\n\n[    5.200987] igc 0000:01:00.0 eth0: PHC added\n\nSigned-off\u2026",
+      "rev_subject": "Revert \"igc: fix a log entry using uninitialized netdev\"",
+      "rev_body_excerpt": "This reverts commit 86167183a17e03ec77198897975e9fdfbd53cb0b.\n\nigc_ptp_init() needs to be called before igc_reset(), otherwise kernel\ncrash could be observed. Following the corresponding discussion [1] and\n[2] revert this commit.\n\nLink: https://lore.kernel.org/all/8fb634f8-7330-4cf4-a8ce-485af9c0a61a@intel.com/ [1]\nLink: https://lore.kernel.org/all/87o78rmkhu.fsf@intel.com/ [2]\nFixes: 86167183a17e (\"igc: fix a log entry using uninitialized netdev\")\nSigned-off-by: Sasha Neftin <sasha.neftin@intel.com>\nTested-by: Naama Meir <naamax.meir@linux.intel.com>\nSigned-off-by: Tony Nguyen <anthony.l.nguy\u2026"
+    },
+    {
+      "pair_idx": 71,
+      "orig_sha": "f7023b3d697c6a7dfe2d9c70e0d8c2c580ccbd76",
+      "rev_sha": "ba7a0f4436ac73850a4110acf04d65f6e8a67d82",
+      "orig_subject": "net: mvpp2: Improve data types and use min()",
+      "orig_body_excerpt": "Change the data type of the variable freq in mvpp2_rx_time_coal_set()\nand mvpp2_tx_time_coal_set() to u32 because port->priv->tclk also has\nthe data type u32.\n\nChange the data type of the function parameter clk_hz in\nmvpp2_usec_to_cycles() and mvpp2_cycles_to_usec() to u32 accordingly\nand remove the following Coccinelle/coccicheck warning reported by\ndo_div.cocci:\n\n  WARNING: do_div() does a 64-by-32 division, please consider using div64_ul instead\n\nUse min() to simplify the code and improve its readability.\n\nCompile-tested only.\n\nSigned-off-by: Thorsten Blum <thorsten.blum@toblux.com>\nReviewe\u2026",
+      "rev_subject": "Revert \"net: mvpp2: Improve data types and use min()\"",
+      "rev_body_excerpt": "This reverts commit f7023b3d697c6a7dfe2d9c70e0d8c2c580ccbd76.\n\nRussell indicates that assuming 32bits are sufficient isn't\nnecessarily safe.\n\nLink: https://lore.kernel.org/20240711154741.174745-1-thorsten.blum@toblux.com/\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 72,
+      "orig_sha": "92da4ce847bc5d942ddfdb102dba92f4e2797a59",
+      "rev_sha": "89fbe672bd0e5e5c39600fcc7a3bca0b8a212d23",
+      "orig_subject": "wifi: ath9k: use devm for request_irq()",
+      "orig_body_excerpt": "Avoids having to manually call free_irq(). Simplifies code slightly.\n\nSigned-off-by: Rosen Penev <rosenp@gmail.com>\nAcked-by: Toke H\u00f8iland-J\u00f8rgensen <toke@toke.dk>\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nLink: https://patch.msgid.link/20240731210243.7467-1-rosenp@gmail.com",
+      "rev_subject": "Revert \"wifi: ath9k: use devm for request_irq()\"",
+      "rev_body_excerpt": "This reverts commit 92da4ce847bc5d942ddfdb102dba92f4e2797a59.\n\nFelix pointed out that moving to devm for request_irq() can lead to a use after\nfree, and that avoiding that means having explicit frees that makes the devm\nthing pretty pointless. So let's just revert the patch.\n\nLink: https://lore.kernel.org/r/201f06b6-14f5-41bb-8897-49665cf14b66@nbd.name\nSigned-off-by: Toke H\u00f8iland-J\u00f8rgensen <toke@redhat.com>\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nLink: https://patch.msgid.link/20240808103758.11696-1-toke@toke.dk"
+    },
+    {
+      "pair_idx": 73,
+      "orig_sha": "7f0343b7b8710436c1e6355c71782d32ada47e0c",
+      "rev_sha": "d3e154d7776ba57ab679fb816fb87b627fba21c9",
+      "orig_subject": "wifi: ath11k: restore country code during resume",
+      "orig_body_excerpt": "We got report that regdomain is not correct after\nreturn from hibernation:\n\nBefore hibernation:\n% iw reg get\n[...]\nphy#0 (self-managed)\ncountry CH: DFS-ETSI\n        (2402 - 2482 @ 40), (N/A, 20), (N/A)\n        (5170 - 5250 @ 80), (N/A, 23), (N/A), NO-OUTDOOR, AUTO-BW\n        (5250 - 5330 @ 80), (N/A, 23), (0 ms), NO-OUTDOOR, DFS, AUTO-BW\n        (5490 - 5590 @ 80), (N/A, 30), (0 ms), DFS, AUTO-BW\n        (5590 - 5650 @ 40), (N/A, 30), (600000 ms), DFS, AUTO-BW\n        (5650 - 5730 @ 80), (N/A, 30), (0 ms), DFS, AUTO-BW\n        (5735 - 5875 @ 80), (N/A, 14), (N/A), AUTO-BW\n\nAfter hibernation:\n%\u2026",
+      "rev_subject": "Revert \"wifi: ath11k: restore country code during resume\"",
+      "rev_body_excerpt": "This reverts commit 7f0343b7b8710436c1e6355c71782d32ada47e0c.\n\nWe are going to revert commit 166a490f59ac (\"wifi: ath11k: support hibernation\"), on\nwhich this commit depends. With that commit reverted, this one is not needed any\nmore, so revert this commit first.\n\nSigned-off-by: Baochen Qiang <quic_bqiang@quicinc.com>\nAcked-by: Jeff Johnson <quic_jjohnson@quicinc.com>\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nLink: https://patch.msgid.link/20240830073420.5790-2-quic_bqiang@quicinc.com"
+    },
+    {
+      "pair_idx": 74,
+      "orig_sha": "166a490f59ac10340ee5330e51c15188ce2a7f8f",
+      "rev_sha": "2f833e8948d6c88a3a257d4e426c9897b4907d5a",
+      "orig_subject": "wifi: ath11k: support hibernation",
+      "orig_body_excerpt": "Now that all infrastructure is in place and ath11k is fixed to handle all the\ncorner cases, power down the ath11k firmware during suspend and power it back\nup during resume. This fixes the problem when using hibernation with ath11k PCI\ndevices.\n\nFor suspend, two conditions needs to be satisfied:\n        1. since MHI channel unprepare would be done in late suspend stage,\n           ath11k needs to get all QMI-dependent things done before that stage.\n        2. and because unprepare MHI channels requires a working MHI stack,\n           ath11k is not allowed to call mhi_power_down() until that fi\u2026",
+      "rev_subject": "Revert \"wifi: ath11k: support hibernation\"",
+      "rev_body_excerpt": "This reverts commit 166a490f59ac10340ee5330e51c15188ce2a7f8f.\n\nThere are several reports that this commit breaks system suspend on some specific\nLenovo platforms. Since there is no fix available, for now revert this commit\nto make suspend work again on those platforms.\n\nCloses: https://bugzilla.kernel.org/show_bug.cgi?id=219196\nCloses: https://bugzilla.redhat.com/show_bug.cgi?id=2301921\nCc: <stable@vger.kernel.org> # 6.10.x: d3e154d7776b: Revert \"wifi: ath11k: restore country code during resume\"\nCc: <stable@vger.kernel.org> # 6.10.x\nSigned-off-by: Baochen Qiang <quic_bqiang@quicinc.com>\nAcked-\u2026"
+    },
+    {
+      "pair_idx": 75,
+      "orig_sha": "bf4d87f884fe8a4b6b61fe4d0e05f293d08df61c",
+      "rev_sha": "9748229c90dc4974f56874a2a19e040cc86de67e",
+      "orig_subject": "net: alacritech: Switch to use dev_err_probe()",
+      "orig_body_excerpt": "use dev_err_probe() instead of dev_err() to simplify the error path and\nstandardize the format of the error code.\n\nSigned-off-by: Yang Ruibin <11162571@vivo.com>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nLink: https://patch.msgid.link/20240828122650.1324246-1-11162571@vivo.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>",
+      "rev_subject": "net: alacritech: Partially revert \"net: alacritech: Switch to use dev_err_probe()\"",
+      "rev_body_excerpt": "This reverts commit bf4d87f884fe8a4b6b61fe4d0e05f293d08df61c because it\nintroduced dev_err_probe() in non-probe path, which is not desired.\n\nIn general, calling dev_err_probe() after successful probe in case of\nhandling -EPROBE_DEFER error, will set deferred status on the device\nalready probed.  This is however not a problem here now, because\ndev_err_probe() in affected places is used for handling errors from\nrequest_firmware(), which does not return -EPROBE_DEFER.  Still usage of\ndev_err_probe() in such case is not correct, because request_firmware()\ncould once return -EPROBE_DEFER.\n\nFixes: b\u2026"
+    },
+    {
+      "pair_idx": 76,
+      "orig_sha": "defd28aa5acb0fd7c15adc6bc40a8ac277d04dea",
+      "rev_sha": "dc4547fbba874718af76e5c28c815fcef5c13c6c",
+      "orig_subject": "virtio_net: rx remove premapped failover code",
+      "orig_body_excerpt": "Now, the premapped mode can be enabled unconditionally.\n\nSo we can remove the failover code for merge and small mode.\n\nSigned-off-by: Xuan Zhuo <xuanzhuo@linux.alibaba.com>\nAcked-by: Jason Wang <jasowang@redhat.com>\nReviewed-by: Larysa Zaremba <larysa.zaremba@intel.com>\nLink: https://lore.kernel.org/r/20240511031404.30903-4-xuanzhuo@linux.alibaba.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>",
+      "rev_subject": "Revert \"virtio_net: rx remove premapped failover code\"",
+      "rev_body_excerpt": "This reverts commit defd28aa5acb0fd7c15adc6bc40a8ac277d04dea.\n\nRecover the code to disable premapped mode.\n\nSigned-off-by: Xuan Zhuo <xuanzhuo@linux.alibaba.com>\nAcked-by: Michael S. Tsirkin <mst@redhat.com>\nTested-by: Takero Funaki <flintglass@gmail.com>\nLink: https://patch.msgid.link/20240906123137.108741-2-xuanzhuo@linux.alibaba.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 77,
+      "orig_sha": "a377ae542d8d0a20a3173da3bbba72e045bea7a9",
+      "rev_sha": "38eef112a8e547b8c207b2a521ad4b077d792100",
+      "orig_subject": "virtio_net: big mode skip the unmap check",
+      "orig_body_excerpt": "The virtio-net big mode did not enable premapped mode,\nso we did not need to check the unmap. And the subsequent\ncommit will remove the failover code for failing enable\npremapped for merge and small mode. So we need to remove\nthe checking do_dma code in the big mode path.\n\nSigned-off-by: Xuan Zhuo <xuanzhuo@linux.alibaba.com>\nAcked-by: Jason Wang <jasowang@redhat.com>\nLink: https://lore.kernel.org/r/20240511031404.30903-3-xuanzhuo@linux.alibaba.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>",
+      "rev_subject": "Revert \"virtio_net: big mode skip the unmap check\"",
+      "rev_body_excerpt": "This reverts commit a377ae542d8d0a20a3173da3bbba72e045bea7a9.\n\nSigned-off-by: Xuan Zhuo <xuanzhuo@linux.alibaba.com>\nAcked-by: Michael S. Tsirkin <mst@redhat.com>\nTested-by: Takero Funaki <flintglass@gmail.com>\nLink: https://patch.msgid.link/20240906123137.108741-3-xuanzhuo@linux.alibaba.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "pair_idx": 78,
+      "orig_sha": "504fc6f4f7f681d2a03aa5f68aad549d90eab853",
+      "rev_sha": "b04c4d9eb4f25b950b33218e33b04c94e7445e51",
+      "orig_subject": "vrf: Remove unnecessary RCU-bh critical section",
+      "orig_body_excerpt": "dev_queue_xmit_nit() already uses rcu_read_lock() / rcu_read_unlock()\nand nothing suggests that softIRQs should be disabled around it.\nTherefore, remove the rcu_read_lock_bh() / rcu_read_unlock_bh()\nsurrounding it.\n\nTested using [1] with lockdep enabled.\n\n[1]\n #!/bin/bash\n\n ip link add name vrf1 up type vrf table 100\n ip link add name veth0 type veth peer name veth1\n ip link set dev veth1 master vrf1\n ip link set dev veth0 up\n ip link set dev veth1 up\n ip address add 192.0.2.1/24 dev veth0\n ip address add 192.0.2.2/24 dev veth1\n ip rule add pref 32765 table local\n ip rule del pref 0\n tcpdump -\u2026",
+      "rev_subject": "vrf: revert \"vrf: Remove unnecessary RCU-bh critical section\"",
+      "rev_body_excerpt": "This reverts commit 504fc6f4f7f681d2a03aa5f68aad549d90eab853.\n\ndev_queue_xmit_nit is expected to be called with BH disabled.\n__dev_queue_xmit has the following:\n\n        /* Disable soft irqs for various locks below. Also\n         * stops preemption for RCU.\n         */\n        rcu_read_lock_bh();\n\nVRF must follow this invariant. The referenced commit removed this\nprotection. Which triggered a lockdep warning:\n\n\t================================\n\tWARNING: inconsistent lock state\n\t6.11.0 #1 Tainted: G        W\n\t--------------------------------\n\tinconsistent {IN-SOFTIRQ-W} -> {SOFTIRQ-ON-W} usage.\u2026"
+    },
+    {
+      "pair_idx": 79,
+      "orig_sha": "b514c47ebf41a6536551ed28a05758036e6eca7c",
+      "rev_sha": "5546da79e6cc5bb3324bf25688ed05498fd3f86d",
+      "orig_subject": "net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled",
+      "orig_body_excerpt": "Commit 5fabb01207a2 (\"net: stmmac: Add initial XDP support\") sets\nPP_FLAG_DMA_SYNC_DEV flag for page_pool unconditionally,\npage_pool_recycle_direct() will call page_pool_dma_sync_for_device()\non every page even the page is not going to be reused by XDP program.\n\nWhen XDP is not enabled, the page which holds the received buffer\nwill be recycled once the buffer is copied into new SKB by\nskb_copy_to_linear_data(), then the MAC core will never reuse this\npage any longer. Always setting PP_FLAG_DMA_SYNC_DEV wastes CPU cycles\non unnecessary calling of page_pool_dma_sync_for_device().\n\nAfter this pat\u2026",
+      "rev_subject": "Revert \"net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled\"",
+      "rev_body_excerpt": "This reverts commit b514c47ebf41a6536551ed28a05758036e6eca7c.\n\nThe commit describes that we don't have to sync the page when\nrecycling, and it tries to optimize that case. But we do need\nto sync after allocation. Recycling side should be changed to\npass the right sync size instead.\n\nFixes: b514c47ebf41 (\"net: stmmac: set PP_FLAG_DMA_SYNC_DEV only if XDP is enabled\")\nReported-by: Jon Hunter <jonathanh@nvidia.com>\nLink: https://lore.kernel.org/20241004070846.2502e9ea@kernel.org\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nReviewed-by: Furong Xu <0x1207@gmail.com>\nLink: https://patch.msgi\u2026"
+    },
+    {
+      "pair_idx": 80,
+      "orig_sha": "dfdfe4be183b27b278d78225d48b98b3c1ca6285",
+      "rev_sha": "bfc0ed73e095cc3858d35731f191fa6e3d813262",
+      "orig_subject": "wifi: iwlwifi: remove retry loops in start",
+      "orig_body_excerpt": "There's either the pldr_sync case, in which case we didn't want\nor do the retry loops anyway, or things will just continue to\nfail. Remove the retry loop that was added in a previous attempt\nto address the issue that was later (though still a bit broken)\naddressed by the pldr_sync case.\n\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>\nReviewed-by: Gregory Greenman <gregory.greenman@intel.com>\nSigned-off-by: Miri Korenblit <miriam.rachel.korenblit@intel.com>\nLink: https://msgid.link/20240123200528.f80a88a18799.I48f21eda090f4cc675f40e99eef69a986d21b500@changeid\nSigned-off-by: Johannes Ber\u2026",
+      "rev_subject": "Revert \"wifi: iwlwifi: remove retry loops in start\"",
+      "rev_body_excerpt": "Revert commit dfdfe4be183b (\"wifi: iwlwifi: remove retry loops in\nstart\"), it turns out that there's an issue with the PNVM load\nnotification from firmware not getting processed, that this patch\nhas been somewhat successfully papering over. Since this is being\nreported, revert the loop removal for now.\n\nWe will later at least clean this up to only attempt to retry if\nthere was a timeout, but currently we don't even bubble up the\nfailure reason to the correct layer, only returning NULL.\n\nFixes: dfdfe4be183b (\"wifi: iwlwifi: remove retry loops in start\")\nSigned-off-by: Emmanuel Grumbach <emmanue\u2026"
+    },
+    {
+      "pair_idx": 81,
+      "orig_sha": "338c4d3902feb5be49bfda530a72c7ab860e2c9f",
+      "rev_sha": "50d325bb05cef24a2105e40e7cace5e2b237236d",
+      "orig_subject": "igb: Disable threaded IRQ for igb_msix_other",
+      "orig_body_excerpt": "During testing of SR-IOV, Red Hat QE encountered an issue where the\nip link up command intermittently fails for the igbvf interfaces when\nusing the PREEMPT_RT variant. Investigation revealed that\ne1000_write_posted_mbx returns an error due to the lack of an ACK\nfrom e1000_poll_for_ack.\n\nThe underlying issue arises from the fact that IRQs are threaded by\ndefault under PREEMPT_RT. While the exact hardware details are not\navailable, it appears that the IRQ handled by igb_msix_other must\nbe processed before e1000_poll_for_ack times out. However,\ne1000_write_posted_mbx is called with preemption dis\u2026",
+      "rev_subject": "Revert \"igb: Disable threaded IRQ for igb_msix_other\"",
+      "rev_body_excerpt": "This reverts commit 338c4d3902feb5be49bfda530a72c7ab860e2c9f.\n\nSebastian noticed the ISR indirectly acquires spin_locks, which are\nsleeping locks under PREEMPT_RT, which leads to kernel splats.\n\nFixes: 338c4d3902feb (\"igb: Disable threaded IRQ for igb_msix_other\")\nReported-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>\nSigned-off-by: Wander Lairson Costa <wander@redhat.com>\nReviewed-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>\nAcked-by: Przemek Kitszel <przemyslaw.kitszel@intel.com>\nLink: https://patch.msgid.link/20241106111427.7272-1-wander@redhat.com\nSigned-off-by: Jakub Kici\u2026"
+    },
+    {
+      "pair_idx": 82,
+      "orig_sha": "02b682d54598f61cbb7dbb14d98ec1801112b878",
+      "rev_sha": "11597043d74809daf5d14256b96d6781749b3f82",
+      "orig_subject": "wifi: iwlegacy: do not skip frames with bad FCS",
+      "orig_body_excerpt": "Monitor/sniffer mode benefits from all types of frames, even if FCS\ncheck fails. But we must mark frames as such.\n\nTested on iwl3945 only.\n\nSigned-off-by: Andrii Batyiev <batyiev@gmail.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://msgid.link/20240509101140.32664-1-batyiev@gmail.com",
+      "rev_subject": "Revert \"wifi: iwlegacy: do not skip frames with bad FCS\"",
+      "rev_body_excerpt": "This reverts commit 02b682d54598f61cbb7dbb14d98ec1801112b878.\n\nAlf reports that this commit causes the connection to eventually die on\niwl4965. The reason is that rx_status.flag is zeroed after\nRX_FLAG_FAILED_FCS_CRC is set and mac80211 doesn't know the received frame is\ncorrupted.\n\nFixes: 02b682d54598 (\"wifi: iwlegacy: do not skip frames with bad FCS\")\nReported-by: Alf Marius <post@alfmarius.net>\nCloses: https://lore.kernel.org/r/60f752e8-787e-44a8-92ae-48bdfc9b43e7@app.fastmail.com/\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://patch.msgid.link/20241112142419.1023743-1-kvalo@ker\u2026"
+    },
+    {
+      "pair_idx": 83,
+      "orig_sha": "3bd9b9abdf1563a22041b7255baea6d449902f1a",
+      "rev_sha": "1cfb5e57886aa69a992ff0ebd32e4651eb0fc995",
+      "orig_subject": "net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings",
+      "orig_body_excerpt": "-Wflex-array-member-not-at-end was introduced in GCC-14, and we are\ngetting ready to enable it, globally.\n\nChange the type of the middle struct member currently causing trouble from\n`struct ethtool_link_settings` to `struct ethtool_link_settings_hdr`.\n\nAdditionally, update the type of some variables in various functions that\ndon't access the flexible-array member, changing them to the newly created\n`struct ethtool_link_settings_hdr`. These changes are needed because the\ntype of the conflicting middle members changed. So, those instances that\nexpect the type to be `struct ethtool_link_settings`\u2026",
+      "rev_subject": "Revert \"net: ethtool: Avoid thousands of -Wflex-array-member-not-at-end warnings\"",
+      "rev_body_excerpt": "This reverts commit 3bd9b9abdf1563a22041b7255baea6d449902f1a. We cannot\nuse the new tagged struct group because it throws C++ errors even under\n\"extern C\".\n\nSigned-off-by: Kees Cook <kees@kernel.org>\nLink: https://patch.msgid.link/20241115204308.3821419-1-kees@kernel.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    }
+  ],
+  "control_commits": [
+    {
+      "idx": 0,
+      "sha": "5e7f59fa07f86f554c301c7a383bba54d5ef9819",
+      "subject": "virtchnl: fix fake 1-elem arrays in structures allocated as `nents + 1`",
+      "body_excerpt": "There are five virtchnl structures, which are allocated and checked in\nthe code as `nents + 1`, meaning that they always have memory for one\nexcessive element regardless of their actual number. This comes from\nthat their sizeof() includes space for 1 element and then they get\nallocated via struct_size() or its open-coded equivalents, passing\nthe actual number of elements.\nExpand virtchnl_struct_size() to handle such structures and replace\nthose 1-elem arrays with proper flex ones. Also fix several places\nwhich open-code %IAVF_VIRTCHNL_VF_RESOURCE_SIZE. Finally, let the\nvirtchnl_ether_addr_list\u2026"
+    },
+    {
+      "idx": 1,
+      "sha": "2fba753cc9b57d82800db0997b9271898323c57e",
+      "subject": "bnx2x: Drop redundant pci_enable_pcie_error_reporting()",
+      "body_excerpt": "pci_enable_pcie_error_reporting() enables the device to send ERR_*\nMessages.  Since f26e58bf6f54 (\"PCI/AER: Enable error reporting when AER is\nnative\"), the PCI core does this for all devices during enumeration, so the\ndriver doesn't need to do it itself.\n\nRemove the redundant pci_enable_pcie_error_reporting() call from the\ndriver.  Also remove the corresponding pci_disable_pcie_error_reporting()\nfrom the driver .remove() path.\n\nNote that this only controls ERR_* Messages from the device.  An ERR_*\nMessage may cause the Root Port to generate an interrupt, depending on the\nAER Root Error Comman\u2026"
+    },
+    {
+      "idx": 2,
+      "sha": "a731a43e8669a0b430c79a3e38890c27a5847a76",
+      "subject": "nfp: improve link modes reading process",
+      "body_excerpt": "Avoid reading link modes from management firmware every time when\n`ethtool_get_link_ksettings` is called, only communicate with\nmanagement firmware when necessary like we do for eth_table info.\n\nThis change can ease the situation that when large number of vlan\nsub-interfaces are created and their information is requested by\nsome monitoring process like PCP [1] through ethool ioctl frequently.\n\n[1] https://pcp.io\n\nSigned-off-by: Yinjun Zhang <yinjun.zhang@corigine.com>\nAcked-by: Simon Horman <simon.horman@corigine.com>\nSigned-off-by: Louis Peens <louis.peens@corigine.com>\nReviewed-by: Leon Roma\u2026"
+    },
+    {
+      "idx": 3,
+      "sha": "25414b2a64ae7ea8742933bd7b1d056e069b15a7",
+      "subject": "sfc: add devlink port support for ef100",
+      "body_excerpt": "Using the data when enumerating mports, create devlink ports just before\nnetdevs are registered and remove those devlink ports after netdev has\nbeen unregistered.\n\nSigned-off-by: Alejandro Lucero <alejandro.lucero-palau@amd.com>\nReviewed-by: Jiri Pirko <jiri@nvidia.com>\nAcked-by: Martin Habets <habetsm.xilinx@gmail.com>\nSigned-off-by: Paolo Abeni <pabeni@redhat.com>"
+    },
+    {
+      "idx": 4,
+      "sha": "0499bb09f412fe32ec19659bf10cc5d40e8ff6cb",
+      "subject": "net: dsa: microchip: ksz8: Refactor ksz8_fdb_dump()",
+      "body_excerpt": "Refactor ksz8_fdb_dump() to address potential issues:\n- Limit the number of iterations to avoid endless loops.\n- Handle error codes returned by ksz8_r_dyn_mac_table(), with\n  an exception for -ENXIO when no more dynamic entries are detected.\n\nReviewed-by: Vladimir Oltean <olteanv@gmail.com>\nSigned-off-by: Oleksij Rempel <o.rempel@pengutronix.de>\nReviewed-by: Florian Fainelli <florian.fainelli@broadcom.com>\nAcked-by: Arun Ramadoss <arun.ramadoss@microchip.com>\nLink: https://lore.kernel.org/r/20240403125039.3414824-4-o.rempel@pengutronix.de\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 5,
+      "sha": "906c68657850796023a8b183d1ca681ebbd6ef98",
+      "subject": "net: ftgmac100: correct the phy interface of NC-SI mode",
+      "body_excerpt": "In NC-SI specification, NC-SI is using RMII, not MII.\n\nSigned-off-by: Jacky Chou <jacky_chou@aspeedtech.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nMessage-ID: <20241018053331.1900100-1-jacky_chou@aspeedtech.com>\nSigned-off-by: Andrew Lunn <andrew@lunn.ch>"
+    },
+    {
+      "idx": 6,
+      "sha": "7555b7f3385fb0cf5416cf38b4f7bd2bc1312f23",
+      "subject": "mlxsw: pci: Store CQ pointer as part of RDQ structure",
+      "body_excerpt": "Next patches will add support for page pool in mlxsw driver. Page pool will\nbe used to allocate buffers for RDQ and will use NAPI instance of the\nappropriate CQ (RDQ is mapped 1:1 to CQ).\n\nTo allow pool initialization as part of CQ init, when NAPI is initialized,\npage_pool structure will be as part of CQ structure. Later, the allocations\nfor RDQ will be done from the pool in the appropriate CQ. To allow access\nto the appropriate pool, set CQ pointer as part of RDQ initialization.\n\nSigned-off-by: Amit Cohen <amcohen@nvidia.com>\nReviewed-by: Petr Machata <petrm@nvidia.com>\nReviewed-by: Ido Schim\u2026"
+    },
+    {
+      "idx": 7,
+      "sha": "0d48a84b31f5beaded651a115f102c1d2e19a3a9",
+      "subject": "Merge tag 'wireless-2023-08-03' of git://git.kernel.org/pub/scm/linux/kernel/git/wireless/wireless",
+      "body_excerpt": "Kalle Valo says:\n\n====================\nwireless fixes for v6.5\n\nWe did some house cleaning in MAINTAINERS file so several patches\nabout that. Few regressions fixed and also fix some recently enabled\nmemcpy() warnings. Only small commits and nothing special standing\nout.\n\n* tag 'wireless-2023-08-03' of git://git.kernel.org/pub/scm/linux/kernel/git/wireless/wireless:\n  wifi: brcmfmac: Fix field-spanning write in brcmf_scan_params_v2_to_v1()\n  wifi: ray_cs: Replace 1-element array with flexible array\n  MAINTAINERS: add Jeff as ath10k, ath11k and ath12k maintainer\n  MAINTAINERS: wifi: mark mlw8k a\u2026"
+    },
+    {
+      "idx": 8,
+      "sha": "74b45618f5342ce519ec39659b217a22570420dd",
+      "subject": "wifi: rtw89: 52c: rfk: refine MCC channel info notification",
+      "body_excerpt": "RF calibration will notify FW to backup the calibration result after it\nis done on a channel. For MCC (multi-channel concurrency) flow, when we\nat RTW89_ENTITY_MODE_MCC_PREPARE mode, RF calibration should execute on\nsecond channel of MCC, i.e. RTW89_SUB_ENTITY_1, and then, notify FW to\nbackup the result for the second one.\n\nOriginally, the RF calibration flow only fit single channel case. We are\nplanning to support MCC on RTL8852C, so we refine its RF calibration flow\nto fit MCC case.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned\u2026"
+    },
+    {
+      "idx": 9,
+      "sha": "a7c0f48410f546772ac94a0f7b7291a15c4fc173",
+      "subject": "wifi: rtlwifi: rtl8192de: Fix low speed with WPA3-SAE",
+      "body_excerpt": "Some (all?) management frames are incorrectly reported to mac80211 as\ndecrypted when actually the hardware did not decrypt them. This results\nin speeds 3-5 times lower than expected, 20-30 Mbps instead of 100\nMbps.\n\nFix this by checking the encryption type field of the RX descriptor.\nrtw88 does the same thing.\n\nThis fix was tested only with rtl8192du, which will use the same code.\n\nCc: stable@vger.kernel.org\nSigned-off-by: Bitterblue Smith <rtl8821cerfe2@gmail.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/4d600435-f0ea-46b0-bdb4-e60f173da8dd@gmail.com"
+    },
+    {
+      "idx": 10,
+      "sha": "b11bde56246ee85a67364efa0e181b479543dfef",
+      "subject": "net/mlx5e: TC, Offload rewrite and mirror to both internal and external dests",
+      "body_excerpt": "Firmware has the limitation that it cannot offload a rule with rewrite\nand mirror to internal and external destinations simultaneously.\n\nThis patch adds a workaround to this issue. Here the destination array\nis split again, just like what's done in previous commit, but after\nthe action indexed by split_count - 1. An extra rule is added for the\nleftover destinations. Such rule can be offloaded, even there are\ndestinations to both internal and external destinations, because the\nheader rewrite is left in the original FTE.\n\nSigned-off-by: Jianbo Liu <jianbol@nvidia.com>\nReviewed-by: Cosmin Ratiu <\u2026"
+    },
+    {
+      "idx": 11,
+      "sha": "76d45f48e4fcf060675970829c7fde21e6e8a2f3",
+      "subject": "wifi: rtw89: configure PPDU max user by chip",
+      "body_excerpt": "Different chip can support different max user in one PPDU report.\nSo, we now configure it in chip info.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20231027015059.10032-3-pkshih@realtek.com"
+    },
+    {
+      "idx": 12,
+      "sha": "a9f168e4c6e1f623dcf2640b9d76a4f61b9731e5",
+      "subject": "net/mlx5: Check with FW that sync reset completed successfully",
+      "body_excerpt": "Even if the PF driver had no error on his part of the sync reset flow,\nthe firmware can see wider picture as it syncs all the PFs in the flow.\nSo add at end of sync reset flow check with firmware by reading MFRL\nregister and initialization segment that the flow had no issue from\nfirmware point of view too.\n\nSigned-off-by: Moshe Shemesh <moshe@nvidia.com>\nReviewed-by: Shay Drory <shayd@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "idx": 13,
+      "sha": "6b8aa753a9f93c835abc140e5e33db136322d428",
+      "subject": "igc: Decrease PTM short interval from 10 us to 1 us",
+      "body_excerpt": "With the 10us interval, we were seeing PTM transactions take around 12us.\nHardware team suggested this interval could be lowered to 1us which was\nconfirmed with PCIe sniffer. With the 1us interval, PTM dialogs took\naround 2us.\n\nSuggested-by: Vinicius Costa Gomes <vinicius.gomes@intel.com>\nSigned-off-by: Sasha Neftin <sasha.neftin@intel.com>\nTested-by: Muhammad Husaini Zulkifli <muhammad.husaini.zulkifli@intel.com>\nReviewed-by: Muhammad Husaini Zulkifli <muhammad.husaini.zulkifli@intel.com>\nTested-by: Naama Meir <naamax.meir@linux.intel.com>\nSigned-off-by: Tony Nguyen <anthony.l.nguyen@intel.co\u2026"
+    },
+    {
+      "idx": 14,
+      "sha": "906a76cc764541bdb7f602a01e3b4cdd93dea96a",
+      "subject": "pds_core: use vmalloc_array and vcalloc",
+      "body_excerpt": "Use vmalloc_array and vcalloc to protect against\nmultiplication overflows.\n\nThe changes were done using the following Coccinelle\nsemantic patch:\n\n// <smpl>\n@initialize:ocaml@\n@@\n\nlet rename alloc =\n  match alloc with\n    \"vmalloc\" -> \"vmalloc_array\"\n  | \"vzalloc\" -> \"vcalloc\"\n  | _ -> failwith \"unknown\"\n\n@@\n    size_t e1,e2;\n    constant C1, C2;\n    expression E1, E2, COUNT, x1, x2, x3;\n    typedef u8;\n    typedef __u8;\n    type t = {u8,__u8,char,unsigned char};\n    identifier alloc = {vmalloc,vzalloc};\n    fresh identifier realloc = script:ocaml(alloc) { rename alloc };\n@@\n\n(\n      alloc(x1*x\u2026"
+    },
+    {
+      "idx": 15,
+      "sha": "040a22191879ad77fd904b3aaf10d3aa16adb068",
+      "subject": "wifi: add HAS_IOPORT dependencies",
+      "body_excerpt": "In a future patch HAS_IOPORT=n will result in inb()/outb() and friends\nnot being declared. We thus need to add HAS_IOPORT as dependency for\nthose drivers using them.\n\nCo-developed-by: Arnd Bergmann <arnd@kernel.org>\nSigned-off-by: Arnd Bergmann <arnd@kernel.org>\nAcked-by: Kalle Valo <kvalo@kernel.org>\nSigned-off-by: Niklas Schnelle <schnelle@linux.ibm.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20230522105049.1467313-44-schnelle@linux.ibm.com"
+    },
+    {
+      "idx": 16,
+      "sha": "af7b3b4adda592cb49e202f3617454d5dda4c5b5",
+      "subject": "eth: bnxt: support per-queue statistics",
+      "body_excerpt": "Support per-queue statistics API in bnxt.\n\n$ ethtool -S eth0\nNIC statistics:\n     [0]: rx_ucast_packets: 1418\n     [0]: rx_mcast_packets: 178\n     [0]: rx_bcast_packets: 0\n     [0]: rx_discards: 0\n     [0]: rx_errors: 0\n     [0]: rx_ucast_bytes: 1141815\n     [0]: rx_mcast_bytes: 16766\n     [0]: rx_bcast_bytes: 0\n     [0]: tx_ucast_packets: 1734\n...\n\n$ ./cli.py --spec netlink/specs/netdev.yaml \\\n   --dump qstats-get --json '{\"scope\": \"queue\"}'\n[{'ifindex': 2,\n  'queue-id': 0,\n  'queue-type': 'rx',\n  'rx-alloc-fail': 0,\n  'rx-bytes': 1164931,\n  'rx-packets': 1641},\n...\n {'ifindex': 2,\n  'queue-i\u2026"
+    },
+    {
+      "idx": 17,
+      "sha": "48dde35ea157b4b17bcccb8cd6fed3dfd9627a7a",
+      "subject": "mlxsw: spectrum_router: Pass router to mlxsw_sp_router_schedule_work() directly",
+      "body_excerpt": "Instead of passing a notifier block and deducing the router pointer from\nthat in the helper, do that in the caller, and pass the result. In the\nfollowing patches, the pointer will also be made useful in the caller.\n\nSigned-off-by: Petr Machata <petrm@nvidia.com>\nReviewed-by: Amit Cohen <amcohen@nvidia.com>\nReviewed-by: Simon Horman <simon.horman@corigine.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 18,
+      "sha": "068b2b649fc1fa340b53114350457d40b31aeedb",
+      "subject": "octeon_ep: support OCTEON CN98 devices",
+      "body_excerpt": "Add PCI Endpoint NIC support for Octeon CN98 devices.\nCN98 devices are part of Octeon 9 family products with\nsimilar PCI NIC characteristics to CN93, already supported\ndriver.\n\nAdd CN98 card to the device id table, as well\nas support differences in the register fields and\ncertain usage scenarios such as unload.\n\nSigned-off-by: Shinas Rasheed <srasheed@marvell.com>\nLink: https://lore.kernel.org/r/20231129045348.2538843-3-srasheed@marvell.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 19,
+      "sha": "1f9c4eed9c115960b485fca42ad49c1a713dd099",
+      "subject": "net: ethernet: oa_tc6: implement software reset",
+      "body_excerpt": "Reset complete bit is set when the MAC-PHY reset completes and ready for\nconfiguration. Additionally reset complete bit in the STS0 register has\nto be written by one upon reset complete to clear the interrupt.\n\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: Parthiban Veerasooran <Parthiban.Veerasooran@microchip.com>\nLink: https://patch.msgid.link/20240909082514.262942-5-Parthiban.Veerasooran@microchip.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 20,
+      "sha": "60d01cc468fdb0fbd6b878d66ef86f7e946b0669",
+      "subject": "net/mlx5: LAG, Support LAG over Multi-Host NICs",
+      "body_excerpt": "New multi-host NICs provide each host with partial ports,\nallowing each host to maintain its unique LAG configuration.\n\nOn these multi-host NICs, the 'native_port_num' capability\nis no longer continuous on each host and can exceed the\n'num_lag_ports' capability. Therefore, it is necessary to\nskip the PFs with ldev->pf[i].dev == NULL when querying/modifying\nthe lag devices' information.\nThere is no need to check dev.native_port_num against ldev->ports.\n\nSigned-off-by: Rongwei Liu <rongweil@nvidia.com>\nReviewed-by: Saeed Mahameed <saeedm@nvidia.com>\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com\u2026"
+    },
+    {
+      "idx": 21,
+      "sha": "02de1741eaf1ad0f242dbe7682a1e0d7595481c0",
+      "subject": "net: intel: e1000e: Use linkmode helpers for EEE",
+      "body_excerpt": "Make use of the existing linkmode helpers for converting PHY EEE\nregister values into links modes, now that ethtool_keee uses link\nmodes, rather than u32 values.\n\nReviewed-by: Simon Horman <horms@kernel.org>\nSigned-off-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 22,
+      "sha": "50108c352db70405b3d71d8099d0b3adc3b3352c",
+      "subject": "Merge tag 'net-6.9-rc2' of git://git.kernel.org/pub/scm/linux/kernel/git/netdev/net",
+      "body_excerpt": "Pull networking fixes from Paolo Abeni:\n \"Including fixes from bpf, WiFi and netfilter.\n\n  Current release - regressions:\n\n   - ipv6: fix address dump when IPv6 is disabled on an interface\n\n  Current release - new code bugs:\n\n   - bpf: temporarily disable atomic operations in BPF arena\n\n   - nexthop: fix uninitialized variable in nla_put_nh_group_stats()\n\n  Previous releases - regressions:\n\n   - bpf: protect against int overflow for stack access size\n\n   - hsr: fix the promiscuous mode in offload mode\n\n   - wifi: don't always use FW dump trig\n\n   - tls: adjust recv return with async crypto and\u2026"
+    },
+    {
+      "idx": 23,
+      "sha": "81772e444dbe89ca76d947f6d1e870d00b29c521",
+      "subject": "net: ipa: start generalizing \"ipa_reg\"",
+      "body_excerpt": "IPA register definitions have evolved with each new version.  The\nchanges required to support more than 32 endpoints in IPA v5.0 made\nit best to define a unified mechanism for defining registers and\ntheir fields.\n\nGSI register definitions, meanwhile, have remained fairly stable.\nAnd even as the total number of IPA endpoints goes beyond 32, the\nnumber of GSI channels on a given EE that underly endpoints still\nremains 32 or less.\n\nDespite that, GSI v3.0 (which is used with IPA v5.0) extends the\nnumber of channels (and events) it supports to be about 256, and as\na result, many GSI register defini\u2026"
+    },
+    {
+      "idx": 24,
+      "sha": "757cc46520091ca103b9a948ddbdfa660a10879d",
+      "subject": "wifi: ath12k: ath12k_mac_vdev_create(): use goto for error handling",
+      "body_excerpt": "In commit 477cabfdb776 (\"wifi: ath12k: modify link arvif creation and removal\nfor MLO\") I had accidentally left one personal TODO comment about using goto\ninstead of ret. Switch to use goto to be consistent with the error handling in\nthe function.\n\nTested-on: WCN7850 hw2.0 PCI WLAN.HMT.1.0.c5-00481-QCAHMTSWPL_V1.0_V2.0_SILICONZ-3\n\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nAcked-by: Jeff Johnson <quic_jjohnson@quicinc.com>\nLink: https://patch.msgid.link/20241101151705.165987-2-kvalo@kernel.org\nSigned-off-by: Jeff Johnson <quic_jjohnson@quicinc.com>"
+    },
+    {
+      "idx": 25,
+      "sha": "5f69aabab12603201bb5101ad195160ce7e779b0",
+      "subject": "wifi: rtw89: mcc: track beacon offset and update when needed",
+      "body_excerpt": "In MCC STA+GC mode, the offset between TBTTs of remote AP and remote GO\nmight change. If the change is larger than tolerance, we should update\nMCC after re-calculating parameters for new things. So, we track that in\nrtw89_track_work() now. And, we add MCC update flow to tell FW either to\nchange durations of roles or to replace entire pattern according to how\nMCC plans BT slot.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20230908031145.20931-6-pkshih@realtek.c\u2026"
+    },
+    {
+      "idx": 26,
+      "sha": "adac119421c30666623c4849bd93731992a0f123",
+      "subject": "team: remove unreferenced header in broadcast and roundrobin files",
+      "body_excerpt": "Because linux/errno.h is unreferenced in broadcast and roundrobin\nfiles, so remove it.\n\nSigned-off-by: Zhengchao Shao <shaozhengchao@huawei.com>\nReviewed-by: Hangbin Liu <liuhangbin@gmail.com>\nReviewed-by: Jiri Pirko <jiri@nvidia.com>\nLink: https://lore.kernel.org/r/20230807012556.3146071-3-shaozhengchao@huawei.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 27,
+      "sha": "76f478a34dafcee28165022b2f73d0ee1f0f47e5",
+      "subject": "wifi: rtw89: mac: add function to get TSF",
+      "body_excerpt": "Add mac function rtw89_mac_port_get_tsf() to get TSF by port.\nIt will be used when MCC (multi-channel concurrency) calculates\ntiming things.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20230119062453.58341-4-pkshih@realtek.com"
+    },
+    {
+      "idx": 28,
+      "sha": "fbc1449d385d65be49a8d164dfd3772f2cb049ae",
+      "subject": "Merge tag 'mlx5-updates-2023-04-20' of git://git.kernel.org/pub/scm/linux/kernel/git/saeed/linux",
+      "body_excerpt": "Saeed Mahameed says:\n\n====================\nmlx5-updates-2023-04-20\n\n1) Dragos Improves RX page pool, and provides some fixes to his previous\n   series:\n 1.1) Fix releasing page_pool for striding RQ and legacy RQ nonlinear case\n 1.2) Hook NAPIs to page pools to gain more performance.\n\n2) From Roi, Some cleanups to TC and eswitch modules.\n\n3) Maher migrates vnic diagnostic counters reporting from debugfs to a\n    dedicated devlink health reporter\n\nMaher Says:\n===========\n net/mlx5: Expose vnic diagnostic counters using devlink\n\nCurrently, vnic diagnostic counters are exposed through the followin\u2026"
+    },
+    {
+      "idx": 29,
+      "sha": "82a35723a67c29f685d7b518962154a73b7163a2",
+      "subject": "wifi: rtw88: usb: Support USB 3 with RTL8812AU",
+      "body_excerpt": "Add the function to automatically switch the RTL8812AU into USB 3 mode.\n\nSigned-off-by: Bitterblue Smith <rtl8821cerfe2@gmail.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://patch.msgid.link/19cda72b-f1f1-4b69-8369-0e4376b646bf@gmail.com"
+    },
+    {
+      "idx": 30,
+      "sha": "4bba492b04270c29259594d1b9ee66ce96af9466",
+      "subject": "net/mlx5: Support MACsec over VLAN",
+      "body_excerpt": "MACsec device may have a VLAN device on top of it.\nDetect MACsec state correctly under this condition,\nand return the correct net device accordingly.\n\nSigned-off-by: Emeel Hakim <ehakim@nvidia.com>\nReviewed-by: Subbaraya Sundeep <sbhatta@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 31,
+      "sha": "33d06d1d28124b042178894584b727fdf83660b1",
+      "subject": "niu: Use page->private instead of page->index",
+      "body_excerpt": "We are close to removing page->index.  Use page->private instead, which\nis least likely to be removed.\n\nSigned-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>\nLink: https://patch.msgid.link/20241216155124.3114-1-willy@infradead.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 32,
+      "sha": "75f5205f1dd84a4668bd639148ff830c94f3d61a",
+      "subject": "net: dsa: bcm_sf2: Convert to platform remove callback returning void",
+      "body_excerpt": "The .remove() callback for a platform driver returns an int which makes\nmany driver authors wrongly assume it's possible to do error handling by\nreturning an error code. However the value returned is ignored (apart\nfrom emitting a warning) and this typically results in resource leaks.\nTo improve here there is a quest to make the remove callback return\nvoid. In the first step of this quest all drivers are converted to\n.remove_new() which already returns void. Eventually after all drivers\nare converted, .remove_new() is renamed to .remove().\n\nTrivially convert this driver from always returning z\u2026"
+    },
+    {
+      "idx": 33,
+      "sha": "c4ff50149885723f24ef9bc3b0220ee20bca3e03",
+      "subject": "wifi: rtw89: add tx_wake notify for 8851B",
+      "body_excerpt": "8851B has the same issue: management frames get stuck when WiFi\nchip enters low PS mode, so we also add notify wake function to\ntrigger WiFi chip wake before forwarding management frames.\n\nSigned-off-by: Chin-Yen Lee <timlee@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20230519031500.21087-7-pkshih@realtek.com"
+    },
+    {
+      "idx": 34,
+      "sha": "3a09108446b674a544a736318a7916c5bcea3f14",
+      "subject": "net: ena: Make few cosmetic preparations to support large LLQ",
+      "body_excerpt": "Move ena_calc_io_queue_size() implementation closer to the file's\nbeginning so that it can be later called from ena_device_init()\nfunction without adding a function declaration.\n\nAlso add an empty line at some spots to separate logical blocks in\nfuncitons.\n\nReviewed-by: Simon Horman <simon.horman@corigine.com>\nReviewed-by: Michal Kubiak <michal.kubiak@intel.com>\nSigned-off-by: Shay Agroskin <shayagr@amazon.com>\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 35,
+      "sha": "75f16e06dfb8035a89548ca33d26b362c934acc9",
+      "subject": "igc: Remove redundant runtime resume for ethtool ops",
+      "body_excerpt": "8c5ad0dae93c (\"igc: Add ethtool support\") added ethtool_ops.begin() and\n.complete(), which used pm_runtime_get_sync() to resume suspended devices\nbefore any ethtool_ops callback and allow suspend after it completed.\n\nSubsequently, f32a21376573 (\"ethtool: runtime-resume netdev parent before\nethtool ioctl ops\") added pm_runtime_get_sync() in the dev_ethtool() path,\nso the device is resumed before any ethtool_ops callback even if the driver\ndidn't supply a .begin() callback.\n\nRemove the .begin() and .complete() callbacks, which are now redundant\nbecause dev_ethtool() already resumes the device.\n\n\u2026"
+    },
+    {
+      "idx": 36,
+      "sha": "59dd7fc932e54083b0e7d3e1f4ddf6ba3a158b0e",
+      "subject": "net: stmmac: drop stmmac_fpe_handshake",
+      "body_excerpt": "ethtool --set-mm can trigger FPE verification process by calling\nstmmac_fpe_send_mpacket, stmmac_fpe_handshake should be gone.\n\nSigned-off-by: Furong Xu <0x1207@gmail.com>\nReviewed-by: Vladimir Oltean <olteanv@gmail.com>\nLink: https://patch.msgid.link/42018b1a15eb3ced567fd6a73798c7cd4e08799a.1725631883.git.0x1207@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 37,
+      "sha": "38ea04a79ad0f8cc30bb5e9ad98d665e4ae5060c",
+      "subject": "wifi: rtw88: usb: Update the RX stats after every frame",
+      "body_excerpt": "Update the number of received unicast data frames and bytes every time\na frame is received. This is what the PCI and SDIO drivers do.\n\nThis has an influence on the power saving, bluetooth coexistence, and\n(in a future patch) the use of RX aggregation.\n\nTested with RTL8822CU, RTL8811CU, and RTL8723DU.\n\nTested-by: Sascha Hauer <s.hauer@pengutronix.de>\nSigned-off-by: Bitterblue Smith <rtl8821cerfe2@gmail.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://patch.msgid.link/75a2ca52-8f01-45c5-926f-d3a68ae3b284@gmail.com"
+    },
+    {
+      "idx": 38,
+      "sha": "4861333b42178fa3d8fd1bb4e2cfb2fedc968dba",
+      "subject": "bonding: add ESP offload features when slaves support",
+      "body_excerpt": "Add NETIF_F_GSO_ESP bit to bond's gso_partial_features if all slaves\nsupport it, such that ESP segmentation is handled by hardware if possible.\n\nSigned-off-by: Jianbo Liu <jianbol@nvidia.com>\nReviewed-by: Boris Pismenny <borisp@nvidia.com>\nSigned-off-by: Tariq Toukan <tariqt@nvidia.com>\nLink: https://patch.msgid.link/20241105192721.584822-1-tariqt@nvidia.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 39,
+      "sha": "32ee0dc764505278229078e496e7b56a6d65224b",
+      "subject": "net: usb: lan78xx: Fix error handling in MII read/write functions",
+      "body_excerpt": "Ensure proper error handling in `lan78xx_mdiobus_read` and\n`lan78xx_mdiobus_write` by checking return values of register read/write\noperations and returning errors to the caller.\n\nSigned-off-by: Oleksij Rempel <o.rempel@pengutronix.de>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nLink: https://patch.msgid.link/20241204084142.1152696-6-o.rempel@pengutronix.de\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 40,
+      "sha": "47f8dc0938e95fc98bd1a61d49717c892eb5f9f7",
+      "subject": "octeontx2-af: Remove redundant functions rvu_npc_exact_mac2u64()",
+      "body_excerpt": "The rvu_npc_exact_mac2u64() is used to convert an Ethernet MAC address\ninto a u64 value, as this is exactly what ether_addr_to_u64() does.\nUse ether_addr_to_u64() to replace the rvu_npc_exact_mac2u64().\n\nSigned-off-by: Li Zetao <lizetao1@huawei.com>\nAcked-by: Geethasowjanya Akula <gakula@marvell.com>\nLink: https://lore.kernel.org/r/20230808114504.4036008-4-lizetao1@huawei.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 41,
+      "sha": "38b3998dfba31f2085e02010614fe28acdba9082",
+      "subject": "wifi: iwlwifi: mvm: Introduce internal MLO passive scan",
+      "body_excerpt": "Add a new scan type that can be used for internal MLO purposes, i.e.,\nin case updated BSS information is required. Currently only passive\nscanning is supported.\n\nSigned-off-by: Ilan Peer <ilan.peer@intel.com>\nReviewed-by: Johannes Berg <johannes.berg@intel.com>\nReviewed-by: Ayala Beker <ayala.beker@intel.com>\nSigned-off-by: Miri Korenblit <miriam.rachel.korenblit@intel.com>\nLink: https://msgid.link/20240319100755.5ce3e756cf8f.I4a41065f6b3a6ec6c6e44e83bc97c277ff7c599e@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "idx": 42,
+      "sha": "c092d0be38f4f754cdbdc76dc6df628ca48ac0eb",
+      "subject": "net: ibm: emac: remove all waiting code",
+      "body_excerpt": "EPROBE_DEFER, which probably wasn't available when this driver was\nwritten, can be used instead of waiting manually.\n\nSigned-off-by: Rosen Penev <rosenp@gmail.com>\nLink: https://patch.msgid.link/20240912024903.6201-9-rosenp@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 43,
+      "sha": "9627c981ac82209c66c1b6c0e15c6cceb8656f01",
+      "subject": "net: dsa: mv88e6xxx: Enable PTP receive for mv88e6390",
+      "body_excerpt": "The switch receives management traffic such as STP and LLDP. However, PTP\nmessages are not received, only transmitted.\n\nIdeally, the switch would trap all PTP messages to the management CPU. This\nparticular switch has a PTP block which identifies PTP messages and traps them\nto a dedicated port. There is a register to program this destination. This is\nnot used at the moment.\n\nTherefore, program it to the same port as the MGMT traffic is trapped to. This\nallows to receive PTP messages as soon as timestamping is enabled.\n\nIn addition, the datasheet mentions that this register is not valid e.g., f\u2026"
+    },
+    {
+      "idx": 44,
+      "sha": "59e227e2894b28c4409e89d04a33868c176587b2",
+      "subject": "net: phy: realtek: Disable clock on suspend",
+      "body_excerpt": "For PHYs that call rtl821x_probe() where an external clock can be\nconfigured, make sure that the clock is disabled\nwhen ->suspend() is called and enabled on resume.\n\nThe PHY_ALWAYS_CALL_SUSPEND is added to ensure that the suspend function\nis actually always called.\n\nReviewed-by: Florian Fainelli <florian.fainelli@broadcom.com>\nSigned-off-by: Detlev Casanova <detlev.casanova@collabora.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 45,
+      "sha": "fc2fe0a5e856efe58e86115b87c3efe348b8e9ea",
+      "subject": "wifi: iwlwifi: fw: disable firmware debug asserts",
+      "body_excerpt": "Disable firmware debug asserts, which are used for internal\nfirmware testing purposes only.\n\nSigned-off-by: Gregory Greenman <gregory.greenman@intel.com>\nLink: https://lore.kernel.org/r/20230913145231.8feafd9b17be.Ia7bec82ac25897caab581692d67055aa1aca2ed2@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "idx": 46,
+      "sha": "cbea4761173dd962c7d057b580f991d3e713039a",
+      "subject": "net: ipa: rename the NAT enumerated type",
+      "body_excerpt": "Rename the ipa_nat_en enumerated type to be ipa_nat_type, and rename\nits symbols accordingly.  Add a comment indicating those values are\nalso used in the IPA status nat_type field.\n\nSigned-off-by: Alex Elder <elder@linaro.org>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 47,
+      "sha": "ec24c06eb3126350cea6699eddb41d01a0134818",
+      "subject": "net: marvell: prestera: allocate dummy net_device dynamically",
+      "body_excerpt": "Embedding net_device into structures prohibits the usage of flexible\narrays in the net_device structure. For more details, see the discussion\nat [1].\n\nUn-embed the net_device from the private struct by converting it\ninto a pointer. Then use the leverage the new alloc_netdev_dummy()\nhelper to allocate and initialize dummy devices.\n\n[1] https://lore.kernel.org/all/20240229225910.79e224cf@kernel.org/\n\nSigned-off-by: Breno Leitao <leitao@debian.org>\nAcked-by: Elad Nachman <enachman@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 48,
+      "sha": "0de38d9f1dba2336f84799824af08263fc407dd1",
+      "subject": "ionic: extract common bits from ionic_probe",
+      "body_excerpt": "Pull out some chunks of code from ionic_probe() that will\nbe common in rebuild paths.\n\nSigned-off-by: Shannon Nelson <shannon.nelson@amd.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 49,
+      "sha": "8c284ea429d2dc6da76c30af281c292d3d428614",
+      "subject": "cxgb4: fill IPsec state validation failure reason",
+      "body_excerpt": "Rely on extack to return failure reason.\n\nSigned-off-by: Leon Romanovsky <leonro@nvidia.com>\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 50,
+      "sha": "ba01944adee9f4a71cf2879b9529057fd8de1972",
+      "subject": "wifi: mt76: mt7996: add EHT beamforming support",
+      "body_excerpt": "Add mt7996_mcu_sta_bfer_eht() and related capability checks.\n\nSigned-off-by: MeiChia Chiu <meichia.chiu@mediatek.com>\nSigned-off-by: Shayne Chen <shayne.chen@mediatek.com>\nSigned-off-by: Felix Fietkau <nbd@nbd.name>"
+    },
+    {
+      "idx": 51,
+      "sha": "395bd59c95fdcc6a3305d5ac3132f029ad61ca98",
+      "subject": "wifi: rtw89: 8852c: use right chanctx whenever possible in RFK flow",
+      "body_excerpt": "No longer access chan with hard-code RTW89_CHANCTX_X whenever possible.\nInstead, obtain the right chanctx from somewhere and use it in RTL8852C\nRFK (RF calibration) related code.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://patch.msgid.link/20240819091724.33730-6-pkshih@realtek.com"
+    },
+    {
+      "idx": 52,
+      "sha": "daaba19d357f0900b303a530ced96c78086267ea",
+      "subject": "nfp: Use IRQF_NO_AUTOEN flag in request_irq()",
+      "body_excerpt": "disable_irq() after request_irq() still has a time gap in which\ninterrupts can come. request_irq() with IRQF_NO_AUTOEN flag will\ndisable IRQ auto-enable when request IRQ.\n\nReviewed-by: Louis Peens <louis.peens@corigine.com>\nSigned-off-by: Jinjie Ruan <ruanjinjie@huawei.com>\nLink: https://patch.msgid.link/20240911094445.1922476-4-ruanjinjie@huawei.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 53,
+      "sha": "11173c7062dbd38ff67a1f11a086b769a90d2340",
+      "subject": "wifi: rtw89: coex: Add Wi-Fi role v8 condition when set BTG control",
+      "body_excerpt": "BTG(A hardware block, which Wi-Fi 2.4Ghz & Bluetooth shared a part\nof hardware). Because some information are saved in role info. So the\nlogic also need to get value from the version 8 role info.\n\nSigned-off-by: Ching-Te Ku <ku920601@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://msgid.link/20240423130502.32682-8-pkshih@realtek.com"
+    },
+    {
+      "idx": 54,
+      "sha": "2d0de67da51a90c6acf7bf08d7b0501f45408002",
+      "subject": "net: veth: use newly added page pool API for veth with xdp",
+      "body_excerpt": "Use page_pool_alloc() API to allocate memory with least\nmemory utilization and performance penalty.\n\nSigned-off-by: Yunsheng Lin <linyunsheng@huawei.com>\nCC: Lorenzo Bianconi <lorenzo@kernel.org>\nCC: Alexander Duyck <alexander.duyck@gmail.com>\nCC: Liang Chen <liangchen.linux@gmail.com>\nCC: Alexander Lobakin <aleksander.lobakin@intel.com>\nLink: https://lore.kernel.org/r/20231020095952.11055-6-linyunsheng@huawei.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 55,
+      "sha": "2d671dc6f069f46214d96e934e14f5952d76d92f",
+      "subject": "net: xgbe: Convert tasklet API to new bottom half workqueue mechanism",
+      "body_excerpt": "Migrate tasklet APIs to the new bottom half workqueue mechanism. It\nreplaces all occurrences of tasklet usage with the appropriate workqueue\nAPIs throughout the xgbe driver. This transition ensures compatibility\nwith the latest design and enhances performance.\n\nSigned-off-by: Allen Pais <allen.lkml@gmail.com>\nLink: https://patch.msgid.link/20240730183403.4176544-3-allen.lkml@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 56,
+      "sha": "253f9c47273d71391225131b9f5c12d469de7549",
+      "subject": "net: ethernet: moxa:: Convert to platform remove callback returning void",
+      "body_excerpt": "The .remove() callback for a platform driver returns an int which makes\nmany driver authors wrongly assume it's possible to do error handling by\nreturning an error code. However the value returned is ignored (apart\nfrom emitting a warning) and this typically results in resource leaks.\nTo improve here there is a quest to make the remove callback return\nvoid. In the first step of this quest all drivers are converted to\n.remove_new() which already returns void. Eventually after all drivers\nare converted, .remove_new() is renamed to .remove().\n\nTrivially convert this driver from always returning z\u2026"
+    },
+    {
+      "idx": 57,
+      "sha": "bb6fe2b92ae7bab4d95976a1a4d705d40731f690",
+      "subject": "wifi: mt76: Avoid multiple -Wflex-array-member-not-at-end warnings",
+      "body_excerpt": "-Wflex-array-member-not-at-end was introduced in GCC-14, and we are\ngetting ready to enable it, globally.\n\nSo, in order to avoid ending up with a flexible-array member in the\nmiddle of multiple other structs, we use the `struct_group_tagged()`\nhelper to create a new tagged `struct mt76_connac2_mcu_rxd_hdr`.\nThis structure groups together all the members of the flexible\n`struct mt76_connac2_mcu_rxd` except the flexible array.\n\nAs a result, the array is effectively separated from the rest of the\nmembers without modifying the memory layout of the flexible structure.\nWe then change the type of the\u2026"
+    },
+    {
+      "idx": 58,
+      "sha": "d2b387bdca4684052d58f81667fe6fd6c746faca",
+      "subject": "wifi: rtw89: implement ops of change vif/sta links",
+      "body_excerpt": "To support MLO, implement change_vif_links() and change_sta_links() ops.\nBasically, we follow arguments to set/clear links. One special thing is\nthat when vif is idle, i.e. no connection, link id 0 is set up by us for\ndefault uses. So, when bitmap of vif links change from 0x0 to non-zero,\nwe clear the default one first. And when bitmap of vif links change from\nnon-zero to 0x0, we set up a default one at the end.\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://patch.msgid.link/20241120034054.13575-4-pkshih@realtek.com"
+    },
+    {
+      "idx": 59,
+      "sha": "df37fcf58f2a02eb0d49d27020e3dbd6c1115288",
+      "subject": "net: ag71xx: devm_clk_get_enabled",
+      "body_excerpt": "Allows removal of clk_prepare_enable to simplify the code slightly.\n\nTested on a TP-LINK Archer C7v2.\n\nSigned-off-by: Rosen Penev <rosenp@gmail.com>\nLink: https://patch.msgid.link/20240813170516.7301-2-rosenp@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 60,
+      "sha": "d457bff2763366513bce36c2fc51fcba12a2f912",
+      "subject": "wifi: ath10k: Convert to platform remove callback returning void",
+      "body_excerpt": "The .remove() callback for a platform driver returns an int which makes\nmany driver authors wrongly assume it's possible to do error handling by\nreturning an error code. However the value returned is (mostly) ignored\nand this typically results in resource leaks. To improve here there is a\nquest to make the remove callback return void. In the first step of this\nquest all drivers are converted to .remove_new() which already returns\nvoid.\n\nBoth ath10k platform drivers return zero unconditionally in their remove\ncallback, so they can be trivially converted to use .remove_new().\n\nAlso fix on of the\u2026"
+    },
+    {
+      "idx": 61,
+      "sha": "01aa49e31e1674e22dd9c868ca6b4b945acd621e",
+      "subject": "i40e: add xdp_buff to i40e_ring struct",
+      "body_excerpt": "Store xdp_buff on Rx ring struct in preparation for XDP multi-buffer\nsupport. This will allow us to combine fragmented frames across\nseparate NAPI cycles in the same way as currently skb fragments are\nhandled. This means that skb pointer on Rx ring will become redundant\nand will be removed in a later patch. As a consequence i40e_trace() now\nuses xdp instead of skb pointer.\n\nTruesize only needs to be calculated for page sizes bigger than 4k as it\nis always half-page for 4k pages. With xdp_buff on ring, frame size can\nnow be set during xdp_init_buff() and need not be repopulated in each\nNAPI cal\u2026"
+    },
+    {
+      "idx": 62,
+      "sha": "a3a47cfb88fcdf862594eae417611ef533ed8bae",
+      "subject": "net: pcs: xpcs: update PCS driver to use neg_mode",
+      "body_excerpt": "Update xpcs to use neg_mode to configure whether inband negotiation\nshould be used. We need to update sja1105 as well as that directly\ncalls into the XPCS driver's config function.\n\nSigned-off-by: Russell King (Oracle) <rmk+kernel@armlinux.org.uk>\nLink: https://lore.kernel.org/r/E1qA8Dt-00EaFS-W9@rmk-PC.armlinux.org.uk\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 63,
+      "sha": "f18ad402cd8bdf8e4a85dd5f209ceefceceffd9c",
+      "subject": "net: ti: icss-iep: Enable compare events",
+      "body_excerpt": "The IEP module supports compare events, in which a value is written to a\nhardware register and when the IEP counter reaches the written value an\ninterrupt is generated. Add handling for this interrupt in order to\nsupport PPS events.\n\nReviewed-by: Wojciech Drewek <wojciech.drewek@intel.com>\nReviewed-by: Jacob Keller <jacob.e.keller@intel.com>\nSigned-off-by: Diogo Ivo <diogo.ivo@siemens.com>\nReviewed-by: Simon Horman <horms@kernel.org>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 64,
+      "sha": "d9196023b2c2528af96eeae9aee28f25ea112b43",
+      "subject": "wifi: iwlwifi: mvm: show full firmware ID in debugfs",
+      "body_excerpt": "The firmware prefix is unused today, but it might still be\nuseful to have some information. Since the prefix will get\nthe intel/ directory in some cases, replace the prefix by\nthe full FW id which has all the information.\n\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>\nSigned-off-by: Miri Korenblit <miriam.rachel.korenblit@intel.com>\nLink: https://msgid.link/20240527190228.527a1c72996d.If7588b854149d51605031fc9a70a650534351ef4@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "idx": 65,
+      "sha": "27d90ad37771ab4af5ae2bf531321497984053b7",
+      "subject": "wifi: rtw89: fix typo of rtw89_phy_ra_updata_XXX",
+      "body_excerpt": "`updata` should be `update`\n\nSigned-off-by: Zong-Zhe Yang <kevin_yang@realtek.com>\nSigned-off-by: Ping-Ke Shih <pkshih@realtek.com>\nLink: https://patch.msgid.link/20240724052626.12774-5-pkshih@realtek.com"
+    },
+    {
+      "idx": 66,
+      "sha": "80dc1ff787a9f9d124445574bc40f45849ba7f41",
+      "subject": "net: stmmac: Don't modify the global ptp ops directly",
+      "body_excerpt": "The stmmac_ptp_clock_ops are copied into the stmmac_priv structure\nbefore being registered to the PTP core. Some adjustments are made prior\nto that, such as the number of snapshots or max adjustment parameters.\n\nInstead of modifying the global definition, then copying into the local\nprivate data, let's first copy then modify the local parameters.\n\nReviewed-by: Daniel Machon <daniel.machon@microchip.com>\nSigned-off-by: Maxime Chevallier <maxime.chevallier@bootlin.com>\nLink: https://patch.msgid.link/20241112170658.2388529-2-maxime.chevallier@bootlin.com\nSigned-off-by: Jakub Kicinski <kuba@kernel\u2026"
+    },
+    {
+      "idx": 67,
+      "sha": "4395d9de4e21376dcd5592fdf9627beaa8609055",
+      "subject": "net/mlx5: Initialize clock->ptp_info inside mlx5_init_timer_clock",
+      "body_excerpt": "Configure the PHC inside mlx5_init_timer_clock for calling mlx5_ptp_settime\nlater in the function. Would previously use mlx5_ptp_clock_info instance to\ninvoke mlx5_ptp_settime to set the NIC real-time clock to be synchronized\nwith the host system clock.\n\nSigned-off-by: Rahul Rameshbabu <rrameshbabu@nvidia.com>\nReviewed-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>"
+    },
+    {
+      "idx": 68,
+      "sha": "e078c8b5eab7557dbf773fff6a8bba2ef4fca365",
+      "subject": "net: sxgbe: Separate C22 and C45 transactions",
+      "body_excerpt": "The sxgdb MDIO bus driver can perform both C22 and C45 transfers.\nCreate separate functions for each and register the C45 versions using\nthe new API calls where appropriate.\n\nSigned-off-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: Michael Walle <michael@walle.cc>\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 69,
+      "sha": "69f253e46af98af17e3efa3e5dfa72fcb7d1983d",
+      "subject": "wifi: ath11k: fix array out-of-bound access in SoC stats",
+      "body_excerpt": "Currently, the ath11k_soc_dp_stats::hal_reo_error array is defined with a\nmaximum size of DP_REO_DST_RING_MAX. However, the ath11k_dp_process_rx()\nfunction access ath11k_soc_dp_stats::hal_reo_error using the REO\ndestination SRNG ring ID, which is incorrect. SRNG ring ID differ from\nnormal ring ID, and this usage leads to out-of-bounds array access. To fix\nthis issue, modify ath11k_dp_process_rx() to use the normal ring ID\ndirectly instead of the SRNG ring ID to avoid out-of-bounds array access.\n\nTested-on: QCN9074 hw1.0 PCI WLAN.HK.2.7.0.1-01744-QCAHKSWPL_SILICONZ-1\n\nSigned-off-by: Karthikeyan\u2026"
+    },
+    {
+      "idx": 70,
+      "sha": "fd006d60e83389f806d8a215c78ae608b9070bbb",
+      "subject": "wifi: iwlwifi: remove support of A0 version of FM RF",
+      "body_excerpt": "Remove the support for A0 step of latest wifi-7\nFM RF as it is no longer supported.\n\nSigned-off-by: Mukesh Sisodiya <mukesh.sisodiya@intel.com>\nSigned-off-by: Gregory Greenman <gregory.greenman@intel.com>\nLink: https://lore.kernel.org/r/20230621130444.269d55ffbc8e.I4740f32c3d95d4474a82cc153891c92b9bc465db@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "idx": 71,
+      "sha": "6f5742846053c7656992e70726aad26a5129cf19",
+      "subject": "net/mlx5e: RX, Enable skb page recycling through the page_pool",
+      "body_excerpt": "Start using the page_pool skb recycling api to recycle all pages back to\nthe page pool and stop using atomic page reference counting.\n\nThe mlx5e driver used to manage in-flight pages using page refcounting:\nfor each fragment there were 2 atomic write operations happening (one\nfor building the skb and one on skb release).\n\nThe page_pool api introduced a method to track page fragments more\noptimally:\n* The page's pp_fragment_count is set to a large bias on page alloc\n  (1 x atomic write operation).\n* The driver tracks the actual page fragments in a non atomic variable.\n* When the skb is recycled\u2026"
+    },
+    {
+      "idx": 72,
+      "sha": "27db47ab1f47906c2392f9d246e244e412b19278",
+      "subject": "wifi: mt76: mt7996: enable mesh HW amsdu/de-amsdu support",
+      "body_excerpt": "This enables HW offloading amsdu/de-amsdu support for 802.11s mesh\ninterface.\n\nCo-developed-by: Bo Jiao <bo.jiao@mediatek.com>\nSigned-off-by: Bo Jiao <bo.jiao@mediatek.com>\nSigned-off-by: Ryder Lee <ryder.lee@mediatek.com>\nSigned-off-by: Felix Fietkau <nbd@nbd.name>"
+    },
+    {
+      "idx": 73,
+      "sha": "94426ed2137a948d212302df571445d4245772b9",
+      "subject": "Merge git://git.kernel.org/pub/scm/linux/kernel/git/netdev/net",
+      "body_excerpt": "Cross-merge networking fixes after downstream PR.\n\nConflicts:\n\nnet/unix/garbage.c\n  47d8ac011fe1 (\"af_unix: Fix garbage collector racing against connect()\")\n  4090fa373f0e (\"af_unix: Replace garbage collection algorithm.\")\n\nAdjacent changes:\n\ndrivers/net/ethernet/broadcom/bnxt/bnxt.c\n  faa12ca24558 (\"bnxt_en: Reset PTP tx_avail after possible firmware reset\")\n  b3d0083caf9a (\"bnxt_en: Support RSS contexts in ethtool .{get|set}_rxfh()\")\n\ndrivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c\n  7ac10c7d728d (\"bnxt_en: Fix possible memory leak in bnxt_rdma_aux_device_init()\")\n  194fad5b2781 (\"bnxt_en: Ref\u2026"
+    },
+    {
+      "idx": 74,
+      "sha": "358b94f0a7cadd2ec7824531d54dadaa8b71de04",
+      "subject": "wifi: rtlwifi: remove unused timer and related code",
+      "body_excerpt": "Drop unused 'dualmac_easyconcurrent_retrytimer' of 'struct rtl_works',\ncorresponding 'rtl_easy_concurrent_retrytimer_callback()' handler,\n'dualmac_easy_concurrent' function pointer of 'struct rtl_hal_ops'\nand related call to 'timer_setup()' in '_rtl_init_deferred_work()'.\n\nSigned-off-by: Dmitry Antipov <dmantipov@yandex.ru>\nAcked-by: Ping-Ke Shih <pkshih@realtek.com>\nSigned-off-by: Kalle Valo <kvalo@kernel.org>\nLink: https://lore.kernel.org/r/20230602065940.149198-1-dmantipov@yandex.ru"
+    },
+    {
+      "idx": 75,
+      "sha": "5995ef88e3a8c2b014f51256a88be8e336532ce7",
+      "subject": "ice: realloc VSI stats arrays",
+      "body_excerpt": "Previously only case when queues amount is lower was covered. Implement\nrealloc for case when queues amount is higher than previous one. Use\nkrealloc() function and zero new allocated elements.\n\nIt has to be done before ice_vsi_def_cfg(), because stats element for\nring is set there.\n\nReviewed-by: Wojciech Drewek <wojciech.drewek@intel.com>\nSigned-off-by: Michal Swiatkowski <michal.swiatkowski@linux.intel.com>\nTested-by: Sujai Buvaneswaran <sujai.buvaneswaran@intel.com>\nSigned-off-by: Tony Nguyen <anthony.l.nguyen@intel.com>"
+    },
+    {
+      "idx": 76,
+      "sha": "028522e2844393abc44f7bd7477eb4a455f01579",
+      "subject": "net/mlx5: Move needed PTYS functions to core layer",
+      "body_excerpt": "Downstream patches require devlink params to access the PTYS register,\nmove the needed functions from mlx5e to the core layer.\n\nSigned-off-by: Gal Pressman <gal@nvidia.com>\nReviewed-by: Tariq Toukan <tariqt@nvidia.com>\nSigned-off-by: Saeed Mahameed <saeedm@nvidia.com>\nLink: https://lore.kernel.org/r/20230314054234.267365-11-saeed@kernel.org\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 77,
+      "sha": "9c67f9084af3f84e63abb44b82316fe0dbccd5d5",
+      "subject": "Merge tag 'pwrseq-fixes-for-v6.11-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/brgl/linux",
+      "body_excerpt": "Pull power sequencing fixes from Bartosz Golaszewski:\n \"There's one fix for an invalid pointer dereference in error path\n  reported by smatch and two patches that address the noisy config\n  choices you reported earlier this week.\n\n  Summary:\n\n   - fix an invalid pointer dereference in error path in pwrseq core\n\n   - reduce the Kconfig noise from PCI pwrctl choices\"\n\n* tag 'pwrseq-fixes-for-v6.11-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/brgl/linux:\n  arm64: qcom: don't select HAVE_PWRCTL when PCI=n\n  Kconfig: reduce the amount of power sequencing noise\n  power: sequencing: fix an i\u2026"
+    },
+    {
+      "idx": 78,
+      "sha": "73b4c04e2e9af8075b87475cb7486f561dcecebd",
+      "subject": "octeontx2-pf: TC flower offload support for SPI field",
+      "body_excerpt": "Driver support to offload TC flower rules which matches\nagainst SPI field of IPSEC packets (AH/ESP).\n\nSigned-off-by: Ratheesh Kannoth <rkannoth@marvell.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 79,
+      "sha": "16e455a465fca91907af0108f3d013150386df30",
+      "subject": "wifi: brcmfmac: Fix field-spanning write in brcmf_scan_params_v2_to_v1()",
+      "body_excerpt": "Using brcmfmac with 6.5-rc3 on a brcmfmac43241b4-sdio triggers\na backtrace caused by the following field-spanning warning:\n\nmemcpy: detected field-spanning write (size 120) of single field\n  \"&params_le->channel_list[0]\" at\n  drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c:1072 (size 2)\n\nThe driver still works after this warning. The warning was introduced by the\nnew field-spanning write checks which were enabled recently.\n\nFix this by replacing the channel_list[1] declaration at the end of\nthe struct with a flexible array declaration.\n\nMost users of struct brcmf_scan_params_le cal\u2026"
+    },
+    {
+      "idx": 80,
+      "sha": "7462d67c660f52396e0bc5b3e13cc5c3a4dc01c3",
+      "subject": "wifi: ath12k: pass link ID during MLO while delivering skb",
+      "body_excerpt": "mac80211 expects link_id in some scenarios or else the packet might\nget dropped. Hence, add link_id information before delivering the skb.\n\nTested-on: QCN9274 hw2.0 PCI WLAN.WBE.1.3.1-00173-QCAHKSWPL_SILICONZ-1\nTested-on: WCN7850 hw2.0 PCI WLAN.HMT.1.0.c5-00481-QCAHMTSWPL_V1.0_V2.0_SILICONZ-3\n\nSigned-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>\nSigned-off-by: Kalle Valo <quic_kvalo@quicinc.com>\nLink: https://patch.msgid.link/20241209185421.376381-10-kvalo@kernel.org\nSigned-off-by: Jeff Johnson <jeff.johnson@oss.qualcomm.com>"
+    },
+    {
+      "idx": 81,
+      "sha": "c0b047fd243360bc10dfff100d23de3eb08ebc73",
+      "subject": "wifi: iwlwifi: mvm: don't log error for failed UATS table read",
+      "body_excerpt": "This causes unnecessary error level kernel messages if the platform\ndoes not have any UATS table.\n\nSigned-off-by: Benjamin Berg <benjamin.berg@intel.com>\nReviewed-by: Mukesh Sisodiya <mukesh.sisodiya@intel.com>\nSigned-off-by: Miri Korenblit <miriam.rachel.korenblit@intel.com>\nLink: https://patch.msgid.link/20240625194805.306b7eed8671.I6e9294335378dab38ef957866a0d39ec1a2df7f8@changeid\nSigned-off-by: Johannes Berg <johannes.berg@intel.com>"
+    },
+    {
+      "idx": 82,
+      "sha": "151b89f6025a95dd8083d5844f2746a9450653ca",
+      "subject": "mlxsw: spectrum_router: Reuse work neighbor initialization in work scheduler",
+      "body_excerpt": "After the struct mlxsw_sp_netevent_work.n field initialization is moved\nhere, the body of code that handles NETEVENT_NEIGH_UPDATE is almost\nidentical to the one in the helper function. Therefore defer to the helper\ninstead of inlining the equivalent.\n\nNote that previously, the code took and put a reference of the netdevice.\nThe new code defers to mlxsw_sp_dev_lower_is_port() to obviate the need for\ntaking the reference.\n\nSigned-off-by: Petr Machata <petrm@nvidia.com>\nReviewed-by: Amit Cohen <amcohen@nvidia.com>\nReviewed-by: Simon Horman <simon.horman@corigine.com>\nSigned-off-by: David S. Mille\u2026"
+    },
+    {
+      "idx": 83,
+      "sha": "93c5d5a0ddf8ad39661a087edb45286a0a55f7e6",
+      "subject": "net: enetc: update max chained Tx BD number for i.MX95 ENETC",
+      "body_excerpt": "The max chained Tx BDs of latest ENETC (i.MX95 ENETC, rev 4.1) has been\nincreased to 63, but since the range of MAX_SKB_FRAGS is 17~45, so for\ni.MX95 ENETC and later revision, it is better to set ENETC4_MAX_SKB_FRAGS\nto MAX_SKB_FRAGS.\n\nIn addition, add max_frags in struct enetc_drvdata to indicate the max\nchained BDs supported by device. Because the max number of chained BDs\nsupported by LS1028A and i.MX95 ENETC is different.\n\nSigned-off-by: Wei Fang <wei.fang@nxp.com>\nReviewed-by: Frank Li <Frank.Li@nxp.com>\nReviewed-by: Claudiu Manoil <claudiu.manoil@nxp.com>\nReviewed-by: Simon Horman <horms\u2026"
+    },
+    {
+      "idx": 84,
+      "sha": "da75ba93e3383fc10af71e5029b5a57378a57576",
+      "subject": "net: renesas: rswitch: use FIELD_PREP for remaining MPIC register fields",
+      "body_excerpt": "Commit fb9e6039c325 (\"net: renesas: rswitch: fix initial MPIC register\nsetting\") converted setting some MPIC fields to FIELD_PREP.\n\nTo keep common style, do the same with mii bus related fields of the\nsame register.\n\nSigned-off-by: Nikita Yushchenko <nikita.yoush@cogentembedded.com>\nReviewed-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>\nTested-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>\nLink: https://patch.msgid.link/20241216071957.2587354-3-nikita.yoush@cogentembedded.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 85,
+      "sha": "bf9aa14fc523d2763fc9a10672a709224e8fcaf4",
+      "subject": "Merge tag 'timers-core-2024-11-18' of git://git.kernel.org/pub/scm/linux/kernel/git/tip/tip",
+      "body_excerpt": "Pull timer updates from Thomas Gleixner:\n \"A rather large update for timekeeping and timers:\n\n   - The final step to get rid of auto-rearming posix-timers\n\n     posix-timers are currently auto-rearmed by the kernel when the\n     signal of the timer is ignored so that the timer signal can be\n     delivered once the corresponding signal is unignored.\n\n     This requires to throttle the timer to prevent a DoS by small\n     intervals and keeps the system pointlessly out of low power states\n     for no value. This is a long standing non-trivial problem due to\n     the lock order of posix-timer lock\u2026"
+    },
+    {
+      "idx": 86,
+      "sha": "dd94a2f1f2f848a2534c4b0115db752a55b7eb03",
+      "subject": "can: at91_can: at91_alloc_can_err_skb() introduce new function",
+      "body_excerpt": "This is a preparation patch to convert the driver to make use of the\nrx-offload helper. With rx-offload the received CAN frames are sorted\nby their timestamp. Regular CAN RX'ed and TX'ed CAN frames are\ntimestamped by the hardware. Error events are not.\n\nIntroduce a new function at91_alloc_can_err_skb() the allocates an\nerror SKB and reads the current timestamp from the controller.\n\nLink: https://lore.kernel.org/all/20231005-at91_can-rx_offload-v2-26-9987d53600e0@pengutronix.de\nSigned-off-by: Marc Kleine-Budde <mkl@pengutronix.de>"
+    },
+    {
+      "idx": 87,
+      "sha": "d8c6bee01caa5d16aee2be7f8feff875bb8f4fcc",
+      "subject": "i40e: Remove VF MAC types",
+      "body_excerpt": "The i40e_hw.mac.type cannot to be equal to I40E_MAC_VF or\nI40E_MAC_X722_VF so remove helper i40e_is_vf(), simplify\ni40e_adminq_init_regs() and remove enums for these VF MAC types.\n\nSigned-off-by: Ivan Vecera <ivecera@redhat.com>\nTested-by: Pucha Himasekhar Reddy <himasekharx.reddy.pucha@intel.com> (A Contingent worker at Intel)\nSigned-off-by: Tony Nguyen <anthony.l.nguyen@intel.com>\nLink: https://lore.kernel.org/r/20231113231047.548659-14-anthony.l.nguyen@intel.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 88,
+      "sha": "e5f6c85ac16f1e089b2cfa3c7aef125c806d3f9f",
+      "subject": "wifi: ath9k: ath9k_set_moredata(): fix sparse warnings",
+      "body_excerpt": "Sparse warns:\n\ndrivers/net/wireless/ath/ath9k/xmit.c:1677:20: warning: incorrect type in initializer (different base types)\ndrivers/net/wireless/ath/ath9k/xmit.c:1677:20:    expected unsigned short [usertype] mask\ndrivers/net/wireless/ath/ath9k/xmit.c:1677:20:    got restricted __le16 [usertype]\ndrivers/net/wireless/ath/ath9k/xmit.c:1681:17: warning: restricted __le16 degrades to integer\ndrivers/net/wireless/ath/ath9k/xmit.c:1682:42: warning: restricted __le16 degrades to integer\ndrivers/net/wireless/ath/ath9k/xmit.c:1682:36: warning: incorrect type in assignment (different base types)\ndrivers\u2026"
+    },
+    {
+      "idx": 89,
+      "sha": "8c62617295d3c4cd03f1a02c3b9bf9d4e6d6e0c6",
+      "subject": "wifi: mac80211: remove DEAUTH_NEED_MGD_TX_PREP",
+      "body_excerpt": "This flag is annoying because it puts a lot of logic into mac80211\nthat could just as well be in the driver (only iwlmvm uses it) and\nthe implementation is also broken for MLO.\n\nRemove the flag in favour of calling drv_mgd_prepare_tx() without\nany conditions even for the deauth-while-assoc case. The drivers\nthat implement it can take the appropriate actions, which for the\nonly user of DEAUTH_NEED_MGD_TX_PREP (iwlmvm) is a bit more tricky\nthan the implementation in mac80211 is anyway, and all others have\nno need and can just exit if info->was_assoc is set.\n\nReviewed-by: Miriam Rachel Korenblit \u2026"
+    },
+    {
+      "idx": 90,
+      "sha": "d12a26b74fb77434b73fe39022266c4b00907219",
+      "subject": "virtio_net: avoid data-races on dev->stats fields",
+      "body_excerpt": "Use DEV_STATS_INC() and DEV_STATS_READ() which provide\natomicity on paths that can be used concurrently.\n\nReported-by: syzbot <syzkaller@googlegroups.com>\nSigned-off-by: Eric Dumazet <edumazet@google.com>\nReviewed-by: Xuan Zhuo <xuanzhuo@linux.alibaba.com>\nCc: \"Michael S. Tsirkin\" <mst@redhat.com>\nCc: Jason Wang <jasowang@redhat.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 91,
+      "sha": "898979c7238a5b465b55c7027129fb51fab908c5",
+      "subject": "mlxsw: spectrum_acl: Pass main driver structure to mlxsw_sp_acl_rulei_destroy()",
+      "body_excerpt": "The main driver structure will be needed in this function by a\nsubsequent patch, so pass it. No functional changes intended.\n\nSigned-off-by: Ido Schimmel <idosch@nvidia.com>\nReviewed-by: Petr Machata <petrm@nvidia.com>\nSigned-off-by: Petr Machata <petrm@nvidia.com>\nLink: https://lore.kernel.org/r/24d96a4e21310e5de2951ace58263db35e44a0df.1689092769.git.petrm@nvidia.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 92,
+      "sha": "daa2ba7ed1d13740c1fb56533990f510ed973612",
+      "subject": "geneve: use generic function for tunnel IPv4 route lookup",
+      "body_excerpt": "The route lookup can be done now via generic function\nudp_tunnel_dst_lookup() to replace the custom implementation in\ngeneve_get_v4_rt().\n\nSuggested-by: Guillaume Nault <gnault@redhat.com>\nSigned-off-by: Beniamino Galvani <b.galvani@gmail.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 93,
+      "sha": "671672977012b8ef89fe4e6d6965a2e6b45f3523",
+      "subject": "net: stmmac: dwmac4: Receive Watchdog Timeout is not in abnormal interrupt summary",
+      "body_excerpt": "The Receive Watchdog Timeout (RWT, bit[9]) is not part of Abnormal\nInterrupt Summary (AIS). Move the RWT handling out of the AIS\ncondition statement.\n\nFrom databook, the AIS is the logical OR of the following interrupt bits:\n\n- Bit 1: Transmit Process Stopped\n- Bit 7: Receive Buffer Unavailable\n- Bit 8: Receive Process Stopped\n- Bit 10: Early Transmit Interrupt\n- Bit 12: Fatal Bus Error\n- Bit 13: Context Descriptor Error\n\nSigned-off-by: Ley Foon Tan <leyfoon.tan@starfivetech.com>\nReviewed-by: Simon Horman <horms@kernel.org>\nLink: https://patch.msgid.link/20241107063637.2122726-4-leyfoon.tan@st\u2026"
+    },
+    {
+      "idx": 94,
+      "sha": "be51ed104ba9929c741afb718ef7198dbcecef94",
+      "subject": "r8169: add LED support for RTL8125/RTL8126",
+      "body_excerpt": "This adds LED support for RTL8125/RTL8126.\n\nNote: Due to missing datasheets changing the 5Gbps link mode isn't\nsupported for RTL8126.\n\nSigned-off-by: Heiner Kallweit <hkallweit1@gmail.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nLink: https://lore.kernel.org/r/f982602c-9de3-4ca6-85a3-2c1d118dcb15@gmail.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 95,
+      "sha": "0d806cf9c007469e38594322bc39f25da8c5f7d7",
+      "subject": "net/mlx5e: Refactor mlx5e_rss_init() and mlx5e_rss_free() API's",
+      "body_excerpt": "Introduce code refactoring below:\n1) Introduce single API for creating and destroying rss object,\n   mlx5e_rss_create() and mlx5e_rss_destroy() respectively.\n2) mlx5e_rss_create() constructs and initializes RSS object depends\n   on a function new param enum mlx5e_rss_create_type. Callers (like\n   rx_res.c) will no longer need to allocate RSS object via\n   mlx5e_rss_alloc() and initialize it immediately via\n   mlx5e_rss_init_no_tirs() or mlx5e_rss_init(), this will be done by\n   a single call to mlx5e_rss_create(). Hence, mlx5e_rss_alloc() and\n   mlx5e_rss_init_no_tirs() have been removed from \u2026"
+    },
+    {
+      "idx": 96,
+      "sha": "eb26a59232770fc6137759965437ea55d067134b",
+      "subject": "mlxsw: cmd: Add CONFIG_PROFILE.{set_, }lag_mode",
+      "body_excerpt": "Add CONFIG_PROFILE.lag_mode, which serves for moving responsibility for\nplacement of the LAG table from FW to SW. Whether lag_mode should be\nconfigured is determined by CONFIG_PROFILE.set_lag_mode, which also add.\n\nSigned-off-by: Petr Machata <petrm@nvidia.com>\nReviewed-by: Ido Schimmel <idosch@nvidia.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 97,
+      "sha": "53e3b540952c14aa190233c173ba56d2987aa527",
+      "subject": "net: phy: dp83822: Add support for GPIO2 clock output",
+      "body_excerpt": "The GPIO2 pin on the DP83822 can be configured as clock output. Add support\nfor configuration via DT.\n\nSigned-off-by: Dimitri Fedrau <dimitri.fedrau@liebherr.com>\nReviewed-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    },
+    {
+      "idx": 98,
+      "sha": "d81d71434036642882b55cf93432bf4a1720a481",
+      "subject": "mlxsw: core_thermal: Fold two loops into one",
+      "body_excerpt": "There is no need to traverse the same array twice. Do it once by folding\nboth loops into one.\n\nSigned-off-by: Ido Schimmel <idosch@nvidia.com>\nReviewed-by: Vadim Pasternak <vadimp@nvidia.com>\nSigned-off-by: Petr Machata <petrm@nvidia.com>\nReviewed-by: Wojciech Drewek <wojciech.drewek@intel.com>\nLink: https://patch.msgid.link/81756744ed532aaa9249a83fc08757accfe8b07c.1722345311.git.petrm@nvidia.com\nSigned-off-by: Jakub Kicinski <kuba@kernel.org>"
+    },
+    {
+      "idx": 99,
+      "sha": "2d3960e58ef7c83fe1dbf952f056b9e906cb6df8",
+      "subject": "net: phy: marvell: Add software control of the LEDs",
+      "body_excerpt": "Add a brightness function, so the LEDs can be controlled from\nsoftware using the standard Linux LED infrastructure.\n\nSigned-off-by: Andrew Lunn <andrew@lunn.ch>\nSigned-off-by: Christian Marangi <ansuelsmth@gmail.com>\nReviewed-by: Florian Fainelli <f.fainelli@gmail.com>\nSigned-off-by: David S. Miller <davem@davemloft.net>"
+    }
+  ],
+  "n_drift": 84,
+  "n_control": 100
+}

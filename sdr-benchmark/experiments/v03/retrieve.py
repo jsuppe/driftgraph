@@ -287,16 +287,21 @@ class HippoRetriever:
 
     # -- Stage 3 + 4 ----------------------------------------------
 
-    def _ppr(self, sess, *, seed_entity_ids: list[str]) -> dict:
+    def _ppr(self, sess, *, seed_entity_ids: list[str],
+             include_supersedes: bool = True) -> dict:
         """Run client-side personalized PageRank seeded by the given
         entity_ids. Returns ``{claim_id: ppr_score}``.
 
+        ``include_supersedes`` — if False, SUPERSEDES edges are dropped
+        from the PPR projection. Used by ablation arms that want to
+        test whether supersession topology contributes to retrieval.
+
         Process:
           1. Resolve seed entity_ids to AGE vertex_ids.
-          2. Pull all (Claim ⇄ Entity) and (Claim → SUPERSEDES → Claim)
-             edges. ABOUT is emitted in both directions to make it
-             effectively undirected for PPR purposes (matches the
-             original GDS projection).
+          2. Pull all (Claim ⇄ Entity) and (optionally
+             Claim → SUPERSEDES → Claim) edges. ABOUT is emitted in
+             both directions to make it effectively undirected for PPR
+             purposes (matches the original GDS projection).
           3. Build a networkx.DiGraph.
           4. Personalize on the seed vertex_ids, run nx.pagerank.
           5. Map back to claim_ids — we score Entity nodes too but
@@ -315,10 +320,13 @@ class HippoRetriever:
             return {}
 
         # 2. Pull edges. We don't union in Cypher (AGE compatibility);
-        # three small queries + concatenate.
+        # small queries + concatenate.
         about = sess.run(PPR_EDGES_ABOUT).data()
         about_rev = sess.run(PPR_EDGES_ABOUT_REVERSE).data()
-        supersedes = sess.run(PPR_EDGES_SUPERSEDES).data()
+        if include_supersedes:
+            supersedes = sess.run(PPR_EDGES_SUPERSEDES).data()
+        else:
+            supersedes = []
 
         # 3. Build graph. SUPERSEDES gets a lower weight (0.5) than the
         # ABOUT/reverse pair (1.0 each); matches the original GDS
@@ -378,7 +386,20 @@ class HippoRetriever:
     # -- Public ---------------------------------------------------
 
     def query(self, question: str, *,
-              include_superseded: bool = False) -> list[RetrievalResult]:
+              include_superseded: bool = False,
+              include_supersedes_in_ppr: bool = True
+              ) -> list[RetrievalResult]:
+        """Run the HippoRAG pipeline.
+
+        ``include_superseded`` — if False (default), the recall stage
+        filters out claims with non-NULL ``invalidated_at``. This is the
+        bitemporal active filter.
+
+        ``include_supersedes_in_ppr`` — if False, the PPR projection
+        drops SUPERSEDES edges. Combined with ``include_superseded=True``
+        this gives a non-bitemporal "vanilla graph RAG" read path.
+        Used by the bitemporal-ablation experiment (eval_bitemporal.py).
+        """
         self.stats["queries"] += 1
         # Recall hits claim_subject_emb (mxbai 1024-d) — query through
         # the entity embedder to match the side table's vector space.
@@ -408,7 +429,10 @@ class HippoRetriever:
                      for r in ranked[:self.seed_top_n]]
 
             t = time.time()
-            ppr_scores = self._ppr(sess, seed_entity_ids=seeds)
+            ppr_scores = self._ppr(
+                sess, seed_entity_ids=seeds,
+                include_supersedes=include_supersedes_in_ppr,
+            )
             self.stats["ppr_seconds"] += time.time() - t
 
             if ppr_scores:

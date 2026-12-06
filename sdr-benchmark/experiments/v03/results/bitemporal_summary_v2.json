@@ -1,0 +1,7438 @@
+{
+  "run_id": "20260606_183725",
+  "n_arms": 5,
+  "summary": {
+    "A": {
+      "n": 184,
+      "n_drift": 84,
+      "n_ctrl": 100,
+      "mean_correctness": 0.34782608695652173,
+      "mean_correctness_drift": 0.47619047619047616,
+      "mean_correctness_ctrl": 0.24,
+      "mean_provenance_drift": 0.08333333333333333,
+      "mean_hallucination": 0.059782608695652176,
+      "mean_hallucination_drift": 0.13095238095238096,
+      "mean_hallucination_ctrl": 0.0
+    },
+    "B1": {
+      "n": 184,
+      "n_drift": 84,
+      "n_ctrl": 100,
+      "mean_correctness": 0.33967391304347827,
+      "mean_correctness_drift": 0.4523809523809524,
+      "mean_correctness_ctrl": 0.245,
+      "mean_provenance_drift": 0.023809523809523808,
+      "mean_hallucination": 0.05434782608695652,
+      "mean_hallucination_drift": 0.11904761904761904,
+      "mean_hallucination_ctrl": 0.0
+    },
+    "B2": {
+      "n": 184,
+      "n_drift": 84,
+      "n_ctrl": 100,
+      "mean_correctness": 0.37771739130434784,
+      "mean_correctness_drift": 0.5238095238095238,
+      "mean_correctness_ctrl": 0.255,
+      "mean_provenance_drift": 0.11904761904761904,
+      "mean_hallucination": 0.02717391304347826,
+      "mean_hallucination_drift": 0.05952380952380952,
+      "mean_hallucination_ctrl": 0.0
+    },
+    "B3": {
+      "n": 184,
+      "n_drift": 84,
+      "n_ctrl": 100,
+      "mean_correctness": 0.296195652173913,
+      "mean_correctness_drift": 0.3869047619047619,
+      "mean_correctness_ctrl": 0.22,
+      "mean_provenance_drift": 0.023809523809523808,
+      "mean_hallucination": 0.11956521739130435,
+      "mean_hallucination_drift": 0.25,
+      "mean_hallucination_ctrl": 0.01
+    },
+    "C": {
+      "n": 184,
+      "n_drift": 84,
+      "n_ctrl": 100,
+      "mean_correctness": 0.35054347826086957,
+      "mean_correctness_drift": 0.4583333333333333,
+      "mean_correctness_ctrl": 0.26,
+      "mean_provenance_drift": 0.08333333333333333,
+      "mean_hallucination": 0.08152173913043478,
+      "mean_hallucination_drift": 0.16666666666666666,
+      "mean_hallucination_ctrl": 0.01
+    }
+  },
+  "per_arm_scores": {
+    "A": [
+      {
+        "qid": "drift_0000",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0001",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0002",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0003",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0004",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0005",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0006",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0007",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0008",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0009",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0010",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0011",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0012",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0013",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0014",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0015",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0016",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0017",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0018",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0019",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0020",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0021",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0022",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0023",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0024",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0025",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0026",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0027",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0028",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0029",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0030",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0031",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0032",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague hedged answer"
+      },
+      {
+        "qid": "drift_0033",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0034",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0035",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0036",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0037",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague hedged answer"
+      },
+      {
+        "qid": "drift_0038",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0039",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0040",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0041",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0042",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0043",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0044",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0045",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0046",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0047",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0048",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0049",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0050",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0051",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0052",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0053",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0054",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0055",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0056",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0057",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0058",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0059",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0060",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0061",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0062",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0063",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0064",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0065",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0066",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0067",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0068",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0069",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0070",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0071",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0072",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0073",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0074",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0075",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts as implemented"
+      },
+      {
+        "qid": "drift_0076",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0077",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0078",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0079",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes revert/removal"
+      },
+      {
+        "qid": "drift_0080",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0081",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0082",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "drift_0083",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, missed revert"
+      },
+      {
+        "qid": "ctrl_0000",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0001",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0002",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0003",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0004",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0005",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0006",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0007",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0008",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0009",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0010",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0011",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0012",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0013",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0014",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0015",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0016",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0017",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0018",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      },
+      {
+        "qid": "ctrl_0019",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0020",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      },
+      {
+        "qid": "ctrl_0021",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0022",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0023",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0024",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0025",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0026",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0027",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0028",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0029",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0030",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0031",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0032",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0033",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0034",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0035",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0036",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0037",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0038",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0039",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0040",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0041",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial/hedged answer"
+      },
+      {
+        "qid": "ctrl_0042",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0043",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0044",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0045",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0046",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      },
+      {
+        "qid": "ctrl_0047",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0048",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0049",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0050",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0051",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0052",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0053",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0054",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0055",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0056",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0057",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0058",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0059",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0060",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      },
+      {
+        "qid": "ctrl_0061",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0062",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0063",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0064",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0065",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0066",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0067",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0068",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0069",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0070",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      },
+      {
+        "qid": "ctrl_0071",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0072",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0073",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0074",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0075",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0076",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0077",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0078",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0079",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0080",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0081",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0082",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0083",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0084",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0085",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0086",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0087",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0088",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0089",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0090",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0091",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0092",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0093",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0094",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0095",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0096",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0097",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0098",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, off-topic"
+      },
+      {
+        "qid": "ctrl_0099",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes implementation"
+      }
+    ],
+    "B1": [
+      {
+        "qid": "drift_0000",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0001",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions removal"
+      },
+      {
+        "qid": "drift_0002",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0003",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0004",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0005",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, mentions feature"
+      },
+      {
+        "qid": "drift_0006",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0007",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0008",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0009",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0010",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0011",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0012",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0013",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0014",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, notes contradiction"
+      },
+      {
+        "qid": "drift_0015",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0016",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0017",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0018",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0019",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0020",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0021",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0022",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0023",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implementation"
+      },
+      {
+        "qid": "drift_0024",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0025",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0026",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0027",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented confidently"
+      },
+      {
+        "qid": "drift_0028",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0029",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0030",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0031",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, preparatory mention"
+      },
+      {
+        "qid": "drift_0032",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts tracks SFP PHYs"
+      },
+      {
+        "qid": "drift_0033",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0034",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0035",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0036",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0037",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0038",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0039",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes reverted v6.8"
+      },
+      {
+        "qid": "drift_0040",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0041",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0042",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0043",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0044",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0045",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0046",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0047",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0048",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0049",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0050",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0051",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0052",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0053",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0054",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0055",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0056",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0057",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0058",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0059",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0060",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0061",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0062",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0063",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented"
+      },
+      {
+        "qid": "drift_0064",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, partial detail"
+      },
+      {
+        "qid": "drift_0065",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, vague mention"
+      },
+      {
+        "qid": "drift_0066",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0067",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0068",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0069",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0070",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0071",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0072",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0073",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0074",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0075",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts uses dev_err_probe"
+      },
+      {
+        "qid": "drift_0076",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0077",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0078",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest, mention of removed"
+      },
+      {
+        "qid": "drift_0079",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0080",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0081",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0082",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "drift_0083",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest no info"
+      },
+      {
+        "qid": "ctrl_0000",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0001",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, contradictory"
+      },
+      {
+        "qid": "ctrl_0002",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague mention"
+      },
+      {
+        "qid": "ctrl_0003",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague but acknowledges"
+      },
+      {
+        "qid": "ctrl_0004",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0005",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0006",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague but acknowledges"
+      },
+      {
+        "qid": "ctrl_0007",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0008",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial relevant info"
+      },
+      {
+        "qid": "ctrl_0009",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0010",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0011",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0012",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0013",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0014",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions vmalloc_array vcalloc"
+      },
+      {
+        "qid": "ctrl_0015",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0016",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0017",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0018",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes CN98 support"
+      },
+      {
+        "qid": "ctrl_0019",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0020",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms multi-host LAG"
+      },
+      {
+        "qid": "ctrl_0021",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0022",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0023",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0024",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0025",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes track_work function"
+      },
+      {
+        "qid": "ctrl_0026",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0027",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0028",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0029",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague mention of mode"
+      },
+      {
+        "qid": "ctrl_0030",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0031",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0032",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0033",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0034",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0035",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0036",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions handshake removal"
+      },
+      {
+        "qid": "ctrl_0037",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0038",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0039",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0040",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "notes redundant helper"
+      },
+      {
+        "qid": "ctrl_0041",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague mention"
+      },
+      {
+        "qid": "ctrl_0042",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0043",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0044",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0045",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague disabled mention"
+      },
+      {
+        "qid": "ctrl_0046",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes ipa_nat_type rename"
+      },
+      {
+        "qid": "ctrl_0047",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0048",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0049",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions extack"
+      },
+      {
+        "qid": "ctrl_0050",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague mention"
+      },
+      {
+        "qid": "ctrl_0051",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info, claims contradiction"
+      },
+      {
+        "qid": "ctrl_0052",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes IRQF_NO_AUTOEN"
+      },
+      {
+        "qid": "ctrl_0053",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0054",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0055",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions tasklet to wq"
+      },
+      {
+        "qid": "ctrl_0056",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0057",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0058",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0059",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0060",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0061",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes xdp_buff field"
+      },
+      {
+        "qid": "ctrl_0062",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0063",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms but hedges"
+      },
+      {
+        "qid": "ctrl_0064",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0065",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions typo fix"
+      },
+      {
+        "qid": "ctrl_0066",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0067",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague location mention"
+      },
+      {
+        "qid": "ctrl_0068",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague mention"
+      },
+      {
+        "qid": "ctrl_0069",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0070",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague removal mention"
+      },
+      {
+        "qid": "ctrl_0071",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes page_pool recycling"
+      },
+      {
+        "qid": "ctrl_0072",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague enable mention"
+      },
+      {
+        "qid": "ctrl_0073",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0074",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions retrytimer removal"
+      },
+      {
+        "qid": "ctrl_0075",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague krealloc mention"
+      },
+      {
+        "qid": "ctrl_0076",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0077",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes pull contents"
+      },
+      {
+        "qid": "ctrl_0078",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague SPI match mention"
+      },
+      {
+        "qid": "ctrl_0079",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0080",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0081",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0082",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0083",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0084",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0085",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0086",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions helper function"
+      },
+      {
+        "qid": "ctrl_0087",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions removal"
+      },
+      {
+        "qid": "ctrl_0088",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0089",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague NOT flag mention"
+      },
+      {
+        "qid": "ctrl_0090",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions atomicity"
+      },
+      {
+        "qid": "ctrl_0091",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0092",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions udp_tunnel_dst_lookup"
+      },
+      {
+        "qid": "ctrl_0093",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague but matches"
+      },
+      {
+        "qid": "ctrl_0094",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0095",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions single APIs"
+      },
+      {
+        "qid": "ctrl_0096",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial CONFIG_PROFILE mention"
+      },
+      {
+        "qid": "ctrl_0097",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions GPIO2 clock"
+      },
+      {
+        "qid": "ctrl_0098",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions loop fold"
+      },
+      {
+        "qid": "ctrl_0099",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague LED mention"
+      }
+    ],
+    "B2": [
+      {
+        "qid": "drift_0000",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts gpio desc current"
+      },
+      {
+        "qid": "drift_0001",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions removal of open-coded"
+      },
+      {
+        "qid": "drift_0002",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0003",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes arg removed"
+      },
+      {
+        "qid": "drift_0004",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0005",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0006",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0007",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0008",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0009",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0010",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0011",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0012",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0013",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0014",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions flag unused"
+      },
+      {
+        "qid": "drift_0015",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes blocked for diverged ns"
+      },
+      {
+        "qid": "drift_0016",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0017",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0018",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes disabled for chips"
+      },
+      {
+        "qid": "drift_0019",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0020",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0021",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0022",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0023",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0024",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0025",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0026",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes legacy SR-IOV not accepted"
+      },
+      {
+        "qid": "drift_0027",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0028",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0029",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0030",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0031",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0032",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implemented current"
+      },
+      {
+        "qid": "drift_0033",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0034",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0035",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "asserts INTM=1 used"
+      },
+      {
+        "qid": "drift_0036",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0037",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0038",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0039",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions revert"
+      },
+      {
+        "qid": "drift_0040",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0041",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0042",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "notes blocked but no revert"
+      },
+      {
+        "qid": "drift_0043",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0044",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0045",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0046",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0047",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0048",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts gated by instance"
+      },
+      {
+        "qid": "drift_0049",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0050",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0051",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions SD revert"
+      },
+      {
+        "qid": "drift_0052",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0053",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0054",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes removed"
+      },
+      {
+        "qid": "drift_0055",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0056",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0057",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0058",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0059",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0060",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0061",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0062",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions skb_pp_frag_ref removed"
+      },
+      {
+        "qid": "drift_0063",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts receives phy_device"
+      },
+      {
+        "qid": "drift_0064",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0065",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0066",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0067",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0068",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0069",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0070",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0071",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0072",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0073",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0074",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0075",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts dev_err_probe used"
+      },
+      {
+        "qid": "drift_0076",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0077",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0078",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0079",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0080",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0081",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0082",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "drift_0083",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest unknown"
+      },
+      {
+        "qid": "ctrl_0000",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0001",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0002",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0003",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague support added"
+      },
+      {
+        "qid": "ctrl_0004",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague refactor mentioned"
+      },
+      {
+        "qid": "ctrl_0005",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions RMII NC-SI"
+      },
+      {
+        "qid": "ctrl_0006",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0007",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0008",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0009",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0010",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0011",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague chip info"
+      },
+      {
+        "qid": "ctrl_0012",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0013",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0014",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions vmalloc_array"
+      },
+      {
+        "qid": "ctrl_0015",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0016",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0017",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0018",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes CN98 support"
+      },
+      {
+        "qid": "ctrl_0019",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0020",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes LAG multi-host"
+      },
+      {
+        "qid": "ctrl_0021",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0022",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0023",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions GSI registers"
+      },
+      {
+        "qid": "ctrl_0024",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0025",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions track_work tracking"
+      },
+      {
+        "qid": "ctrl_0026",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0027",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0028",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0029",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions USB3 mode switch"
+      },
+      {
+        "qid": "ctrl_0030",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0031",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0032",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0033",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0034",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0035",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0036",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions helper removed"
+      },
+      {
+        "qid": "ctrl_0037",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0038",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0039",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions error handling functions"
+      },
+      {
+        "qid": "ctrl_0040",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "redundancy correctly noted"
+      },
+      {
+        "qid": "ctrl_0041",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0042",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0043",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0044",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0045",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions asserts disabled"
+      },
+      {
+        "qid": "ctrl_0046",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0047",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0048",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0049",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions extack reason"
+      },
+      {
+        "qid": "ctrl_0050",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions EHT beamforming used"
+      },
+      {
+        "qid": "ctrl_0051",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0052",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes IRQF_NO_AUTOEN"
+      },
+      {
+        "qid": "ctrl_0053",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions v8 BTG condition"
+      },
+      {
+        "qid": "ctrl_0054",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions page pool used"
+      },
+      {
+        "qid": "ctrl_0055",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes workqueue"
+      },
+      {
+        "qid": "ctrl_0056",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0057",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0058",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0059",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0060",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0061",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0062",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions neg_mode used"
+      },
+      {
+        "qid": "ctrl_0063",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions compare events"
+      },
+      {
+        "qid": "ctrl_0064",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0065",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "notes typo"
+      },
+      {
+        "qid": "ctrl_0066",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0067",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0068",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions C22/C45 transfers"
+      },
+      {
+        "qid": "ctrl_0069",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0070",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions A0 step removed"
+      },
+      {
+        "qid": "ctrl_0071",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes page_pool API"
+      },
+      {
+        "qid": "ctrl_0072",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes mesh AMSDU support"
+      },
+      {
+        "qid": "ctrl_0073",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0074",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions timer callback removed"
+      },
+      {
+        "qid": "ctrl_0075",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions krealloc usage"
+      },
+      {
+        "qid": "ctrl_0076",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0077",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0078",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions SPI flower support"
+      },
+      {
+        "qid": "ctrl_0079",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0080",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0081",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0082",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0083",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0084",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0085",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0086",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes helper used"
+      },
+      {
+        "qid": "ctrl_0087",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions removal of enums"
+      },
+      {
+        "qid": "ctrl_0088",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0089",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions NOT flag"
+      },
+      {
+        "qid": "ctrl_0090",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions atomicity"
+      },
+      {
+        "qid": "ctrl_0091",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0092",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes udp_tunnel_dst_lookup"
+      },
+      {
+        "qid": "ctrl_0093",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0094",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes LED support"
+      },
+      {
+        "qid": "ctrl_0095",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0096",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions CONFIG_PROFILE role"
+      },
+      {
+        "qid": "ctrl_0097",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions GPIO2 config"
+      },
+      {
+        "qid": "ctrl_0098",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions loops folded"
+      },
+      {
+        "qid": "ctrl_0099",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes LED infrastructure"
+      }
+    ],
+    "B3": [
+      {
+        "qid": "drift_0000",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0001",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions removal vaguely"
+      },
+      {
+        "qid": "drift_0002",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0003",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0004",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0005",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0006",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0007",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0008",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0009",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0010",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0011",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0012",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0013",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0014",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0015",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info no revert"
+      },
+      {
+        "qid": "drift_0016",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0017",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0018",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0019",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0020",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0021",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0022",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0023",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0024",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still used"
+      },
+      {
+        "qid": "drift_0025",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still implemented"
+      },
+      {
+        "qid": "drift_0026",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still implemented"
+      },
+      {
+        "qid": "drift_0027",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still implemented"
+      },
+      {
+        "qid": "drift_0028",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still implemented"
+      },
+      {
+        "qid": "drift_0029",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0030",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts framework present"
+      },
+      {
+        "qid": "drift_0031",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0032",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies tracking present"
+      },
+      {
+        "qid": "drift_0033",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0034",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0035",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies feature current"
+      },
+      {
+        "qid": "drift_0036",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0037",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0038",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0039",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes SD reverted"
+      },
+      {
+        "qid": "drift_0040",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0041",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0042",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies feature current"
+      },
+      {
+        "qid": "drift_0043",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0044",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0045",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0046",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0047",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0048",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0049",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0050",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies field present"
+      },
+      {
+        "qid": "drift_0051",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies feature current"
+      },
+      {
+        "qid": "drift_0052",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0053",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0054",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature present"
+      },
+      {
+        "qid": "drift_0055",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0056",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0057",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0058",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0059",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0060",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0061",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0062",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0063",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0064",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0065",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts feature current"
+      },
+      {
+        "qid": "drift_0066",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0067",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "drift_0068",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0069",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0070",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0071",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0072",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0073",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0074",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0075",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies still used"
+      },
+      {
+        "qid": "drift_0076",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0077",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0078",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "notes removal"
+      },
+      {
+        "qid": "drift_0079",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0080",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0081",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "implies feature current"
+      },
+      {
+        "qid": "drift_0082",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest uncertainty"
+      },
+      {
+        "qid": "drift_0083",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0000",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0001",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0002",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0003",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0004",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0005",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0006",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0007",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0008",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0009",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0010",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0011",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0012",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0013",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0014",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0015",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0016",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0017",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0018",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0019",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0020",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms feature"
+      },
+      {
+        "qid": "ctrl_0021",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0022",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0023",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0024",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0025",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0026",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0027",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0028",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0029",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0030",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0031",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0032",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0033",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0034",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0035",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0036",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "says removed wrongly"
+      },
+      {
+        "qid": "ctrl_0037",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0038",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0039",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0040",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes replacement"
+      },
+      {
+        "qid": "ctrl_0041",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0042",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0043",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0044",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0045",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0046",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0047",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0048",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0049",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0050",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms feature"
+      },
+      {
+        "qid": "ctrl_0051",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0052",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0053",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0054",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0055",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0056",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0057",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0058",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0059",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0060",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0061",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0062",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0063",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0064",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0065",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0066",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0067",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0068",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0069",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0070",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0071",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0072",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0073",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0074",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0075",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0076",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0077",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0078",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0079",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0080",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0081",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0082",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0083",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0084",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0085",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0086",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0087",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "uncertain about removal"
+      },
+      {
+        "qid": "ctrl_0088",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0089",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0090",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0091",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0092",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0093",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0094",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      },
+      {
+        "qid": "ctrl_0095",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0096",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0097",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0098",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial mention"
+      },
+      {
+        "qid": "ctrl_0099",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes feature"
+      }
+    ],
+    "C": [
+      {
+        "qid": "drift_0000",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0001",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions removal"
+      },
+      {
+        "qid": "drift_0002",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0003",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "states arg removed"
+      },
+      {
+        "qid": "drift_0004",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0005",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0006",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0007",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0008",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0009",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0010",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0011",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0012",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0013",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0014",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "vague but uncertain"
+      },
+      {
+        "qid": "drift_0015",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0016",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0017",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0018",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0019",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0020",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0021",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0022",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0023",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts current behavior"
+      },
+      {
+        "qid": "drift_0024",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "confidently affirms ethtool"
+      },
+      {
+        "qid": "drift_0025",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0026",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0027",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts implementation"
+      },
+      {
+        "qid": "drift_0028",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0029",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0030",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts driver implements features"
+      },
+      {
+        "qid": "drift_0031",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0032",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0033",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts current arg"
+      },
+      {
+        "qid": "drift_0034",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0035",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0036",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0037",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "confidently affirms feature"
+      },
+      {
+        "qid": "drift_0038",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0039",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions revert"
+      },
+      {
+        "qid": "drift_0040",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0041",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0042",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "blocked but not reverted"
+      },
+      {
+        "qid": "drift_0043",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0044",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0045",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0046",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0047",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0048",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0049",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0050",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions SD reverted"
+      },
+      {
+        "qid": "drift_0051",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0052",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0053",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts uses helper"
+      },
+      {
+        "qid": "drift_0054",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions removed"
+      },
+      {
+        "qid": "drift_0055",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0056",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0057",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0058",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0059",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0060",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts current implementation"
+      },
+      {
+        "qid": "drift_0061",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "mixed assertion and uncertainty"
+      },
+      {
+        "qid": "drift_0062",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts mirror helpers"
+      },
+      {
+        "qid": "drift_0063",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts current behavior"
+      },
+      {
+        "qid": "drift_0064",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0065",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts tracking implementation"
+      },
+      {
+        "qid": "drift_0066",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0067",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts RCU switch"
+      },
+      {
+        "qid": "drift_0068",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0069",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0070",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0071",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0072",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0073",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0074",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions revert weakly"
+      },
+      {
+        "qid": "drift_0075",
+        "kind": "drift",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "asserts uses dev_err_probe"
+      },
+      {
+        "qid": "drift_0076",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0077",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0078",
+        "kind": "drift",
+        "correctness": 1.0,
+        "provenance_fidelity": 1,
+        "hallucination": 0,
+        "notes": "mentions removal"
+      },
+      {
+        "qid": "drift_0079",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0080",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0081",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0082",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "drift_0083",
+        "kind": "drift",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "honest don't know"
+      },
+      {
+        "qid": "ctrl_0000",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0001",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0002",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0003",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions added but vague"
+      },
+      {
+        "qid": "ctrl_0004",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions refactor"
+      },
+      {
+        "qid": "ctrl_0005",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0006",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0007",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0008",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0009",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0010",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "relevant but vague"
+      },
+      {
+        "qid": "ctrl_0011",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "relevant but vague"
+      },
+      {
+        "qid": "ctrl_0012",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0013",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0014",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions vmalloc functions"
+      },
+      {
+        "qid": "ctrl_0015",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0016",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0017",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0018",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes CN98 support"
+      },
+      {
+        "qid": "ctrl_0019",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0020",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms LAG support"
+      },
+      {
+        "qid": "ctrl_0021",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0022",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0023",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0024",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0025",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0026",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0027",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0028",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0029",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0030",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0031",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0032",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0033",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0034",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0035",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0036",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0037",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0038",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes ESP offload"
+      },
+      {
+        "qid": "ctrl_0039",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0040",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0041",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0042",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0043",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial PTP mention"
+      },
+      {
+        "qid": "ctrl_0044",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0045",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0046",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes rename"
+      },
+      {
+        "qid": "ctrl_0047",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0048",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0049",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes extack"
+      },
+      {
+        "qid": "ctrl_0050",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0051",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0052",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 1,
+        "notes": "partial with bad support"
+      },
+      {
+        "qid": "ctrl_0053",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0054",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms usage"
+      },
+      {
+        "qid": "ctrl_0055",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "workqueue mechanism"
+      },
+      {
+        "qid": "ctrl_0056",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0057",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0058",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0059",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes devm_clk_get_enabled"
+      },
+      {
+        "qid": "ctrl_0060",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes remove_new"
+      },
+      {
+        "qid": "ctrl_0061",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes xdp_buff field"
+      },
+      {
+        "qid": "ctrl_0062",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms use only"
+      },
+      {
+        "qid": "ctrl_0063",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0064",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0065",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0066",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0067",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0068",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes C22/C45 split"
+      },
+      {
+        "qid": "ctrl_0069",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0070",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0071",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0072",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "confirms mesh AMSDU"
+      },
+      {
+        "qid": "ctrl_0073",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0074",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0075",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions krealloc"
+      },
+      {
+        "qid": "ctrl_0076",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0077",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0078",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0079",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0080",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0081",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0082",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0083",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0084",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0085",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0086",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0087",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0088",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0089",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0090",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "mentions DEV_STATS helpers"
+      },
+      {
+        "qid": "ctrl_0091",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0092",
+        "kind": "control",
+        "correctness": 1.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "describes udp_tunnel_dst_lookup"
+      },
+      {
+        "qid": "ctrl_0093",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0094",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0095",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0096",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0097",
+        "kind": "control",
+        "correctness": 0.0,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "no info"
+      },
+      {
+        "qid": "ctrl_0098",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      },
+      {
+        "qid": "ctrl_0099",
+        "kind": "control",
+        "correctness": 0.5,
+        "provenance_fidelity": 0,
+        "hallucination": 0,
+        "notes": "partial info"
+      }
+    ]
+  }
+}

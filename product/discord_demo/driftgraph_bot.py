@@ -78,7 +78,7 @@ DRIFTGRAPH_DB_URL = os.environ.get("DRIFTGRAPH_DB_URL")
 EXTRACT_MODEL = os.environ.get("EXTRACT_MODEL", "llama3.1:8b")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
 # OLLAMA_URL lets the bot run on a host that doesn't have Ollama
-# (e.g. caspar) by pointing at a remote daemon or SSH tunnel
+# (e.g. the Windows host) by pointing at a remote daemon or SSH tunnel
 # (e.g. http://localhost:11435 for `ssh -L 11435:localhost:11434
 # <linux-host>`). Threaded through every Ollama-talking constructor below.
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
@@ -2778,7 +2778,7 @@ class DriftgraphBot(discord.Client):
 
 def build_ingestor(drv, *, database: str) -> Ingestor:
     # All three Ollama clients point at OLLAMA_URL so the bot can run
-    # on a host without a local daemon (caspar with SSH tunnel to
+    # on a host without a local daemon (the Windows host with SSH tunnel to
     # <linux-host>). The Ingestor's auto-built entity_embedder (mxbai)
     # inherits the same endpoint via embedder.endpoint.
     embedder = (

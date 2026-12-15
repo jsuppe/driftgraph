@@ -97,12 +97,13 @@ from research artifact to installable MVP.
 | Path | Purpose |
 |---|---|
 | `sdr-benchmark/` | Python implementation, experiment runners, and `experiments/v03/` Driftgraph |
-| `sdr-docs/` | 15 numbered docs (concept → results) + `16-ROADMAP.md` (living) |
+| `sdr-docs/` | 18 numbered docs (concept → pitch), including `16-ROADMAP.md` (living) |
 | `paper/` | LaTeX paper (`paper.tex` → `paper.pdf`) |
 | `product/` | Driftgraph Discord demo + MVP plan + V0.3/V0.4 implementation plans |
 | `docs/` | Validation reports, whitepaper, productization framing |
 | `CLAUDE.md` | Guidance for Claude Code when working in this repo |
-| `tests/` | Test harness scaffold (loom-managed) |
+| `tools/` | `localenv` git filter and the tracked-identity check (see [`docs/LOCAL_ENV.md`](docs/LOCAL_ENV.md)) |
+| `test_*.py` | Tests sit beside the code they cover, not in a `tests/` directory |
 
 Start with [`sdr-docs/16-ROADMAP.md`](sdr-docs/16-ROADMAP.md) for the
 current project state, or [`paper/paper.pdf`](paper/paper.pdf) for the
@@ -111,6 +112,11 @@ paper itself.
 ## Quick start
 
 ```bash
+# 0. One-time per clone: register the localenv filter so machine-local paths
+#    stay out of commits (see docs/LOCAL_ENV.md)
+python3 tools/setup_local_env.py
+$EDITOR local.env
+
 # 1. Create a Python environment with the GPU torch wheel (cu128 for sm_120)
 python -m venv sdr-benchmark/.venv
 sdr-benchmark/.venv/Scripts/activate   # Windows

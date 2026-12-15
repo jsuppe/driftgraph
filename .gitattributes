@@ -1,0 +1,14 @@
+# Machine-local paths, users and hosts become placeholders in commits; see
+# docs/LOCAL_ENV.md and run tools/setup_local_env.py once per clone.
+docs/** filter=localenv
+sdr-docs/** filter=localenv
+product/** filter=localenv
+sdr-benchmark/** filter=localenv
+paper/** filter=localenv
+tools/** filter=localenv
+*.md filter=localenv
+# The filter itself and its example must not be rewritten.
+tools/localenv_filter.py -filter
+tools/check_local_identity.py -filter
+tools/setup_local_env.py -filter
+local.env.example -filter

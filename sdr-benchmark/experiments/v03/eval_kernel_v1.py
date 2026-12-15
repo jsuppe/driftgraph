@@ -103,7 +103,7 @@ def main(args):
     drop_all(drv, project)
     init_schema(drv, project)
 
-    # OLLAMA_URL override lets the eval run on caspar pointed at a
+    # OLLAMA_URL override lets the eval run on the Windows host pointed at a
     # remote Ollama (e.g. <linux-host> over Tailscale). Falls back to
     # localhost.
     ollama_url = args.ollama_url or os.environ.get(
@@ -436,7 +436,7 @@ if __name__ == "__main__":
                     dest="ollama_url",
                     help="Ollama base URL (default: localhost:11434 "
                          "or $OLLAMA_URL). Set to http://<linux-host>:11434 "
-                         "to run from caspar against the remote daemon.")
+                         "to run from the Windows host against the remote daemon.")
     ap.add_argument("--gate-min-score", type=float, default=0.70,
                     dest="gate_min_score")
     ap.add_argument("--gate-topk", type=int, default=3,

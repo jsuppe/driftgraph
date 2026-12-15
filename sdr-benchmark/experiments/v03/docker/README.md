@@ -17,7 +17,7 @@ instance; the router (`product/discord_demo/projects.py`) sets
 ## Deploy on <linux-host>
 
 ```bash
-# from caspar
+# from the Windows host
 scp -r sdr-benchmark/experiments/v03/docker/ <linux-host>:~/driftgraph-substrate/
 ssh <linux-host>
 cd ~/driftgraph-substrate
@@ -30,7 +30,7 @@ docker compose logs -f postgres   # watch first-boot
 First build compiles AGE from source (5-10 min). Subsequent builds
 are cached.
 
-## Verify from caspar
+## Verify from the Windows host
 
 ```bash
 # install psql if not present
@@ -49,7 +49,7 @@ If all three return rows, the substrate is functioning.
 ## Connection string
 
 The Driftgraph Python client reads from the `DRIFTGRAPH_DB_URL` env
-var. Default for caspar → <linux-host>:
+var. Default for the Windows host → <linux-host>:
 
 ```
 DRIFTGRAPH_DB_URL=postgresql://driftgraph:<password>@<linux-host>:5433/driftgraph
@@ -71,7 +71,7 @@ Set this in `product/discord_demo/.env` once the substrate is up.
 ## Security perimeter
 
 This setup binds Postgres to `0.0.0.0:5432` inside the container, mapped
-to host port 5432. <linux-host> should only be reachable on the **tailnet**
+to host port 5432. The substrate host should only be reachable on the **tailnet**
 (`100.x.x.x` Tailscale IP); do not expose port 5432 to the public
 internet. The `POSTGRES_PASSWORD` provides authentication once a
 connection is established.

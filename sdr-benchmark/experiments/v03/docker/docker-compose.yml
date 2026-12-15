@@ -4,7 +4,7 @@
 #   scp -r docker/ <linux-host>:~/driftgraph-substrate/
 #   ssh <linux-host> 'cd ~/driftgraph-substrate && cp .env.example .env && $EDITOR .env && docker compose up -d --build'
 #
-# Caspar (or any tailnet host) connects via:
+# The Windows host (or any tailnet host) connects via:
 #   postgresql://driftgraph:<password>@<linux-host>:5432/driftgraph
 
 services:

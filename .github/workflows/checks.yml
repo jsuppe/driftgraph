@@ -1,0 +1,35 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # The gate that matters for a public repository: no personal home
+      # directory, user or host name in tracked content. Runs without
+      # local.env, so it uses the generic /home/<name> and C:\Users\<name>
+      # rules. See docs/LOCAL_ENV.md.
+      - name: No machine-local identity in tracked files
+        run: python3 tools/check_local_identity.py
+
+      - name: Byte-compile every tracked Python file
+        run: python3 -m compileall -q .
+
+      # The only test in the tree that runs without Neo4j, Postgres, Ollama
+      # or a GPU. The rest need those services; eval_kernel_v1.py is the
+      # release gate and runs by hand (see CONTRIBUTING.md).
+      - name: Offline unit tests
+        run: |
+          pip install --quiet 'numpy>=1.24' 'networkx>=3.0'
+          cd sdr-benchmark && python3 test_supersession.py

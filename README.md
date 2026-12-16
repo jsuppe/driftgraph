@@ -211,7 +211,7 @@ If you use this work, please cite:
   title   = {Neurogenetic Sparse Graph Memory for Continual Learning},
   author  = {Suppe, Jonathan},
   year    = {2026},
-  howpublished = {\url{https://github.com/jsuppe/sdr-graph-memory}},
+  howpublished = {\url{https://github.com/jsuppe/driftgraph}},
   note    = {Preprint}
 }
 ```

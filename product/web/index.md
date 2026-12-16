@@ -201,6 +201,6 @@ it. If decisions are slipping through unrecorded, same.
 ---
 
 *Driftgraph is built by a small team and runs as a self-hosted
-Discord bot today. Source: [github.com/jsuppe/sdr-graph-memory](https://github.com/jsuppe/sdr-graph-memory)
+Discord bot today. Source: [github.com/jsuppe/driftgraph](https://github.com/jsuppe/driftgraph)
 (prototype phase). Get in touch if you'd like to pilot it on your
 team's project.*
